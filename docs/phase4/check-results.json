@@ -1,0 +1,16 @@
+{
+  "evidence_date": "2026-11-11",
+  "scope": "Local Phase 1–4 acceptance; synthetic records, real React/FastAPI/PostgreSQL",
+  "focused_acceptance_backend": {"passed": 16},
+  "focused_acceptance_dispatch_visits": {"passed": 50, "before_last_three_acceptance_additions": true},
+  "focused_browser": {"passed": 10, "desktop": 5, "mobile": 5},
+  "final_backend": {"command": "cd backend && ../.venv/bin/python -m pytest -q --tb=short", "passed": 96, "seconds": 53.08},
+  "final_frontend": {"command": "cd frontend && npm run build && npm test", "passed": 12, "production_build": "passed"},
+  "final_browser": {"command": "cd frontend && npm run test:e2e", "passed": 24, "desktop": 12, "mobile": 12, "displayed_duration": "1.1m"},
+  "deployed_docker_role_smokes": {"passed": 4, "source": "runtime-smoke.json"},
+  "restart_persistence": {"equal_business_table_fingerprints": 29, "before": "runtime-before.json", "after": "runtime-after.json"},
+  "migration": {"head": "4977dcf39129", "model_schema_drift": false, "new_migrations": 0},
+  "observed_runtime_configuration": {"database_application_role_is_superuser": true, "backend_frontend_db_restart_policy": "no", "backend_frontend_db_configured_container_user": "", "secure_cookie_on_local_http": false},
+  "production_acceptance": "blocked_by_documented_P1_gaps",
+  "report": "acceptance-audit.md"
+}

@@ -1,0 +1,121 @@
+{
+  "migration": "4977dcf39129",
+  "tables": {
+    "audit_events": {
+      "count": 67,
+      "sha256": "7c2266d3c2a367a460bc6f62cb1d8d2f06ccb4730ce68f1a3df9a72f90359d01"
+    },
+    "availability": {
+      "count": 6,
+      "sha256": "7a10d5303bf6fd14197398f0b7660459c064413d5d788cbcc312ebac961d0e96"
+    },
+    "bookings": {
+      "count": 13,
+      "sha256": "8358490e52c6c41f3ddc7f8d8a52f7597541390d47c2a19d29aaa32607ec2ffc"
+    },
+    "customer_feedback": {
+      "count": 3,
+      "sha256": "570101b45f4fa825a8c45cd8bc3691f542ea195e4a196b5cfb459fe0d335c5e5"
+    },
+    "customers": {
+      "count": 2,
+      "sha256": "cda2d514ecb3f6266e9788aa6ab170a20f8a2efdebe4931382868c4efa93d568"
+    },
+    "dispatch_candidates": {
+      "count": 61,
+      "sha256": "1d8e13b92a5947dce09179c1a5656d3fe6072a9348b21dc854fb3a6fd3612d62"
+    },
+    "dispatch_runs": {
+      "count": 5,
+      "sha256": "460f01d9de045f1b2d53f24bf52fab283f649a4f1a57b47b067952a4f1a91e42"
+    },
+    "installed_machines": {
+      "count": 4,
+      "sha256": "d751d4a92d3da014954d819f6bae40a9d2679ace398ad3c1f77b77ef74093a8d"
+    },
+    "machine_models": {
+      "count": 2,
+      "sha256": "3f9b2642fd2811ca849d9aeeadfc0237ad293775e3016e8b528f3a1163d26380"
+    },
+    "manager_teams": {
+      "count": 1,
+      "sha256": "d2a50dd5837466053712268505e39c6b739cc17ef75ca899cf4dcaaadda48477"
+    },
+    "model_skill_requirements": {
+      "count": 2,
+      "sha256": "e64205f58bd454ac9ea308558b62e462a25d7eb43c02b20164d425866a77158f"
+    },
+    "report_access_grants": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "report_snapshots": {
+      "count": 1,
+      "sha256": "e4f7f6f0d9fe2e37ab88c7265bf63899dcc074705ec6b60455bd007cbb744ffe"
+    },
+    "service_events": {
+      "count": 55,
+      "sha256": "8492cd9dc53e8be0016b5d13a232581c2db23134990b7d88fd398f14017bb1b2"
+    },
+    "service_requests": {
+      "count": 14,
+      "sha256": "c359ab755069b3854a67b1740c1ad9a2716b7dcad806ae00b917a4c0f67fd830"
+    },
+    "service_teams": {
+      "count": 2,
+      "sha256": "f2d1c053e389ca1543d0db669708a6891a57be9fc3d10048aa8bf0cf03f332e1"
+    },
+    "service_templates": {
+      "count": 2,
+      "sha256": "31b1d6a8bc3634b83bc86f616145ed8f1898d85154a0278f1da8cd19b7a61cc3"
+    },
+    "service_visits": {
+      "count": 13,
+      "sha256": "49a6572528dad410e98212d7d5e1071763a8bcec1cf04b82498c14b2650f63bc"
+    },
+    "sites": {
+      "count": 2,
+      "sha256": "bab313e618d28208d55399ad9ac39f264f31723a148a496513cfd535c0b95e44"
+    },
+    "skill_requirements": {
+      "count": 13,
+      "sha256": "25dff0b21c062bffbe505904a1cb023ee3e94ad1ac41f6dcd6a22b7ee09beafd"
+    },
+    "skills": {
+      "count": 3,
+      "sha256": "b6c8ae1e3f267b0c93b5e812c3912b43efc6cd7cfdb8cd6ccb4573ce0abc8aa5"
+    },
+    "technician_leave": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "technician_profiles": {
+      "count": 5,
+      "sha256": "0f28d107544cf58bfd0959939fcc0cb4ad8d856801278753b825b2d4b4de042e"
+    },
+    "technician_skills": {
+      "count": 5,
+      "sha256": "625e1a7a84101672a5e1e6e9fc36546aef20ca5380496729e717f93e9300f25b"
+    },
+    "technician_teams": {
+      "count": 5,
+      "sha256": "1f9f0fc2a95cafd4ea69cf574af123b1b11a83f30027ce6a8ce4790554f28f8d"
+    },
+    "travel_matrices": {
+      "count": 1,
+      "sha256": "087aaf05c1b166e47faca48dfa1d42e90c0f4d4162b23a74a5f28c85c99c6d09"
+    },
+    "user_permissions": {
+      "count": 1,
+      "sha256": "988c0a32211b90b7bddfebb42d2508862c31709dbe4f8bde5c8456cb0be017ec"
+    },
+    "users": {
+      "count": 9,
+      "sha256": "7a753eb9999a07a1bb35d7da3a07b14b20b1e12369a0790271aa416a0a7b2069"
+    },
+    "work_orders": {
+      "count": 13,
+      "sha256": "129c66759d3f6ce6980d16f9e4741f2c0fa42646b7d749b487717bb9564f6d06"
+    }
+  }
+}

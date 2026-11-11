@@ -1,0 +1,36 @@
+{
+  "completed_local_date": "2026-11-12",
+  "full_backend": {
+    "passed": 100,
+    "seconds": 68.09
+  },
+  "frontend_unit": {
+    "passed": 12
+  },
+  "full_browser": {
+    "passed": 26,
+    "desktop": 13,
+    "mobile": 13
+  },
+  "post_visual_fix_focused_browser": {
+    "passed": 4
+  },
+  "production_build": "passed",
+  "live_seed_idempotent_business_tables": 29,
+  "existing_users_and_immutable_evidence": "verified unchanged before/after seed and after capture",
+  "demo_customers": 10,
+  "demo_technicians": 10,
+  "screenshots": 14,
+  "desktop_screenshots": 12,
+  "mobile_screenshots": 2,
+  "screenshot_manifest": "../pre-report/screenshots/manifest.json",
+  "matrix_version": "synthetic-marmara-tr-v1",
+  "new_dependencies": 0,
+  "new_migrations": 0,
+  "preserved_limits": [
+    "Legacy immutable sources retain their original language.",
+    "Existing user-authored text is preserved.",
+    "Some specialist availability is future-dated.",
+    "Phase 4 production-readiness gaps remain."
+  ]
+}

@@ -1,0 +1,43 @@
+from fastapi import FastAPI, Depends, Request
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session as DBSession
+from .db import get_db
+from .security import ALLOWED_ORIGINS
+from .routers import auth, catalog, operations, scheduling, reporting
+
+app = FastAPI(title='WorkBalance AI', version='3.0.0', description='Field service dispatch, safe booking, and verified service visits.')
+
+@app.middleware('http')
+async def security_headers(request: Request, call_next):
+    if request.method not in ('GET', 'HEAD', 'OPTIONS'):
+        origin = request.headers.get('origin')
+        if origin and origin not in ALLOWED_ORIGINS:
+            return JSONResponse({'detail': 'Origin is not allowed.'}, status_code=403)
+        if request.url.path == '/api/auth/login' and request.headers.get('content-type', '').split(';')[0] != 'application/json':
+            return JSONResponse({'detail': 'JSON is required.'}, status_code=415)
+    response = await call_next(request)
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'DENY'
+    response.headers['Referrer-Policy'] = 'same-origin'
+    response.headers['Cache-Control'] = 'no-store'
+    return response
+
+@app.exception_handler(IntegrityError)
+async def integrity_error(request, exc):
+    return JSONResponse({'detail': 'This change conflicts with an existing record or relationship.'}, status_code=409)
+
+@app.get('/api/health')
+def health(db: DBSession = Depends(get_db)):
+    db.execute(text('SELECT 1'))
+    return {'status': 'ok', 'phase': 3}
+
+
+app.include_router(auth.router)
+app.include_router(catalog.router)
+app.include_router(operations.router)
+
+app.include_router(scheduling.router)
+
+app.include_router(reporting.router)

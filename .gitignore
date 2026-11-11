@@ -1,0 +1,30 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+node_modules/
+dist/
+playwright-report/
+test-results/
+*.pyc
+.local/
+
+*.tsbuildinfo
+
+# Additional local configuration and credentials
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local backups and database exports
+*.dump
+*.backup
+
+# OS and generated coverage files
+.DS_Store
+.coverage
+htmlcov/
+coverage/

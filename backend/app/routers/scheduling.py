@@ -1,0 +1,216 @@
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select, delete
+from sqlalchemy.orm import Session
+from .. import models as m, visits
+from ..db import get_db
+from ..security import staff, roles
+from ..services import audit
+from ..presenters import plain
+from ..dispatch import schemas as s
+from ..dispatch.policy import scheduling_lock, order_context, overlaps
+from ..dispatch.eligibility import booking_duty_interval
+from ..dispatch.engine import run_dispatch, run_view
+from ..dispatch.booking import BookingValidator
+
+router = APIRouter(prefix='/api')
+field_access = roles('ADMINISTRATOR', 'SERVICE_MANAGER', 'TECHNICIAN')
+
+
+def exists(db, cls, id):
+    obj = db.get(cls, id)
+    if not obj:
+        raise HTTPException(404, 'Record not found.')
+    return obj
+
+
+def save(db, user, obj, values, action):
+    for key, value in values.items():
+        setattr(obj, key, value)
+    db.add(obj)
+    audit(db, user, obj, action, {'fields': list(values)})
+    db.commit()
+    return plain(obj)
+
+@router.get('/technicians')
+def technicians(user=Depends(field_access), db: Session = Depends(get_db)):
+    query = select(m.TechnicianProfile).order_by(m.TechnicianProfile.id)
+    if user.role == 'TECHNICIAN':
+        query = query.where(m.TechnicianProfile.user_id == user.id)
+    return [{**plain(t), 'name': db.get(m.User, t.user_id).name,
+        'skills': [{**plain(a), 'name': db.get(m.Skill, a.skill_id).name} for a in db.scalars(select(m.TechnicianSkill).where(m.TechnicianSkill.technician_id == t.id))],
+        'availability': [plain(a) for a in db.scalars(select(m.Availability).where(m.Availability.technician_id == t.id).order_by(m.Availability.starts_at))],
+        'leave': [plain(a) for a in db.scalars(select(m.TechnicianLeave).where(m.TechnicianLeave.technician_id == t.id).order_by(m.TechnicianLeave.starts_at))]}
+        for t in db.scalars(query)]
+
+@router.get('/technician-users')
+def technician_users(user=Depends(staff), db: Session = Depends(get_db)):
+    return [{'id': u.id, 'name': u.name} for u in db.scalars(select(m.User).where(m.User.role == 'TECHNICIAN', m.User.active == True).order_by(m.User.id))]
+
+@router.post('/technicians', status_code=201)
+def add_technician(data: s.TechnicianCreate, user=Depends(staff), db: Session = Depends(get_db)):
+    scheduling_lock(db)
+    account = exists(db, m.User, data.user_id)
+    if account.role != 'TECHNICIAN' or not account.active:
+        raise HTTPException(422, 'Select an active technician account.')
+    return save(db, user, m.TechnicianProfile(), data.model_dump(), 'TECHNICIAN_CREATED')
+
+@router.put('/technicians/{id}')
+def update_technician(id: int, data: s.TechnicianInput, user=Depends(staff), db: Session = Depends(get_db)):
+    scheduling_lock(db)
+    return save(db, user, exists(db, m.TechnicianProfile, id), data.model_dump(), 'TECHNICIAN_UPDATED')
+
+@router.get('/skills')
+def skills(user=Depends(field_access), db: Session = Depends(get_db)):
+    return [plain(x) for x in db.scalars(select(m.Skill).order_by(m.Skill.name))]
+
+@router.post('/skills', status_code=201)
+def add_skill(data: s.SkillInput, user=Depends(staff), db: Session = Depends(get_db)):
+    scheduling_lock(db)
+    exists(db, m.MachineModel, data.model_id)
+    return save(db, user, m.Skill(), data.model_dump(), 'SKILL_CREATED')
+
+@router.put('/technicians/{id}/skills')
+def set_skill(id: int, data: s.SkillAssignment, user=Depends(staff), db: Session = Depends(get_db)):
+    scheduling_lock(db)
+    exists(db, m.TechnicianProfile, id); exists(db, m.Skill, data.skill_id)
+    skill = db.get(m.TechnicianSkill, (id, data.skill_id)) or m.TechnicianSkill(technician_id=id, skill_id=data.skill_id)
+    values = data.model_dump(exclude={'verified'})
+    values.update(verified_by=user.id if data.verified else None, verified_at=m.now() if data.verified else None)
+    for key, value in values.items():
+        setattr(skill, key, value)
+    db.add(skill); db.flush()
+    # Composite-key entities are audited against their owning technician.
+    audit(db, user, db.get(m.TechnicianProfile, id), 'TECHNICIAN_SKILL_UPDATED', {'skill_id': data.skill_id, 'level': data.level, 'verified': data.verified})
+    db.commit()
+    return plain(skill)
+
+@router.post('/technicians/{id}/availability', status_code=201)
+def add_availability(id: int, data: s.Interval, user=Depends(staff), db: Session = Depends(get_db)):
+    scheduling_lock(db); exists(db, m.TechnicianProfile, id)
+    return save(db, user, m.Availability(technician_id=id), data.model_dump(), 'AVAILABILITY_ADDED')
+
+@router.post('/technicians/{id}/leave', status_code=201)
+def add_leave(id: int, data: s.LeaveInput, user=Depends(staff), db: Session = Depends(get_db)):
+    scheduling_lock(db); exists(db, m.TechnicianProfile, id)
+    # Planned leave cannot silently invalidate confirmed service/travel duties.
+    for booking in db.scalars(select(m.Booking).where(m.Booking.technician_id == id, m.Booking.status == 'CONFIRMED')):
+        duty_start, duty_end = booking_duty_interval(db, booking)
+        if overlaps(duty_start, duty_end, data.starts_at, data.ends_at):
+            raise HTTPException(409, 'Cancel or reassign the confirmed booking before recording leave that overlaps service or travel.')
+    return save(db, user, m.TechnicianLeave(technician_id=id), data.model_dump(), 'LEAVE_ADDED')
+
+@router.delete('/availability/{id}', status_code=204)
+def delete_availability(id: int, user=Depends(staff), db: Session = Depends(get_db)):
+    scheduling_lock(db); record = exists(db, m.Availability, id)
+    if db.scalar(select(m.Booking.id).where(m.Booking.technician_id == record.technician_id, m.Booking.status == 'CONFIRMED', m.Booking.starts_at < record.ends_at, m.Booking.ends_at > record.starts_at)):
+        raise HTTPException(409, 'This interval supports a confirmed booking. Cancel or reassign it first.')
+    audit(db, user, record, 'AVAILABILITY_REMOVED', {}); db.delete(record); db.commit()
+
+@router.delete('/leave/{id}', status_code=204)
+def delete_leave(id: int, user=Depends(staff), db: Session = Depends(get_db)):
+    scheduling_lock(db); record = exists(db, m.TechnicianLeave, id)
+    audit(db, user, record, 'LEAVE_REMOVED', {}); db.delete(record); db.commit()
+
+@router.put('/sites/{id}/location')
+def set_location(id: int, data: s.SiteLocationInput, user=Depends(staff), db: Session = Depends(get_db)):
+    scheduling_lock(db)
+    return save(db, user, exists(db, m.Site, id), data.model_dump(), 'SITE_LOCATION_UPDATED')
+
+@router.get('/travel-matrices')
+def matrices(user=Depends(staff), db: Session = Depends(get_db)):
+    return [plain(x) for x in db.scalars(select(m.TravelMatrix).order_by(m.TravelMatrix.id.desc()))]
+
+@router.post('/travel-matrices', status_code=201)
+def publish_matrix(data: s.MatrixInput, user=Depends(staff), db: Session = Depends(get_db)):
+    scheduling_lock(db)
+    return save(db, user, m.TravelMatrix(), data.model_dump(), 'TRAVEL_MATRIX_PUBLISHED')
+
+@router.get('/scheduling/orders')
+def scheduling_orders(user=Depends(staff), db: Session = Depends(get_db)):
+    results = []
+    for order in db.scalars(select(m.WorkOrder).order_by(m.WorkOrder.id.desc())):
+        req, machine, site = order_context(db, order)
+        requirements = [plain(r) for r in db.scalars(select(m.SkillRequirement).where(m.SkillRequirement.work_order_id == order.id))]
+        results.append({**plain(order), 'summary': req.summary, 'manager_priority': req.manager_priority,
+            'machine': machine.asset_tag, 'site': plain(site), 'requirements': requirements})
+    return results
+
+@router.put('/work-orders/{id}/planning')
+def plan(id: int, data: s.PlanningInput, user=Depends(staff), db: Session = Depends(get_db)):
+    scheduling_lock(db)
+    order = exists(db, m.WorkOrder, id)
+    if order.status not in ('OPEN', 'FOLLOW_UP_REQUIRED'):
+        raise HTTPException(409, 'Only open or follow-up orders may be planned.')
+    req, _, _ = order_context(db, order)
+    for required in data.requirements:
+        skill = exists(db, m.Skill, required.skill_id)
+        if skill.model_id != req.model_id:
+            raise HTTPException(422, 'Required skills must match the machine model.')
+    if db.scalar(select(m.Booking.id).where(m.Booking.work_order_id == id)) and data.checklist != order.checklist:
+        raise HTTPException(422, 'Follow-up must retain the original work order checklist.')
+    mandatory = list(db.scalars(select(m.SkillRequirement).where(m.SkillRequirement.work_order_id == id)))
+    proposed = {r.skill_id: r for r in data.requirements}
+    if any(r.skill_id not in proposed or proposed[r.skill_id].min_level < r.min_level or (r.requires_certificate and not proposed[r.skill_id].requires_certificate) for r in mandatory):
+        raise HTTPException(422, 'Planning cannot weaken or remove mandatory work order requirements.')
+    db.execute(delete(m.SkillRequirement).where(m.SkillRequirement.work_order_id == id))
+    for required in data.requirements:
+        db.add(m.SkillRequirement(work_order_id=id, **required.model_dump()))
+    for key, value in data.model_dump(exclude={'requirements'}).items():
+        setattr(order, key, value)
+    order.scheduling_reason = None
+    audit(db, user, order, 'PLANNING_CONFIRMED', {'window_start': data.appointment_start.isoformat(), 'window_end': data.appointment_end.isoformat(), 'duration_minutes': data.duration_minutes, 'requirements': [r.model_dump() for r in data.requirements]})
+    db.commit()
+    # No second manager click is required: planning immediately dispatches and books.
+    run = run_dispatch(db, user, [id], automatic=True)
+    return run_view(db, run)
+
+@router.post('/dispatch/runs', status_code=201)
+def dispatch(data: s.DispatchInput, user=Depends(staff), db: Session = Depends(get_db)):
+    return run_view(db, run_dispatch(db, user, data.work_order_ids, data.method, data.automatic_booking, data.timeout_seconds))
+
+@router.get('/dispatch/runs')
+def runs(user=Depends(staff), db: Session = Depends(get_db)):
+    return [{k: v for k, v in plain(r).items() if k != 'input_snapshot'} for r in db.scalars(select(m.DispatchRun).order_by(m.DispatchRun.id.desc()).limit(100))]
+
+@router.get('/dispatch/runs/{id}')
+def run_detail(id: int, user=Depends(staff), db: Session = Depends(get_db)):
+    return run_view(db, exists(db, m.DispatchRun, id))
+
+@router.post('/dispatch/candidates/{id}/override')
+def override(id: int, data: s.ReasonInput, user=Depends(staff), db: Session = Depends(get_db)):
+    candidate = exists(db, m.DispatchCandidate, id)
+    run = exists(db, m.DispatchRun, candidate.run_id)
+    audit(db, user, run, 'MANAGER_OVERRIDE_REQUESTED', {'candidate_id': candidate.id, 'reason': data.note})
+    bookings = BookingValidator(db).book(run, [candidate], user, data.note)
+    db.commit()
+    if not bookings:
+        raise HTTPException(409, {'reason': candidate.booking_reason, 'message': 'Override rejected by the independent booking validator.'})
+    return plain(bookings[0])
+
+@router.get('/visits')
+def visit_list(user=Depends(field_access), db: Session = Depends(get_db)):
+    query = select(m.ServiceVisit).join(m.Booking).join(m.TechnicianProfile)
+    if user.role == 'TECHNICIAN':
+        query = query.where(m.TechnicianProfile.user_id == user.id)
+    return [visits.view(db, visit) for visit in db.scalars(query.order_by(m.Booking.starts_at.desc()).limit(500))]
+
+@router.get('/visits/{id}')
+def visit_detail(id: int, user=Depends(field_access), db: Session = Depends(get_db)):
+    visit, _, _ = visits.get_visit(db, id, user)
+    return visits.view(db, visit)
+
+@router.post('/visits/{id}/transition')
+def change_visit(id: int, data: s.VisitUpdate, user=Depends(field_access), db: Session = Depends(get_db)):
+    return visits.view(db, visits.transition(db, user, id, data))
+
+@router.post('/visits/{id}/verify')
+def verify_visit(id: int, data: s.VerificationInput, user=Depends(staff), db: Session = Depends(get_db)):
+    return visits.view(db, visits.verify_visit(db, user, id, data))
+
+@router.post('/visits/{id}/cancel')
+def cancel(id: int, data: s.ReasonInput, user=Depends(staff), db: Session = Depends(get_db)):
+    return visits.view(db, visits.cancel_visit(db, user, id, data.note))
+
+@router.post('/work-orders/{id}/cancel')
+def cancel_order(id: int, data: s.ReasonInput, user=Depends(staff), db: Session = Depends(get_db)):
+    return plain(visits.cancel_order(db, user, id, data.note))

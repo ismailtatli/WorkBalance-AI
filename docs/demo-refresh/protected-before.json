@@ -1,0 +1,36 @@
+{
+  "audit_events": {
+    "max_id": 73,
+    "count": 73,
+    "sha256": "ff0efc833e58c11d20ff3eb1cb35061d896dfc0554e2e04b94094e34efc8d4b5"
+  },
+  "service_events": {
+    "max_id": 55,
+    "count": 55,
+    "sha256": "8492cd9dc53e8be0016b5d13a232581c2db23134990b7d88fd398f14017bb1b2"
+  },
+  "report_snapshots": {
+    "max_id": 2,
+    "count": 2,
+    "sha256": "8310f4eca92c6874eff6a6a8a8e5d76664b1321ef5b6141dfd11ff83d6358f46"
+  },
+  "customer_feedback": {
+    "max_id": 3,
+    "count": 3,
+    "sha256": "570101b45f4fa825a8c45cd8bc3691f542ea195e4a196b5cfb459fe0d335c5e5"
+  },
+  "users": {
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "sha256": "588ea549777b3581c960690d0ceb562636d16fe893e75434c3c96fef471c60fa"
+  }
+}

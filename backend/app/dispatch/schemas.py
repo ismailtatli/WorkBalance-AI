@@ -1,0 +1,128 @@
+from datetime import datetime
+from typing import Literal, Optional
+from pydantic import Field, StrictBool, model_validator, field_validator
+from ..schemas import Input
+from .policy import utc, zone
+
+class Interval(Input):
+    starts_at: datetime
+    ends_at: datetime
+    @model_validator(mode='after')
+    def check_interval(self):
+        self.starts_at, self.ends_at = utc(self.starts_at), utc(self.ends_at)
+        if self.ends_at <= self.starts_at:
+            raise ValueError('End must be after start.')
+        return self
+
+class LeaveInput(Interval):
+    reason: str = Field(min_length=5, max_length=200)
+
+class TechnicianInput(Input):
+    base_location: str = Field(min_length=2, max_length=80)
+    service_region: str = Field(min_length=2, max_length=80)
+    timezone: str = Field(max_length=80)
+    work_hours: dict[str, list[str]]
+    active: bool = True
+    @field_validator('timezone')
+    @classmethod
+    def valid_zone(cls, value):
+        zone(value); return value
+    @field_validator('work_hours')
+    @classmethod
+    def valid_hours(cls, values):
+        from datetime import time
+        if not values:
+            raise ValueError('Define at least one working day.')
+        for day, hours in values.items():
+            if day not in [str(i) for i in range(7)] or len(hours) != 2:
+                raise ValueError('Use weekdays 0–6 with a start/end pair.')
+            if time.fromisoformat(hours[0]) >= time.fromisoformat(hours[1]):
+                raise ValueError('Working hours must start before they end.')
+        return values
+
+class TechnicianCreate(TechnicianInput):
+    user_id: int = Field(gt=0)
+
+class SkillInput(Input):
+    name: str = Field(min_length=3, max_length=120)
+    model_id: int = Field(gt=0)
+
+class SkillAssignment(Input):
+    skill_id: int = Field(gt=0)
+    level: int = Field(ge=1, le=5)
+    verified: bool
+    certification: Optional[str] = Field(default=None, max_length=160)
+    valid_until: Optional[datetime] = None
+    @field_validator('valid_until')
+    @classmethod
+    def aware_expiry(cls, value):
+        return utc(value) if value else None
+
+class RequirementInput(Input):
+    skill_id: int = Field(gt=0)
+    min_level: int = Field(ge=1, le=5)
+    requires_certificate: bool = True
+
+class PlanningInput(Input):
+    service_complexity: Literal['LOW', 'STANDARD', 'HIGH'] = 'STANDARD'
+    appointment_start: datetime
+    appointment_end: datetime
+    duration_minutes: int = Field(ge=15, le=480)
+    requirements: list[RequirementInput] = Field(min_length=1, max_length=20)
+    checklist: list[str] = Field(min_length=1, max_length=20)
+    @model_validator(mode='after')
+    def validate_plan(self):
+        self.appointment_start, self.appointment_end = utc(self.appointment_start), utc(self.appointment_end)
+        if (self.appointment_end - self.appointment_start).total_seconds() < self.duration_minutes * 60:
+            raise ValueError('Appointment window must contain the full service duration.')
+        if len(set(r.skill_id for r in self.requirements)) != len(self.requirements):
+            raise ValueError('Requirements must have unique skill ids.')
+        if len(set(self.checklist)) != len(self.checklist) or any(not s.strip() or len(s) > 160 for s in self.checklist):
+            raise ValueError('Checklist items must be unique and nonempty (maximum 160 characters).')
+        return self
+
+class SiteLocationInput(Input):
+    location_code: str = Field(min_length=2, max_length=80)
+    timezone: str = Field(max_length=80)
+    service_region: str = Field(min_length=2, max_length=80)
+    @field_validator('timezone')
+    @classmethod
+    def valid_zone(cls, value):
+        zone(value); return value
+
+class MatrixInput(Input):
+    version: str = Field(min_length=3, max_length=80)
+    description: str = Field(min_length=10, max_length=300)
+    minutes: dict[str, dict[str, int]]
+    @field_validator('minutes', mode='before')
+    @classmethod
+    def valid_matrix(cls, matrix):
+        if not isinstance(matrix, dict) or not 1 <= len(matrix) <= 100:
+            raise ValueError('Provide 1–100 directed origin entries.')
+        for origin, destinations in matrix.items():
+            if not origin or len(origin) > 80 or not isinstance(destinations, dict) or len(destinations) > 100:
+                raise ValueError('Invalid matrix origin.')
+            for destination, minutes in destinations.items():
+                if not destination or len(destination) > 80 or type(minutes) is not int or not 0 <= minutes <= 1440:
+                    raise ValueError('Travel minutes must be integers between 0 and 1440.')
+        return matrix
+
+class DispatchInput(Input):
+    work_order_ids: list[int] = Field(min_length=1, max_length=10)
+    method: Literal['B1_FIRST_FEASIBLE', 'B2_NEAREST_ELIGIBLE', 'B3_EARLIEST_FEASIBLE', 'B4_CP_SAT'] = 'B4_CP_SAT'
+    automatic_booking: bool = True
+    timeout_seconds: float = Field(default=3.0, ge=0.0, le=10.0)
+
+class ReasonInput(Input):
+    note: str = Field(min_length=10, max_length=2000)
+
+class VisitUpdate(Input):
+    status: Literal['TRAVELING', 'ON_SITE', 'SUBMITTED']
+    notes: Optional[str] = Field(default=None, max_length=5000)
+    checklist_results: dict[str, StrictBool] = Field(default_factory=dict)
+    outcome: Optional[Literal['RESOLVED', 'UNRESOLVED']] = None
+    unresolved_reason: Optional[str] = Field(default=None, max_length=80)
+    evidence: Optional[str] = Field(default=None, max_length=5000)
+
+class VerificationInput(ReasonInput):
+    decision: Literal['VERIFY', 'RETURN']

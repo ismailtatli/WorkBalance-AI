@@ -1,0 +1,59 @@
+{
+  "captured_at_utc": "2026-11-11T19:18:36.871Z",
+  "base_url": "http://localhost:8080",
+  "environment": "Local Docker; HTTP intentional, not production-ready TLS",
+  "results": [
+    {
+      "role": "ADMINISTRATOR",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "visible_menu_count": 13,
+      "login_logout_and_database_health": true,
+      "browser_errors": [],
+      "http_only_session": true,
+      "same_site": "Lax",
+      "secure_cookie": false
+    },
+    {
+      "role": "SERVICE_MANAGER",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "visible_menu_count": 11,
+      "login_logout_and_database_health": true,
+      "browser_errors": [],
+      "http_only_session": true,
+      "same_site": "Lax",
+      "secure_cookie": false
+    },
+    {
+      "role": "CUSTOMER",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "visible_menu_count": 4,
+      "login_logout_and_database_health": true,
+      "browser_errors": [],
+      "http_only_session": true,
+      "same_site": "Lax",
+      "secure_cookie": false
+    },
+    {
+      "role": "TECHNICIAN",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "visible_menu_count": 4,
+      "login_logout_and_database_health": true,
+      "browser_errors": [],
+      "http_only_session": true,
+      "same_site": "Lax",
+      "secure_cookie": false
+    }
+  ]
+}
