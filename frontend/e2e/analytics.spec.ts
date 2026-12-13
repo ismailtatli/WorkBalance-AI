@@ -76,6 +76,8 @@ test("private verified analytics has reproducible snapshots, traceable evidence 
   await logout(page);
   await login(page, "report.technician@workbalance.test");
   await nav(page, "My analytics");
+  await page.getByLabel("Period start (UTC)").fill("2026-10-01");
+  await page.getByLabel("Period end, exclusive (UTC)").fill("2026-11-01");
   await expect(page.getByLabel("Technician", { exact: true })).toBeDisabled();
   await expect(
     page.getByRole("button", { name: /Supported resolution rate/ }),
@@ -86,6 +88,8 @@ test("private verified analytics has reproducible snapshots, traceable evidence 
     (await page.request.get(`/api/reports/snapshots/${report.id}`)).status(),
   ).toBe(404);
   await nav(page, "My analytics");
+  await page.getByLabel("Period start (UTC)").fill("2026-10-01");
+  await page.getByLabel("Period end, exclusive (UTC)").fill("2026-11-01");
   await page
     .getByRole("button", { name: "Generate snapshot", exact: true })
     .click();
@@ -130,6 +134,8 @@ test("administrator needs an explicit report grant and separate evidence/export 
   await section.getByRole("button", { name: "Record explicit grant" }).click();
   await expect(page.getByRole("status")).toContainText("saved and audited");
   await nav(page, "Technician analytics");
+  await page.getByLabel("Period start (UTC)").fill("2026-10-01");
+  await page.getByLabel("Period end, exclusive (UTC)").fill("2026-11-01");
   await expect(
     page.getByRole("button", { name: /Supported resolution rate/ }),
   ).toContainText("66.67%");
