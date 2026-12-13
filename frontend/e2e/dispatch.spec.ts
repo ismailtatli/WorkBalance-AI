@@ -29,9 +29,14 @@ async function post(page: Page, path: string, data: unknown) {
   const csrf = (await page.context().cookies()).find(
     (c) => c.name === "wb_csrf",
   )!.value;
+  const headers: Record<string, string> = { "X-CSRF-Token": csrf };
+  if (/^\/requests\/\d+\/review$/.test(path)) {
+    const current = await (await page.request.get("/api" + path.replace(/\/review$/, ""))).json();
+    headers["If-Match"] = `"${current.version}"`;
+  }
   const response = await page.request.post("/api" + path, {
     data,
-    headers: { "X-CSRF-Token": csrf },
+    headers,
   });
   expect(response.ok(), await response.text()).toBeTruthy();
   return response.json();
@@ -131,6 +136,9 @@ test("CP-SAT automatically books, technician executes, manager verifies and pres
     description:
       "Sentetik sevk ve teknisyen servis süreci uçtan uca doğrulanıyor.",
     customer_urgency: "HIGH",
+    service_type: "REPAIR",
+    contact_name: "Sentetik İlgili",
+    contact_email: "contact@example.test",
     answers: { fault_code: "E204", machine_stopped: true },
   });
   await signout(page);

@@ -22,20 +22,23 @@ test("customer submits a real machine-specific request; manager reviews and upda
   ).toBeVisible();
   await expect(page.getByText("CNC-028", { exact: true })).toHaveCount(0);
   await page
-    .getByRole("button", { name: "New service request", exact: true })
+    .getByRole("button", { name: "Yeni servis talebi", exact: true })
     .click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Installed machine").selectOption({
+  await dialog.getByLabel("Makine").selectOption({
     label: "CNC-014 · MX-500 CNC · TÜPRAŞ",
   });
-  await dialog.getByLabel("Issue summary").fill(summary);
+  await dialog.getByLabel("Talep özeti").fill(summary);
   await dialog
-    .getByLabel("Description", { exact: true })
+    .getByLabel("Açıklama", { exact: true })
     .fill("Sentetik üretim kontrolünde iş mili titreşimi gözlendi.");
-  await dialog.getByLabel("Customer urgency").selectOption("CRITICAL");
+  await dialog.getByLabel("Servis türü").selectOption("REPAIR");
+  await dialog.getByLabel("İletişim kişisi").fill("Sentetik İlgili");
+  await dialog.getByLabel("İletişim e-postası").fill("contact@example.test");
+  await dialog.getByLabel("Müşteri aciliyeti").selectOption("CRITICAL");
   await dialog.getByLabel("Fault code *", { exact: true }).fill("E204");
   await dialog.getByLabel("Machine is stopped *").selectOption("true");
-  await dialog.getByRole("button", { name: "Submit service request" }).click();
+  await dialog.getByRole("button", { name: "Talebi gönder" }).click();
   await expect(dialog).toHaveCount(0);
   await expect(page.getByText(summary, { exact: true })).toBeVisible();
   if (await page.getByRole("button", { name: "Toggle navigation" }).isVisible())
@@ -43,29 +46,29 @@ test("customer submits a real machine-specific request; manager reviews and upda
   await page.getByRole("button", { name: "Sign out" }).click();
   await login(page, "manager@workbalance.test");
   const row = page.getByRole("row").filter({ hasText: summary });
-  await row.getByRole("button", { name: /^Open SR-/ }).click();
-  await dialog.getByLabel("Manager priority").selectOption("LOW");
+  await row.getByRole("button", { name: /^SR-.* talebini aç$/ }).click();
+  await dialog.getByLabel("Yönetici önceliği").selectOption("LOW");
   await dialog
-    .getByLabel("Review reason")
+    .getByLabel("İnceleme gerekçesi")
     .fill("Reviewed fault evidence and operational impact.");
-  await dialog.getByRole("button", { name: "Record review" }).click();
+  await dialog.getByRole("button", { name: "Kararı kaydet" }).click();
   await expect(
-    dialog.getByText("Accepted", { exact: true }).first(),
+    dialog.getByText("Kabul edildi", { exact: true }).first(),
   ).toBeVisible();
-  await expect(dialog.getByText("Critical", { exact: true })).toBeVisible();
-  await expect(dialog.getByText("Low", { exact: true })).toBeVisible();
-  await dialog.getByLabel("New work order status").selectOption("ON_HOLD");
+  await expect(dialog.getByText("Kritik", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("Düşük", { exact: true })).toBeVisible();
+  await dialog.getByLabel("Yeni iş emri durumu").selectOption("ON_HOLD");
   await dialog
-    .getByLabel("Status change reason")
+    .getByLabel("Durum değişikliği gerekçesi")
     .fill("Awaiting internal machine access approval.");
-  await dialog.getByRole("button", { name: "Update work order" }).click();
+  await dialog.getByRole("button", { name: "İş emrini güncelle" }).click();
   await expect(
-    dialog.getByText("On hold", { exact: true }).first(),
+    dialog.getByText("Beklemede", { exact: true }).first(),
   ).toBeVisible();
   await expect(
-    dialog.getByText("Work order status changed", { exact: true }),
+    dialog.getByText("İş emri durumu değişti", { exact: true }),
   ).toBeVisible();
-  await dialog.getByRole("button", { name: "Close dialog" }).click();
+  await dialog.getByRole("button", { name: "Pencereyi kapat" }).click();
   await navigate(page, "Work orders");
   await expect(page.getByText(summary, { exact: true })).toBeVisible();
   expect(

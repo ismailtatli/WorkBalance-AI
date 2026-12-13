@@ -3,7 +3,7 @@ from sqlalchemy import select, func, text, or_
 from sqlalchemy.orm import Session as DBSession
 from ..db import get_db
 from .. import models as m, schemas as s, services
-from ..security import current_user, admin, staff, portal
+from ..security import current_user, admin, staff, portal, roles
 from ..presenters import plain, user_view, request_view
 
 router = APIRouter()
@@ -13,11 +13,13 @@ def requests(user=Depends(portal), db: DBSession = Depends(get_db)):
     query = select(m.ServiceRequest)
     if user.role == 'CUSTOMER':
         query = query.where(m.ServiceRequest.customer_id == user.customer_id)
+    else:
+        query = query.where(m.ServiceRequest.status != 'DRAFT')
     return [request_view(db, x) for x in db.scalars(query.order_by(m.ServiceRequest.created_at.desc()))]
 
 @router.get('/api/requests/{request_id}')
 def request_detail(request_id: int, user=Depends(portal), db: DBSession = Depends(get_db)):
-    req = services.owned(db.get(m.ServiceRequest, request_id), user)
+    req = services.request_record(db, user, request_id)
     result = request_view(db, req)
     order = result['work_order']
     condition = (m.AuditEvent.entity_type == 'service_requests') & (m.AuditEvent.entity_id == req.id)
@@ -31,8 +33,26 @@ def new_request(data: s.RequestInput, user=Depends(portal), db: DBSession = Depe
     return request_view(db, services.create_request(db, user, data))
 
 @router.post('/api/requests/{request_id}/review')
-def review(request_id: int, data: s.ReviewInput, user=Depends(staff), db: DBSession = Depends(get_db)):
-    return request_view(db, services.review_request(db, user, request_id, data))
+def review(request_id: int, data: s.ReviewInput, user=Depends(staff), db: DBSession = Depends(get_db), if_match: str = Header(default=None)):
+    return request_view(db, services.review_request(db, user, request_id, data, if_match))
+
+
+customer_access = roles('CUSTOMER')
+
+
+@router.post('/api/requests/drafts', status_code=201)
+def new_draft(data: s.RequestDraftInput, user=Depends(customer_access), db: DBSession = Depends(get_db)):
+    return request_view(db, services.create_request(db, user, data, draft=True))
+
+
+@router.put('/api/requests/{request_id}')
+def edit_request(request_id: int, data: s.RequestContent, user=Depends(customer_access), db: DBSession = Depends(get_db), if_match: str = Header(default=None)):
+    return request_view(db, services.edit_request(db, user, request_id, data, if_match))
+
+
+@router.post('/api/requests/{request_id}/submit')
+def submit_request(request_id: int, user=Depends(customer_access), db: DBSession = Depends(get_db), if_match: str = Header(default=None)):
+    return request_view(db, services.submit_request(db, user, request_id, if_match))
 
 @router.get('/api/work-orders')
 def orders(user=Depends(portal), db: DBSession = Depends(get_db)):
@@ -51,6 +71,8 @@ def dashboard(user=Depends(portal), db: DBSession = Depends(get_db)):
     if user.role == 'CUSTOMER':
         rq = rq.where(m.ServiceRequest.customer_id == user.customer_id)
         mq = mq.where(m.InstalledMachine.customer_id == user.customer_id)
+    else:
+        rq = rq.where(m.ServiceRequest.status != 'DRAFT')
     sub = rq.subquery()
     counts = {status: count for status, count in db.execute(select(sub.c.status, func.count()).group_by(sub.c.status))}
     wq = select(func.count()).select_from(m.WorkOrder).join(m.ServiceRequest).where(m.WorkOrder.status.notin_(['CANCELLED', 'CLOSED']))

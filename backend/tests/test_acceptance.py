@@ -22,7 +22,7 @@ def test_customer_lifecycle_through_follow_up_and_private_evidence(db, login, pa
     customer = login()
     request = ok(customer.post('/api/requests', json=payload), 201)
     manager = login('manager@workbalance.test')
-    reviewed = ok(manager.post(f"/api/requests/{request['id']}/review", json={
+    reviewed = ok(conditional(manager, 'post', f"/api/requests/{request['id']}/review", json={
         'decision': 'ACCEPT', 'manager_priority': 'HIGH', 'note': 'Phase 4 complete service acceptance.'}))
     order_id = reviewed['work_order']['id']
     original = next(o for o in ok(manager.get('/api/scheduling/orders')) if o['reference'] == 'WO-2026-0118')

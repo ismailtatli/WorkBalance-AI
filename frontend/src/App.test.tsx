@@ -110,5 +110,5 @@ it("renders API-derived totals and request rows for the customer", async () => {
     screen.queryByRole("button", { name: "Administration" }),
   ).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Kullanıcı yönetimi" })).not.toBeInTheDocument();
-  expect(screen.getByText("Not prioritized")).toBeInTheDocument();
+  expect(screen.getByText("Öncelik belirlenmedi")).toBeInTheDocument();
 });

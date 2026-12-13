@@ -82,7 +82,7 @@ class ServiceTemplate(Base):
     __table_args__ = (UniqueConstraint("model_id", "version"), UniqueConstraint("id", "model_id"),
                       CheckConstraint("version > 0", name="template_version_positive"))
 
-class ServiceRequest(Base):
+class ServiceRequest(Versioned, Base):
     __tablename__ = "service_requests"
     id = Column(Integer, primary_key=True)
     reference = Column(String(40), unique=True, nullable=False)
@@ -98,15 +98,23 @@ class ServiceRequest(Base):
     manager_priority = Column(String(16))
     status = Column(String(24), nullable=False, default="SUBMITTED")
     review_note = Column(Text)
+    service_type = Column(String(24))
+    contact_name = Column(String(120))
+    contact_email = Column(String(254))
+    contact_phone = Column(String(40))
+    preferred_start = Column(DateTime(timezone=True))
+    preferred_end = Column(DateTime(timezone=True))
     created_by = Column(ForeignKey("users.id"), nullable=False)
     created_at = Column(DateTime(timezone=True), nullable=False, default=now)
     __table_args__ = (
         ForeignKeyConstraint(["machine_id", "customer_id", "model_id"], ["installed_machines.id", "installed_machines.customer_id", "installed_machines.model_id"]),
         ForeignKeyConstraint(["template_id", "model_id"], ["service_templates.id", "service_templates.model_id"]),
-        CheckConstraint("status IN ('SUBMITTED','ACCEPTED','REJECTED')", name="request_status"),
+        CheckConstraint("status IN ('DRAFT','SUBMITTED','NEEDS_INFORMATION','ACCEPTED','REJECTED')", name="request_status"),
         CheckConstraint("customer_urgency IN ('LOW','NORMAL','HIGH','CRITICAL')", name="request_urgency"),
         CheckConstraint("manager_priority IS NULL OR manager_priority IN ('LOW','NORMAL','HIGH','CRITICAL')", name="request_priority"),
-        CheckConstraint("status = 'SUBMITTED' OR manager_priority IS NOT NULL", name="review_requires_priority"),
+        CheckConstraint("status NOT IN ('ACCEPTED','REJECTED') OR manager_priority IS NOT NULL", name="review_requires_priority"),
+        CheckConstraint("service_type IS NULL OR service_type IN ('REPAIR','MAINTENANCE','INSPECTION')", name="request_service_type"),
+        CheckConstraint("(preferred_start IS NULL AND preferred_end IS NULL) OR (preferred_start IS NOT NULL AND preferred_end IS NOT NULL AND preferred_end > preferred_start)", name="request_preferred_window"),
     )
 
 class WorkOrder(Versioned, Base):

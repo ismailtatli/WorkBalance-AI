@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { api, send, sendVersioned, label, type Row, type TemplateField } from "../api";
+import { api, sendVersioned, type Row, type TemplateField } from "../api";
 import { Badge, ErrorMessage, Field, Modal, priorities } from "../components";
 import { ArrowRight, Check, ChevronRight, Layers3, Plus } from "lucide-react";
-import { formatTime } from "./fieldTime";
+import { requestTime as formatTime, requestLabel as label, requestError } from './requestText';
+import RequestForm from './RequestForm';
 export default function RequestDetail({
   id,
   canReview,
@@ -19,6 +20,7 @@ export default function RequestDetail({
     [busy, setBusy] = useState(false),
     [version, setVersion] = useState(0);
   const [timeline, setTimeline] = useState<Row | null>(null);
+  const [editing, setEditing] = useState(false);
   useEffect(() => {
     let active = true;
     api(`/requests/${id}`)
@@ -31,12 +33,12 @@ export default function RequestDetail({
                 if (active) setTimeline(value);
               })
               .catch((e) => {
-                if (active) setError(e.message);
+                if (active) setError(requestError(e));
               });
         }
       })
       .catch((e) => {
-        if (active) setError(e.message);
+        if (active) setError(requestError(e));
       });
     return () => {
       active = false;
@@ -48,16 +50,17 @@ export default function RequestDetail({
     setError("");
     const values = Object.fromEntries(new FormData(e.currentTarget));
     try {
+      if (String(values.note || '').trim().length < 5) throw new Error('İşlem gerekçesi en az 5 karakter olmalıdır.');
       await api(
         isOrder
           ? `/work-orders/${detail!.work_order.id}`
           : `/requests/${id}/review`,
-        isOrder ? sendVersioned("PATCH", values, detail!.work_order.version) : send("POST", values),
+        isOrder ? sendVersioned("PATCH", values, detail!.work_order.version) : sendVersioned("POST", values, detail!.version),
       );
       setVersion((v) => v + 1);
-      refresh(isOrder ? "Work order status updated." : "Review recorded.");
+      refresh(isOrder ? "İş emri durumu güncellendi." : "Talep incelemesi kaydedildi.");
     } catch (e) {
-      setError((e as Error).message);
+      setError(requestError(e));
     } finally {
       setBusy(false);
     }
@@ -65,41 +68,46 @@ export default function RequestDetail({
   return (
     <div className="modal-body request-detail">
       <ErrorMessage message={error} />
+      <button className="text-button" disabled={busy} onClick={() => { setEditing(false); setError(''); setVersion(v => v + 1); }}>Güncel kaydı yükle</button>
       {!detail ? (
-        <p>Loading request…</p>
+        <p>Talep yükleniyor…</p>
       ) : (
         <>
           <div className="request-context">
             <div className="detail-title">
               <span className="eyebrow">{detail.reference}</span>
-              <Badge value={detail.status} />
+              <span className={`badge ${detail.status.toLowerCase()}`}>{label(detail.status)}</span>
             </div>
             <h2>{detail.summary}</h2>
             <p className="description">{detail.description}</p>
             <dl className="detail-grid">
-              <dt>Customer</dt>
+              <dt>Müşteri</dt>
               <dd>{detail.customer}</dd>
-              <dt>Machine / site</dt>
+              <dt>Makine / tesis</dt>
               <dd>
                 {detail.machine} · {detail.site}
               </dd>
-              <dt>Customer urgency</dt>
+              <dt>Müşteri aciliyeti</dt>
               <dd>{label(detail.customer_urgency)}</dd>
-              <dt>Manager priority</dt>
+              <dt>Yönetici önceliği</dt>
               <dd>
                 {detail.manager_priority
                   ? label(detail.manager_priority)
-                  : "Not yet assigned"}
+                  : "Henüz belirlenmedi"}
               </dd>
-              <dt>Submitted</dt>
+              <dt>Oluşturulma</dt>
               <dd>{formatTime(detail.created_at, detail.site_timezone)}</dd>
-              <dt>Template</dt>
+              <dt>Form</dt>
               <dd>
                 {detail.template_snapshot.name} · v
                 {detail.template_snapshot.version}
               </dd>
+              <dt>Servis türü</dt><dd>{detail.service_type ? label(detail.service_type) : 'Eski kayıtta belirtilmemiş'}</dd>
+              <dt>İletişim kişisi</dt><dd>{detail.contact_name || 'Belirtilmedi'}</dd>
+              <dt>E-posta / telefon</dt><dd>{[detail.contact_email, detail.contact_phone].filter(Boolean).join(' · ') || 'Belirtilmedi'}</dd>
+              <dt>Tercih edilen aralık</dt><dd>{detail.preferred_start ? `${formatTime(detail.preferred_start, detail.site_timezone)} → ${formatTime(detail.preferred_end, detail.site_timezone)}` : 'Belirtilmedi'} (randevu değildir)</dd>
             </dl>
-            <h3>Submitted assessment</h3>
+            <h3>Kayıtlı değerlendirme</h3>
             <dl className="detail-grid">
               {detail.template_snapshot.fields.map((f: TemplateField) => (
                 <div className="dl-row" key={f.key}>
@@ -107,42 +115,51 @@ export default function RequestDetail({
                   <dd>
                     {typeof detail.answers[f.key] === "boolean"
                       ? detail.answers[f.key]
-                        ? "Yes"
-                        : "No"
-                      : (detail.answers[f.key] ?? "Not supplied")}
+                        ? "Evet"
+                        : "Hayır"
+                      : (detail.answers[f.key] ?? "Belirtilmedi")}
                   </dd>
                 </div>
               ))}
             </dl>
           </div>
           <div className="work-order-context">
+            {!canReview && ['DRAFT', 'NEEDS_INFORMATION'].includes(detail.status) && <>
+              <button className="primary" onClick={() => setEditing(!editing)}>{editing ? 'Düzenlemeyi kapat' : 'Talebi düzenle'}</button>
+              {editing && <RequestForm key={`${detail.id}-${detail.version}`} initial={detail} machines={[]} onSuccess={record => {
+                setEditing(false); setError(''); setVersion(v => v + 1);
+                refresh(record.status === 'SUBMITTED' ? 'Talep incelemeye gönderildi.' : 'Talep kaydedildi.');
+              }} />}
+            </>}
             {detail.review_note && (
               <div className="template-note">
-                Review note: {detail.review_note}
+                İnceleme notu: {detail.review_note}
               </div>
             )}
             {canReview && detail.status === "SUBMITTED" && (
               <form
+                noValidate
                 className="review-form form-stack"
                 onSubmit={(e) => submit(e, false)}
               >
-                <h3>Manager review</h3>
+                <h3>Yönetici incelemesi</h3>
                 <div className="form-row">
-                  <Field name="Decision">
+                  <Field name="Karar">
                     <select name="decision">
-                      <option value="ACCEPT">Accept & create work order</option>
-                      <option value="REJECT">Reject request</option>
+                      <option value="ACCEPT">Kabul et ve iş emri oluştur</option>
+                      <option value="REJECT">Talebi reddet</option>
+                      <option value="REQUEST_INFORMATION">Ek bilgi iste</option>
                     </select>
                   </Field>
-                  <Field name="Manager priority">
+                  <Field name="Yönetici önceliği">
                     <select name="manager_priority" defaultValue="NORMAL">
                       {priorities.map((p) => (
-                        <option key={p}>{p}</option>
+                        <option key={p} value={p}>{label(p)}</option>
                       ))}
                     </select>
                   </Field>
                 </div>
-                <Field name="Review reason">
+                <Field name="İnceleme gerekçesi">
                   <textarea
                     name="note"
                     required
@@ -152,7 +169,7 @@ export default function RequestDetail({
                   />
                 </Field>
                 <button disabled={busy} className="primary">
-                  {busy ? "Recording…" : "Record review"}
+                  {busy ? "Kaydediliyor…" : "Kararı kaydet"}
                   <Check size={16} />
                 </button>
               </form>
@@ -161,11 +178,10 @@ export default function RequestDetail({
               <section className="review-form">
                 <div className="detail-title">
                   <h3>{detail.work_order.reference}</h3>
-                  <Badge value={detail.work_order.status} />
+                  <span className={`badge ${detail.work_order.status.toLowerCase()}`}>{label(detail.work_order.status)}</span>
                 </div>
                 <p className="help">
-                  Planning, dispatch, and service activity are available in the
-                  field service workspace.
+                  Planlama, atama ve servis işlemleri saha operasyonları ekranındadır.
                 </p>
                 {canReview &&
                   ["OPEN", "ON_HOLD"].includes(detail.work_order.status) && (
@@ -174,14 +190,12 @@ export default function RequestDetail({
                       onSubmit={(e) => submit(e, true)}
                     >
                       <p className="help">
-                        Current state: {label(detail.work_order.status)}. A
-                        transition is applied only after you select a new status
-                        and submit a reason.
+                        Mevcut durum: {label(detail.work_order.status)}. Yeni durum seçip gerekçe gönderdiğinizde geçiş uygulanır.
                       </p>
-                      <Field name="New work order status">
+                      <Field name="Yeni iş emri durumu">
                         <select name="status" required defaultValue="">
                           <option value="" disabled>
-                            Choose a new status
+                            Yeni durum seçin
                           </option>
                           {(detail.work_order.status === "OPEN"
                             ? ["ON_HOLD", "CANCELLED"]
@@ -193,7 +207,7 @@ export default function RequestDetail({
                           ))}
                         </select>
                       </Field>
-                      <Field name="Status change reason">
+                      <Field name="Durum değişikliği gerekçesi">
                         <input
                           name="note"
                           required
@@ -202,7 +216,7 @@ export default function RequestDetail({
                         />
                       </Field>
                       <button className="secondary" disabled={busy}>
-                        Update work order
+                        İş emrini güncelle
                       </button>
                     </form>
                   )}
@@ -213,20 +227,20 @@ export default function RequestDetail({
                 className="secondary full"
                 onClick={() => onOpenOrder(detail.work_order.id)}
               >
-                Open this work order in field service
+                İş emrini saha operasyonlarında aç
                 <ArrowRight size={16} />
               </button>
             )}
             {timeline && (
               <section className="linked-appointments">
-                <h3>Linked bookings & service visits</h3>
+                <h3>Bağlı randevular ve servis ziyaretleri</h3>
                 {timeline.appointments.map((a: Row) => (
                   <article className="linked-appointment" key={a.booking_id}>
                     <div>
                       <strong>
-                        Booking #{a.booking_id} · Visit #{a.visit_id}
+                        Randevu #{a.booking_id} · Ziyaret #{a.visit_id}
                       </strong>
-                      <Badge value={a.visit_status || a.booking_status} />
+                      <span className="badge">{label(a.visit_status || a.booking_status)}</span>
                     </div>
                     <p>
                       {a.technician} ·{" "}
@@ -235,29 +249,28 @@ export default function RequestDetail({
                     </p>
                     {a.outcome && (
                       <span className="help">
-                        Manager-verified outcome: {label(a.outcome)}
+                        Yönetici tarafından doğrulanan sonuç: {label(a.outcome)}
                       </span>
                     )}
                   </article>
                 ))}
                 {!timeline.appointments.length && (
                   <p className="help">
-                    No confirmed appointment yet. Planning and eligibility must
-                    be validated first.
+                    Henüz onaylı randevu yok. Önce planlama ve uygunluk doğrulanmalıdır.
                   </p>
                 )}
               </section>
             )}
           </div>
           <section className="request-audit">
-            <h3 className="audit-heading">Activity & audit trail</h3>
+            <h3 className="audit-heading">İşlem ve denetim geçmişi</h3>
             <ol className="timeline">
               {detail.audit.map((a: Row) => (
                 <li key={a.id}>
                   <span className="timeline-dot" />
                   <strong>{label(a.action)}</strong>
                   <small>
-                    {a.actor} · {new Date(a.created_at).toLocaleString("en-GB")}
+                    {a.actor} · {formatTime(a.created_at, detail.site_timezone)}
                   </small>
                   {a.details.note && <p>{a.details.note}</p>}
                   {a.details.from && (

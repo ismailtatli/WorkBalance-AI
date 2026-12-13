@@ -6,9 +6,11 @@ import re
 
 
 def conditional(client, method, path, **kwargs):
-    match = re.search(r'/api/(?:admin/)?(visits|work-orders|technicians|sites|machines)/(\d+)', path)
+    match = re.search(r'/api/(?:admin/)?(requests|visits|work-orders|technicians|sites|machines)/(\d+)', path)
     kind, entity_id = match.group(1), int(match.group(2))
-    if kind == 'visits':
+    if kind == 'requests':
+        response = client.get(f'/api/requests/{entity_id}')
+    elif kind == 'visits':
         response = client.get(f'/api/visits/{entity_id}')
     elif kind == 'machines':
         response = client.get(f'/api/machines/{entity_id}')

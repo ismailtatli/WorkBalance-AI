@@ -68,4 +68,4 @@ def login(client):
 def payload(db):
     machine = db.query(m.InstalledMachine).filter_by(asset_tag='CNC-014').one()
     template = db.query(m.ServiceTemplate).filter_by(model_id=machine.model_id, version=1).one()
-    return {'machine_id': machine.id, 'template_id': template.id, 'summary': 'Spindle vibration / E204', 'description': 'Abnormal spindle vibration during production.', 'customer_urgency': 'CRITICAL', 'answers': {'fault_code': 'E204', 'machine_stopped': True}}
+    return {'machine_id': machine.id, 'template_id': template.id, 'summary': 'Spindle vibration / E204', 'description': 'Abnormal spindle vibration during production.', 'customer_urgency': 'CRITICAL', 'service_type': 'REPAIR', 'contact_name': 'Synthetic Contact', 'contact_email': 'contact@example.test', 'answers': {'fault_code': 'E204', 'machine_stopped': True}}

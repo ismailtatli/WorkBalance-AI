@@ -39,8 +39,8 @@ def submitted(case, clients):
 def test_migration_preserves_existing_row_and_adds_defaults(db):
     row = db.execute(text("SELECT s.version, s.address, c.name FROM sites s JOIN customers c ON c.id=s.customer_id WHERE s.name='Migration sentinel'")).one()
     assert tuple(row) == (1, 'Synthetic test site', 'Phase 6 migration sentinel')
-    assert db.scalar(text('SELECT version_num FROM alembic_version')) == '9a72f6d31b04'
-    assert db.scalar(text("SELECT count(*) FROM pg_trigger WHERE tgname='record_version' AND tgenabled='O'")) == 7
+    assert db.scalar(text('SELECT version_num FROM alembic_version')) == 'c4a28f9d6e12'
+    assert db.scalar(text("SELECT count(*) FROM pg_trigger WHERE tgname='record_version' AND tgenabled='O'")) == 8
 
 
 def test_promoted_technician_cannot_review_own_historical_visit(db, case, clients):

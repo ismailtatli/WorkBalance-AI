@@ -47,10 +47,12 @@ export function Modal({
   children,
   size = "standard",
   description,
+  locale = 'en',
 }: {
   title: string;
   size?: "standard" | "wide";
   description?: string;
+  locale?: 'en' | 'tr';
   close: () => void;
   children: ReactNode;
 }) {
@@ -103,7 +105,7 @@ export function Modal({
       >
         <header>
           <div>
-            <span className="eyebrow">WORKBALANCE / OPERATIONS</span>
+            <span className="eyebrow">WORKBALANCE / {locale === 'tr' ? 'OPERASYONLAR' : 'OPERATIONS'}</span>
             <h2>{title}</h2>
             {description && (
               <p id={descriptionId} className="modal-context">
@@ -113,7 +115,7 @@ export function Modal({
           </div>
           <button
             className="icon-button"
-            aria-label="Close dialog"
+            aria-label={locale === 'tr' ? 'Pencereyi kapat' : 'Close dialog'}
             onClick={close}
           >
             <X size={20} />
@@ -122,7 +124,7 @@ export function Modal({
         <div
           className="modal-scroll"
           role="region"
-          aria-label={`${title} content`}
+          aria-label={`${title} ${locale === 'tr' ? 'içeriği' : 'content'}`}
           tabIndex={0}
         >
           {children}

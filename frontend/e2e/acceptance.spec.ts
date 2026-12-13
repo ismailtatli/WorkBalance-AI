@@ -29,7 +29,7 @@ async function nav(page: Page, name: string) {
 
 const operational = [
   "Overview",
-  "Service requests",
+  "Servis talepleri",
   "Machines",
   "Work orders",
   "Intelligent dispatch",
@@ -50,7 +50,7 @@ for (const [role, email, screens] of [
   [
     "customer",
     "customer@marmara.test",
-    ["Overview", "Service requests", "My machines", "Work orders"],
+    ["Overview", "Servis talepleri", "My machines", "Work orders"],
   ],
   [
     "technician",

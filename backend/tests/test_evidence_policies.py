@@ -23,7 +23,7 @@ def test_technician_cannot_use_manager_create_request_action(login,payload):
 def test_existing_manual_hold_must_be_resumed_before_dispatch(login,db):
     client=login('manager@workbalance.test')
     request_id=db.scalar(select(m.ServiceRequest.id).where(m.ServiceRequest.reference=='SR-2026-0118'))
-    accepted=client.post(f'/api/requests/{request_id}/review',json={'decision':'ACCEPT','manager_priority':'NORMAL','note':'Existing state policy evidence check.'}).json()
+    accepted=conditional(client, 'post', f'/api/requests/{request_id}/review',json={'decision':'ACCEPT','manager_priority':'NORMAL','note':'Existing state policy evidence check.'}).json()
     order_id=accepted['work_order']['id']
     timeline=client.get(f'/api/work-order-timeline/{order_id}')
     assert timeline.status_code==200,timeline.text

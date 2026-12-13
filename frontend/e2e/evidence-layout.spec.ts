@@ -38,20 +38,20 @@ test("service request dialog preserves complete fields, keyboard scroll and focu
 }, info) => {
   await login(page, "customer@marmara.test");
   const trigger = page.getByRole("button", {
-    name: "New service request",
+    name: "Yeni servis talebi",
     exact: true,
   });
   await trigger.click();
   const dialog = page.getByRole("dialog");
   const region = dialog.getByRole("region", {
-    name: "New service request content",
+    name: "Yeni servis talebi içeriği",
   });
-  await dialog.getByLabel("Installed machine").selectOption({
+  await dialog.getByLabel("Makine").selectOption({
     label: "CNC-014 · MX-500 CNC · TÜPRAŞ",
   });
-  await dialog.getByLabel("Issue summary").fill("Synthetic layout validation");
+  await dialog.getByLabel("Talep özeti").fill("Synthetic layout validation");
   await dialog
-    .getByLabel("Description", { exact: true })
+    .getByLabel("Açıklama", { exact: true })
     .fill("Machine-specific form layout validation with existing API data.");
   await dialog.getByLabel("Fault code *", { exact: true }).fill("E204");
   await dialog.getByLabel("Machine is stopped *").selectOption("true");
@@ -59,17 +59,18 @@ test("service request dialog preserves complete fields, keyboard scroll and focu
   expect(await region.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );
-  const submit = dialog.getByRole("button", { name: "Submit service request" });
+  const submit = dialog.getByRole("button", { name: "Talebi gönder" });
   if (info.project.name === "desktop") {
-    await contained(dialog.getByLabel("Installed machine"));
+    await contained(dialog.getByLabel("Makine"));
+    await submit.scrollIntoViewIfNeeded();
     await contained(submit);
   } else {
     await submit.scrollIntoViewIfNeeded();
     await contained(submit);
-    await dialog.getByLabel("Installed machine").scrollIntoViewIfNeeded();
-    await contained(dialog.getByLabel("Installed machine"));
+    await dialog.getByLabel("Makine").scrollIntoViewIfNeeded();
+    await contained(dialog.getByLabel("Makine"));
   }
-  await dialog.getByRole("button", { name: "Close dialog" }).focus();
+  await dialog.getByRole("button", { name: "Pencereyi kapat" }).focus();
   await page.keyboard.press("Shift+Tab");
   await expect(submit).toBeFocused();
   await contained(submit);

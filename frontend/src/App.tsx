@@ -41,6 +41,7 @@ import { Badge, ErrorMessage, Field } from "./components";
 import { Modal } from "./components";
 import RequestForm from "./features/RequestForm";
 import RequestDetail from "./features/RequestDetail";
+import { requestLabel } from './features/requestText';
 import Catalog from "./features/Catalog";
 import UserManagement from "./features/UserManagement";
 import Scheduling from "./features/Scheduling";
@@ -261,7 +262,7 @@ export default function App() {
   );
   const titles: Record<string, string> = {
     overview: customer ? "Service overview" : "Operations overview",
-    requests: "Service requests",
+    requests: "Servis talepleri",
     machines: "Machine registry",
     orders: "Work orders",
     catalog: "Administration",
@@ -281,7 +282,7 @@ export default function App() {
       ? "Track equipment, request service and follow your team's progress."
       : "Prioritize incoming work and keep service delivery moving.",
     requests:
-      "Review fault reports with the machine context and customer impact in view.",
+      "Makineye özel servis taleplerini, ek bilgi yanıtlarını ve inceleme durumunu izleyin.",
     machines:
       "Installed equipment, facility context and machine-specific service forms.",
     orders: "One traceable record from acceptance to verified resolution.",
@@ -353,7 +354,7 @@ export default function App() {
               ]
             : [
                 ["overview", LayoutDashboard, "Overview"],
-                ["requests", ClipboardList, "Service requests"],
+                ["requests", ClipboardList, "Servis talepleri"],
                 ["machines", Factory, customer ? "My machines" : "Machines"],
                 ["orders", Wrench, "Work orders"],
                 ...(!customer
@@ -470,7 +471,7 @@ export default function App() {
                   }}
                 >
                   <Plus size={17} />
-                  New service request
+                  Yeni servis talebi
                 </button>
               )}
           </div>
@@ -580,16 +581,16 @@ export default function App() {
                     <div>
                       <h2>
                         {page === "overview"
-                          ? "Recent service requests"
-                          : "Request queue"}{" "}
+                          ? "Son servis talepleri"
+                          : "Talep listesi"}{" "}
                         <span className="count">
                           {data.requests?.length || 0}
                         </span>
                       </h2>
                       <p>
                         {customer
-                          ? "Track the status of your machine-specific requests."
-                          : "Review incoming reports and determine the next action."}
+                          ? "Taslaklarınızı düzenleyin ve taleplerinizin durumunu izleyin."
+                          : "Gönderilmiş talepleri inceleyin ve sonraki adımı belirleyin."}
                       </p>
                     </div>
                     {page === "overview" && (
@@ -597,29 +598,29 @@ export default function App() {
                         className="text-button"
                         onClick={() => navigate("requests")}
                       >
-                        View all
+                        Tümünü gör
                         <ArrowUpRight size={16} />
                       </button>
                     )}
                   </div>
                   <div className="table-toolbar">
                     <div className="tabs">
-                      {["ALL", "SUBMITTED", "ACCEPTED", "REJECTED"].map((s) => (
+                      {["ALL", ...(customer ? ['DRAFT'] : []), "SUBMITTED", 'NEEDS_INFORMATION', "ACCEPTED", "REJECTED"].map((s) => (
                         <button
                           key={s}
                           className={filter === s ? "selected" : ""}
                           aria-pressed={filter === s}
                           onClick={() => setFilter(s)}
                         >
-                          {s === "ALL" ? "All requests" : label(s)}
+                          {s === "ALL" ? "Tüm talepler" : requestLabel(s)}
                         </button>
                       ))}
                     </div>
                     <label className="search">
                       <Search size={16} />
                       <input
-                        aria-label="Search requests"
-                        placeholder="Search requests…"
+                        aria-label="Talep ara"
+                        placeholder="Talep ara…"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                       />
@@ -629,12 +630,12 @@ export default function App() {
                     <table>
                       <thead>
                         <tr>
-                          <th>REQUEST / ISSUE</th>
-                          <th>{customer ? "SITE" : "CUSTOMER"}</th>
-                          <th>MACHINE</th>
-                          <th>URGENCY / PRIORITY</th>
-                          <th>STATUS</th>
-                          <th aria-label="Actions" />
+                          <th>TALEP / KONU</th>
+                          <th>{customer ? "TESİS" : "MÜŞTERİ"}</th>
+                          <th>MAKİNE</th>
+                          <th>ACİLİYET / ÖNCELİK</th>
+                          <th>DURUM</th>
+                          <th aria-label="İşlemler" />
                         </tr>
                       </thead>
                       <tbody>
@@ -651,13 +652,13 @@ export default function App() {
                                 {r.reference}
                               </button>
                               <span className="cell-secondary summary">
-                                {r.summary}
+                                {r.summary || 'Başlıksız taslak'}
                               </span>
                             </td>
                             <td>
                               {customer ? r.site : r.customer}
                               <span className="cell-secondary">
-                                {customer ? "Customer facility" : r.site}
+                                {customer ? "Müşteri tesisi" : r.site}
                               </span>
                             </td>
                             <td>
@@ -670,20 +671,20 @@ export default function App() {
                               >
                                 <i />
                                 {r.manager_priority
-                                  ? label(r.manager_priority)
-                                  : "Not prioritized"}
+                                  ? requestLabel(r.manager_priority)
+                                  : "Öncelik belirlenmedi"}
                               </span>
                               <span className="cell-secondary">
-                                Customer: {label(r.customer_urgency)}
+                                Müşteri: {requestLabel(r.customer_urgency)}
                               </span>
                             </td>
                             <td>
-                              <Badge value={r.status} />
+                              <span className={`badge ${r.status.toLowerCase()}`}>{requestLabel(r.status)}</span>
                             </td>
                             <td>
                               <button
                                 className="icon-button"
-                                aria-label={`Open ${r.reference}`}
+                                aria-label={`${r.reference} talebini aç`}
                                 onClick={() => setSelected(r.id)}
                               >
                                 <ChevronRight size={18} />
@@ -695,21 +696,20 @@ export default function App() {
                     </table>
                     {!requests.length && (
                       <div className="empty">
-                        No service requests match this view.
+                        Bu görünümde eşleşen servis talebi yok.
                       </div>
                     )}
                   </div>
                   <footer className="table-footer">
                     <span>
-                      {requests.length} matching request
-                      {requests.length !== 1 ? "s" : ""}
+                      {requests.length} eşleşen talep
                       {page === "overview" && requests.length > 6
-                        ? " · Showing the latest 6"
+                        ? " · Son 6 kayıt gösteriliyor"
                         : ""}
                     </span>
                     <span>
                       <span className="tiny-dot" />
-                      From the operational database
+                      Operasyonel kayıtlardan
                     </span>
                   </footer>
                 </section>
@@ -911,28 +911,31 @@ export default function App() {
       </main>
       {create && (
         <Modal
-          title="New service request"
+          title="Yeni servis talebi"
+          locale="tr"
           size="wide"
           description={
             customer
-              ? "Machine-specific service assessment"
-              : "Create a request on behalf of a customer."
+              ? "Makineye özel değerlendirme ve talep bilgileri"
+              : "Müşteri adına servis talebi oluşturun."
           }
           close={() => setCreate(false)}
         >
           <RequestForm
             machines={data.machines || []}
             initialMachineId={requestMachineId}
-            onSuccess={() => {
+            canDraft={customer}
+            onSuccess={(record) => {
               setCreate(false);
-              refresh("Service request submitted for manager review.");
+              refresh(record.status === 'DRAFT' ? 'Taslak kaydedildi.' : 'Talep yönetici incelemesine gönderildi.');
             }}
           />
         </Modal>
       )}
       {selected !== null && (
         <Modal
-          title="Request details"
+          title="Talep ayrıntıları"
+          locale="tr"
           size="wide"
           close={() => setSelected(null)}
         >

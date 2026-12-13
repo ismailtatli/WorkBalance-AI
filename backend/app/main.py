@@ -14,9 +14,14 @@ app = FastAPI(title='WorkBalance AI', version='3.0.0', description='Field servic
 
 @app.exception_handler(RequestValidationError)
 async def identity_validation(request, exc):
-    if request.url.path.startswith('/api/admin/users'):
+    if request.url.path.startswith(('/api/admin/users', '/api/requests')):
         labels = {'name': 'Ad soyad', 'email': 'E-posta', 'password': 'Parola', 'role': 'Rol',
-            'active': 'Hesap durumu', 'customer_id': 'Müşteri kurumu'}
+            'active': 'Hesap durumu', 'customer_id': 'Müşteri kurumu', 'summary': 'Özet',
+            'description': 'Açıklama', 'service_type': 'Servis türü', 'contact_name': 'İletişim kişisi',
+            'contact_email': 'İletişim e-postası', 'contact_phone': 'İletişim telefonu',
+            'preferred_start': 'Tercih edilen başlangıç', 'preferred_end': 'Tercih edilen bitiş',
+            'customer_urgency': 'Müşteri aciliyeti', 'note': 'İnceleme gerekçesi', 'decision': 'Karar',
+            'manager_priority': 'Yönetici önceliği', 'machine_id': 'Makine', 'template_id': 'Form'}
         messages = []
         for error in exc.errors():
             label = labels.get(error['loc'][-1], 'Bilgiler')

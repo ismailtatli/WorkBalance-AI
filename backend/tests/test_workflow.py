@@ -63,35 +63,36 @@ def test_request_acceptance_is_idempotent_and_urgency_separate(login, db, payloa
     assert created.status_code == 201, created.text
     req = created.json()
     client = login('manager@workbalance.test')
-    accepted = client.post(f"/api/requests/{req['id']}/review", json=REVIEW)
+    accepted = conditional(client, 'post', f"/api/requests/{req['id']}/review", json=REVIEW)
     assert accepted.status_code == 200, accepted.text
     first = accepted.json()
-    second = client.post(f"/api/requests/{req['id']}/review", json={**REVIEW, 'manager_priority': 'HIGH'}).json()
+    second = conditional(client, 'post', f"/api/requests/{req['id']}/review", json={**REVIEW, 'manager_priority': 'HIGH'}).json()
     assert first['work_order']['id'] == second['work_order']['id']
     assert second['customer_urgency'] == 'CRITICAL'
     assert second['manager_priority'] == 'LOW'
     assert db.scalar(select(func.count()).select_from(m.WorkOrder).where(m.WorkOrder.request_id == req['id'])) == 1
     audit = client.get(f"/api/requests/{req['id']}").json()['audit']
     assert [a['action'] for a in audit] == ['REQUEST_SUBMITTED', 'REQUEST_ACCEPTED', 'WORK_ORDER_CREATED']
-    assert client.post(f"/api/requests/{req['id']}/review", json={**REVIEW, 'decision': 'REJECT'}).status_code == 409
+    assert conditional(client, 'post', f"/api/requests/{req['id']}/review", json={**REVIEW, 'decision': 'REJECT'}).status_code == 409
 
 def test_concurrent_acceptance_creates_one_order(login, db):
     client = login('manager@workbalance.test')
     req_id = db.scalar(select(m.ServiceRequest.id).where(m.ServiceRequest.reference == 'SR-2026-0118'))
     cookies = dict(client.cookies)
+    version = client.get(f'/api/requests/{req_id}').json()['version']
     def accept(_):
         with TestClient(app) as c:
             c.cookies.update(cookies)
-            return c.post(f'/api/requests/{req_id}/review', json=REVIEW, headers={'X-CSRF-Token': cookies['wb_csrf']}).status_code
+            return c.post(f'/api/requests/{req_id}/review', json=REVIEW, headers={'X-CSRF-Token': cookies['wb_csrf'], 'If-Match': f'"{version}"'}).status_code
     with ThreadPoolExecutor(max_workers=4) as pool:
-        assert list(pool.map(accept, range(4))) == [200] * 4
+        assert sorted(pool.map(accept, range(4))) == [200, 409, 409, 409]
     assert db.scalar(select(func.count()).select_from(m.WorkOrder)) == 1
     assert db.scalar(select(func.count()).select_from(m.AuditEvent).where(m.AuditEvent.action == 'REQUEST_ACCEPTED')) == 1
 
 def test_order_transitions_and_audit(login, db):
     client = login('manager@workbalance.test')
     req_id = db.scalar(select(m.ServiceRequest.id).where(m.ServiceRequest.reference == 'SR-2026-0118'))
-    order = client.post(f'/api/requests/{req_id}/review', json=REVIEW).json()['work_order']
+    order = conditional(client, 'post', f'/api/requests/{req_id}/review', json=REVIEW).json()['work_order']
     for state in ['ON_HOLD', 'OPEN', 'CANCELLED']:
         result = conditional(client, 'patch', f"/api/work-orders/{order['id']}", json={'status': state, 'note': f'Operational reason for {state}.'})
         assert result.status_code == 200
@@ -104,8 +105,8 @@ def test_order_transitions_and_audit(login, db):
 def test_rejection_is_terminal_and_creates_no_order(login, db):
     client = login('manager@workbalance.test')
     req_id = db.scalar(select(m.ServiceRequest.id).where(m.ServiceRequest.reference == 'SR-2026-0118'))
-    assert client.post(f'/api/requests/{req_id}/review', json={**REVIEW, 'decision': 'REJECT'}).status_code == 200
-    assert client.post(f'/api/requests/{req_id}/review', json=REVIEW).status_code == 409
+    assert conditional(client, 'post', f'/api/requests/{req_id}/review', json={**REVIEW, 'decision': 'REJECT'}).status_code == 200
+    assert conditional(client, 'post', f'/api/requests/{req_id}/review', json=REVIEW).status_code == 409
     assert db.scalar(select(func.count()).select_from(m.WorkOrder)) == 0
 
 @pytest.mark.parametrize('answers', [{}, {'fault_code': 'E204', 'machine_stopped': 'false'}, {'fault_code': 'E204', 'machine_stopped': True, 'unknown': 'x'}])
@@ -163,7 +164,7 @@ def test_technician_has_no_implicit_machine_skill_or_staff_access(login, db):
     client = login('technician@workbalance.test')
     assert client.get('/api/auth/me').status_code == 200
     assert client.get('/api/requests').status_code == 403
-    assert client.post('/api/requests/1/review', json=REVIEW).status_code == 403
+    assert conditional(client, 'post', '/api/requests/1/review', json=REVIEW).status_code == 403
     assert db.scalar(select(func.count()).select_from(m.TechnicianSkill)) == 0
 
 def test_seed_repeatability_and_no_future_entities(db):
