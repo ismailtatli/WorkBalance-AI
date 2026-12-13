@@ -7,7 +7,7 @@ async function login(page: Page, email: string) {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByRole("heading", { name: /overview/i })).toBeVisible();
 }
-async function navigate(page: Page, name: string) {
+async function navigate(page: Page, name: string | RegExp) {
   if (await page.getByRole("button", { name: "Toggle navigation" }).isVisible())
     await page.getByRole("button", { name: "Toggle navigation" }).click();
   await page.locator("nav").getByRole("button", { name, exact: true }).click();
@@ -17,6 +17,7 @@ test("customer submits a real machine-specific request; manager reviews and upda
 }, testInfo) => {
   const summary = `Browser verified fault ${testInfo.project.name}`;
   await login(page, "customer@marmara.test");
+  await navigate(page, /^Servis talepleri(?: \d+)?$/);
   await expect(
     page.getByRole("button", { name: "SR-2026-0118", exact: true }),
   ).toBeVisible();

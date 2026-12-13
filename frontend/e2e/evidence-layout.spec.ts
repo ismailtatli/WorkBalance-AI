@@ -61,6 +61,7 @@ test("service request dialog preserves complete fields, keyboard scroll and focu
   );
   const submit = dialog.getByRole("button", { name: "Talebi gönder" });
   if (info.project.name === "desktop") {
+    await dialog.getByLabel("Makine").scrollIntoViewIfNeeded();
     await contained(dialog.getByLabel("Makine"));
     await submit.scrollIntoViewIfNeeded();
     await contained(submit);
