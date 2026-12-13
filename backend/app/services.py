@@ -3,6 +3,7 @@ import uuid
 from fastapi import HTTPException
 from sqlalchemy import select, func
 from . import models as m
+from .concurrency import INTERNAL, check_version
 
 def audit(db, user, entity, action, details):
     db.flush()
@@ -71,14 +72,15 @@ def review_request(db, user, request_id, data):
     db.commit()
     return req
 
-def update_order(db, user, order_id, data):
+def update_order(db, user, order_id, data, precondition=INTERNAL):
     from .dispatch.policy import scheduling_lock
     scheduling_lock(db)
-    order = db.scalar(select(m.WorkOrder).where(m.WorkOrder.id == order_id).with_for_update())
+    order = db.scalar(select(m.WorkOrder).where(m.WorkOrder.id == order_id).with_for_update().execution_options(populate_existing=True))
     if not order:
         raise HTTPException(404, 'Work order not found.')
     if data.status == order.status:
         return order
+    check_version(order, precondition)
     allowed = {'OPEN': {'ON_HOLD', 'CANCELLED'}, 'ON_HOLD': {'OPEN', 'CANCELLED'}, 'CANCELLED': set()}
     if data.status not in allowed.get(order.status, set()):
         raise HTTPException(409, 'This work order transition is not allowed.')

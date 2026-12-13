@@ -1,3 +1,4 @@
+from conditional import conditional
 from datetime import datetime, time, timedelta
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
@@ -191,7 +192,7 @@ def test_planning_endpoint_books_without_second_manager_action(db, scenario, log
     _, order, _, _ = scenario
     client = login('manager@workbalance.test')
     requirements = [dict(skill_id=r.skill_id, min_level=r.min_level, requires_certificate=r.requires_certificate) for r in db.scalars(select(m.SkillRequirement).where(m.SkillRequirement.work_order_id == order.id))]
-    response = client.put(f'/api/work-orders/{order.id}/planning', json={'appointment_start':order.appointment_start.isoformat(),'appointment_end':order.appointment_end.isoformat(),'duration_minutes':60,'requirements':requirements,'checklist':order.checklist})
+    response = conditional(client, 'put', f'/api/work-orders/{order.id}/planning', json={'appointment_start':order.appointment_start.isoformat(),'appointment_end':order.appointment_end.isoformat(),'duration_minutes':60,'requirements':requirements,'checklist':order.checklist})
     assert response.status_code == 200, response.text
     assert len(response.json()['bookings']) == 1
     db.refresh(order); assert order.status == 'SCHEDULED'

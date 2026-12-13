@@ -30,14 +30,17 @@ test('revocation is visible to managers and blocks assigned technician departure
   const requirement = orders.find((o: any) => o.id === visit.work_order.id).requirements[0];
   const skill = profile.skills.find((s: any) => s.skill_id === requirement.skill_id);
   const csrf = (await managerContext.cookies()).find(c => c.name === 'wb_csrf')!.value;
+  let changedVersion = skill.version;
   try {
     const changed = await manager.request.put(`/api/technicians/${profile.id}/skills`, {
-      headers: { 'X-CSRF-Token': csrf },
+      headers: { 'X-CSRF-Token': csrf, 'If-Match': `"${skill.version}"` },
       data: { skill_id: skill.skill_id, level: skill.level, verified: false,
         certification: skill.certification, valid_until: skill.valid_until },
     });
     expect(changed.ok(), await changed.text()).toBeTruthy();
-    expect((await changed.json()).affected_bookings.some((b: any) => b.booking_id === visit.booking.id)).toBe(true);
+    const changedSkill = await changed.json();
+    changedVersion = changedSkill.version;
+    expect(changedSkill.affected_bookings.some((b: any) => b.booking_id === visit.booking.id)).toBe(true);
     await nav(manager, 'Scheduling exceptions');
     const review = manager.getByRole('region', { name: 'Qualification review' });
     await expect(review).toBeVisible();
@@ -58,7 +61,7 @@ test('revocation is visible to managers and blocks assigned technician departure
     expect(current.booking.status).toBe('CONFIRMED');
   } finally {
     const restored = await manager.request.put(`/api/technicians/${profile.id}/skills`, {
-      headers: { 'X-CSRF-Token': csrf },
+      headers: { 'X-CSRF-Token': csrf, 'If-Match': `"${changedVersion}"` },
       data: { skill_id: skill.skill_id, level: skill.level, verified: !!skill.verified_by,
         certification: skill.certification, valid_until: skill.valid_until },
     });

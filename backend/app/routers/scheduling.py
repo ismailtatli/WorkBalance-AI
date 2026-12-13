@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Header
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy import select, delete
 from sqlalchemy.orm import Session
@@ -12,13 +12,15 @@ from ..dispatch.policy import scheduling_lock, order_context, overlaps
 from ..dispatch.eligibility import booking_duty_interval, qualification_attention
 from ..dispatch.engine import run_dispatch, run_view
 from ..dispatch.booking import BookingValidator
+from ..concurrency import check_version
+from sqlalchemy.orm.attributes import flag_modified
 
 router = APIRouter(prefix='/api')
 field_access = roles('ADMINISTRATOR', 'SERVICE_MANAGER', 'TECHNICIAN')
 
 
 def exists(db, cls, id):
-    obj = db.get(cls, id)
+    obj = db.get(cls, id, populate_existing=True)
     if not obj:
         raise HTTPException(404, 'Record not found.')
     return obj
@@ -56,9 +58,11 @@ def add_technician(data: s.TechnicianCreate, user=Depends(staff), db: Session = 
     return save(db, user, m.TechnicianProfile(), data.model_dump(), 'TECHNICIAN_CREATED')
 
 @router.put('/technicians/{id}')
-def update_technician(id: int, data: s.TechnicianInput, user=Depends(staff), db: Session = Depends(get_db)):
+def update_technician(id: int, data: s.TechnicianInput, user=Depends(staff), db: Session = Depends(get_db), if_match: str = Header(default=None)):
     scheduling_lock(db)
-    return save(db, user, exists(db, m.TechnicianProfile, id), data.model_dump(), 'TECHNICIAN_UPDATED')
+    technician = exists(db, m.TechnicianProfile, id)
+    check_version(technician, if_match)
+    return save(db, user, technician, data.model_dump(), 'TECHNICIAN_UPDATED')
 
 @router.get('/skills')
 def skills(user=Depends(field_access), db: Session = Depends(get_db)):
@@ -71,13 +75,14 @@ def add_skill(data: s.SkillInput, user=Depends(staff), db: Session = Depends(get
     return save(db, user, m.Skill(), data.model_dump(), 'SKILL_CREATED')
 
 @router.put('/technicians/{id}/skills')
-def set_skill(id: int, data: s.SkillAssignment, user=Depends(staff), db: Session = Depends(get_db)):
+def set_skill(id: int, data: s.SkillAssignment, user=Depends(staff), db: Session = Depends(get_db), if_match: str = Header(default=None)):
     scheduling_lock(db)
     technician = exists(db, m.TechnicianProfile, id)
     exists(db, m.Skill, data.skill_id)
+    existing = db.get(m.TechnicianSkill, (id, data.skill_id), populate_existing=True)
+    check_version(existing, if_match)
     reference = m.now()
     previous_attention = qualification_attention(db, id, data.skill_id, reference)
-    existing = db.get(m.TechnicianSkill, (id, data.skill_id), populate_existing=True)
     before = jsonable_encoder(plain(existing)) if existing else None
     skill = existing or m.TechnicianSkill(technician_id=id, skill_id=data.skill_id)
     values = data.model_dump(exclude={'verified'})
@@ -131,9 +136,11 @@ def delete_leave(id: int, user=Depends(staff), db: Session = Depends(get_db)):
     audit(db, user, record, 'LEAVE_REMOVED', {}); db.delete(record); db.commit()
 
 @router.put('/sites/{id}/location')
-def set_location(id: int, data: s.SiteLocationInput, user=Depends(staff), db: Session = Depends(get_db)):
+def set_location(id: int, data: s.SiteLocationInput, user=Depends(staff), db: Session = Depends(get_db), if_match: str = Header(default=None)):
     scheduling_lock(db)
-    return save(db, user, exists(db, m.Site, id), data.model_dump(), 'SITE_LOCATION_UPDATED')
+    site = exists(db, m.Site, id)
+    check_version(site, if_match)
+    return save(db, user, site, data.model_dump(), 'SITE_LOCATION_UPDATED')
 
 @router.get('/travel-matrices')
 def matrices(user=Depends(staff), db: Session = Depends(get_db)):
@@ -162,9 +169,10 @@ def qualification_review(user=Depends(staff), db: Session = Depends(get_db)):
         for row in qualification_attention(db)]
 
 @router.put('/work-orders/{id}/planning')
-def plan(id: int, data: s.PlanningInput, user=Depends(staff), db: Session = Depends(get_db)):
+def plan(id: int, data: s.PlanningInput, user=Depends(staff), db: Session = Depends(get_db), if_match: str = Header(default=None)):
     scheduling_lock(db)
     order = exists(db, m.WorkOrder, id)
+    check_version(order, if_match)
     if order.status not in ('OPEN', 'FOLLOW_UP_REQUIRED'):
         raise HTTPException(409, 'Only open or follow-up orders may be planned.')
     req, _, _ = order_context(db, order)
@@ -184,6 +192,8 @@ def plan(id: int, data: s.PlanningInput, user=Depends(staff), db: Session = Depe
     for key, value in data.model_dump(exclude={'requirements'}).items():
         setattr(order, key, value)
     order.scheduling_reason = None
+    # Requirement-only edits also invalidate a previously viewed planning form.
+    flag_modified(order, 'checklist')
     audit(db, user, order, 'PLANNING_CONFIRMED', {'window_start': data.appointment_start.isoformat(), 'window_end': data.appointment_end.isoformat(), 'duration_minutes': data.duration_minutes, 'requirements': [r.model_dump() for r in data.requirements]})
     db.commit()
     # No second manager click is required: planning immediately dispatches and books.
@@ -226,17 +236,17 @@ def visit_detail(id: int, user=Depends(field_access), db: Session = Depends(get_
     return visits.view(db, visit)
 
 @router.post('/visits/{id}/transition')
-def change_visit(id: int, data: s.VisitUpdate, user=Depends(field_access), db: Session = Depends(get_db)):
-    return visits.view(db, visits.transition(db, user, id, data))
+def change_visit(id: int, data: s.VisitUpdate, user=Depends(field_access), db: Session = Depends(get_db), if_match: str = Header(default=None)):
+    return visits.view(db, visits.transition(db, user, id, data, if_match))
 
 @router.post('/visits/{id}/verify')
-def verify_visit(id: int, data: s.VerificationInput, user=Depends(staff), db: Session = Depends(get_db)):
-    return visits.view(db, visits.verify_visit(db, user, id, data))
+def verify_visit(id: int, data: s.VerificationInput, user=Depends(staff), db: Session = Depends(get_db), if_match: str = Header(default=None)):
+    return visits.view(db, visits.verify_visit(db, user, id, data, if_match))
 
 @router.post('/visits/{id}/cancel')
-def cancel(id: int, data: s.ReasonInput, user=Depends(staff), db: Session = Depends(get_db)):
-    return visits.view(db, visits.cancel_visit(db, user, id, data.note))
+def cancel(id: int, data: s.ReasonInput, user=Depends(staff), db: Session = Depends(get_db), if_match: str = Header(default=None)):
+    return visits.view(db, visits.cancel_visit(db, user, id, data.note, if_match))
 
 @router.post('/work-orders/{id}/cancel')
-def cancel_order(id: int, data: s.ReasonInput, user=Depends(staff), db: Session = Depends(get_db)):
-    return plain(visits.cancel_order(db, user, id, data.note))
+def cancel_order(id: int, data: s.ReasonInput, user=Depends(staff), db: Session = Depends(get_db), if_match: str = Header(default=None)):
+    return plain(visits.cancel_order(db, user, id, data.note, if_match))

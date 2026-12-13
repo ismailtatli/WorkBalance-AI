@@ -1,10 +1,12 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, Header
 from sqlalchemy import select, func, text, or_
 from sqlalchemy.orm import Session as DBSession
 from ..db import get_db
 from .. import models as m, schemas as s, services
 from ..security import current_user, admin, staff, portal
 from ..presenters import plain, user_view, request_view
+from ..concurrency import INTERNAL, check_version
+from ..dispatch.policy import scheduling_lock
 
 router = APIRouter()
 
@@ -53,10 +55,16 @@ def machine_template(machine_id: int, user=Depends(portal), db: DBSession = Depe
     return plain(template)
 
 # Administrator catalog operations. Ownership/model linkage is immutable after creation.
-def save_catalog(db, user, cls, data, entity_id=None):
-    entity = db.get(cls, entity_id) if entity_id else cls()
+def save_catalog(db, user, cls, data, entity_id=None, precondition=INTERNAL):
+    if entity_id and cls in (m.Site, m.InstalledMachine):
+        scheduling_lock(db)
+        entity = db.scalar(select(cls).where(cls.id == entity_id).with_for_update().execution_options(populate_existing=True))
+    else:
+        entity = db.get(cls, entity_id) if entity_id else cls()
     if not entity:
         raise HTTPException(404, 'Record not found.')
+    if entity_id and cls in (m.Site, m.InstalledMachine):
+        check_version(entity, precondition)
     before = plain(entity) if entity_id else None
     for key, value in data.model_dump().items():
         setattr(entity, key, value)
@@ -78,8 +86,8 @@ def add_site(data: s.SiteInput, user=Depends(admin), db: DBSession = Depends(get
     return save_catalog(db, user, m.Site, data)
 
 @router.patch('/api/admin/sites/{entity_id}')
-def edit_site(entity_id: int, data: s.SiteUpdate, user=Depends(admin), db: DBSession = Depends(get_db)):
-    return save_catalog(db, user, m.Site, data, entity_id)
+def edit_site(entity_id: int, data: s.SiteUpdate, user=Depends(admin), db: DBSession = Depends(get_db), if_match: str = Header(default=None)):
+    return save_catalog(db, user, m.Site, data, entity_id, if_match)
 
 @router.post('/api/admin/models', status_code=201)
 def add_model(data: s.ModelInput, user=Depends(admin), db: DBSession = Depends(get_db)):
@@ -94,8 +102,8 @@ def add_machine(data: s.MachineInput, user=Depends(admin), db: DBSession = Depen
     return save_catalog(db, user, m.InstalledMachine, data)
 
 @router.patch('/api/admin/machines/{entity_id}')
-def edit_machine(entity_id: int, data: s.MachineUpdate, user=Depends(admin), db: DBSession = Depends(get_db)):
-    return save_catalog(db, user, m.InstalledMachine, data, entity_id)
+def edit_machine(entity_id: int, data: s.MachineUpdate, user=Depends(admin), db: DBSession = Depends(get_db), if_match: str = Header(default=None)):
+    return save_catalog(db, user, m.InstalledMachine, data, entity_id, if_match)
 
 @router.get('/api/admin/templates')
 def templates(user=Depends(admin), db: DBSession = Depends(get_db)):

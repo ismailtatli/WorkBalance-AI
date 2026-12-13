@@ -1,3 +1,4 @@
+from conditional import conditional
 """Phase 4 acceptance against the guarded, disposable PostgreSQL database."""
 from datetime import timedelta
 import pytest
@@ -30,10 +31,10 @@ def test_customer_lifecycle_through_follow_up_and_private_evidence(db, login, pa
     plan = {'appointment_start': start.isoformat(), 'appointment_end': (start+timedelta(hours=6)).isoformat(),
         'duration_minutes': 60, 'checklist': planned['checklist'],
         'requirements': [{key: r[key] for key in ('skill_id', 'min_level', 'requires_certificate')} for r in planned['requirements']]}
-    ok(manager.patch(f'/api/work-orders/{order_id}', json={'status': 'ON_HOLD', 'note': 'Waiting for customer access.'}))
-    assert manager.put(f'/api/work-orders/{order_id}/planning', json=plan).status_code == 409
-    ok(manager.patch(f'/api/work-orders/{order_id}', json={'status': 'OPEN', 'note': 'Customer access is confirmed.'}))
-    run = ok(manager.put(f'/api/work-orders/{order_id}/planning', json=plan))
+    ok(conditional(manager, 'patch', f'/api/work-orders/{order_id}', json={'status': 'ON_HOLD', 'note': 'Waiting for customer access.'}))
+    assert conditional(manager, 'put', f'/api/work-orders/{order_id}/planning', json=plan).status_code == 409
+    ok(conditional(manager, 'patch', f'/api/work-orders/{order_id}', json={'status': 'OPEN', 'note': 'Customer access is confirmed.'}))
+    run = ok(conditional(manager, 'put', f'/api/work-orders/{order_id}/planning', json=plan))
     assert len(run['bookings']) == 1
     first_booking = run['bookings'][0]
     first = next(v for v in ok(manager.get('/api/visits')) if v['booking_id'] == first_booking['id'])
@@ -41,8 +42,8 @@ def test_customer_lifecycle_through_follow_up_and_private_evidence(db, login, pa
     def execute(visit, outcome):
         technician = login('technician@workbalance.test')
         for state in ('TRAVELING', 'ON_SITE'):
-            ok(technician.post(f"/api/visits/{visit['id']}/transition", json={'status': state}))
-        return ok(technician.post(f"/api/visits/{visit['id']}/transition", json={
+            ok(conditional(technician, 'post', f"/api/visits/{visit['id']}/transition", json={'status': state}))
+        return ok(conditional(technician, 'post', f"/api/visits/{visit['id']}/transition", json={
             'status': 'SUBMITTED', 'notes': 'Phase 4: spindle inspection and diagnostic observations recorded.',
             'checklist_results': {key: True for key in plan['checklist']}, 'outcome': outcome,
             'unresolved_reason': 'PARTS_REQUIRED' if outcome == 'UNRESOLVED' else None,
@@ -50,26 +51,26 @@ def test_customer_lifecycle_through_follow_up_and_private_evidence(db, login, pa
 
     execute(first, 'UNRESOLVED')
     manager = login('manager@workbalance.test')
-    returned = ok(manager.post(f"/api/visits/{first['id']}/verify", json={'decision': 'RETURN', 'note': 'Clarify the required replacement component.'}))
+    returned = ok(conditional(manager, 'post', f"/api/visits/{first['id']}/verify", json={'decision': 'RETURN', 'note': 'Clarify the required replacement component.'}))
     assert returned['status'] == 'RETURNED'
     technician = login('technician@workbalance.test')
-    corrected = ok(technician.post(f"/api/visits/{first['id']}/transition", json={
+    corrected = ok(conditional(technician, 'post', f"/api/visits/{first['id']}/transition", json={
         'status': 'SUBMITTED', 'notes': 'Corrected: the spindle bearing requires replacement.', 'outcome': 'UNRESOLVED',
         'unresolved_reason': 'PARTS_REQUIRED', 'evidence': 'Measured bearing wear exceeds the service limit.',
         'checklist_results': {key: True for key in plan['checklist']}}))
     manager = login('manager@workbalance.test')
-    verified = ok(manager.post(f"/api/visits/{first['id']}/verify", json={'decision': 'VERIFY', 'note': 'Corrected evidence accepted; follow-up required.'}))
+    verified = ok(conditional(manager, 'post', f"/api/visits/{first['id']}/verify", json={'decision': 'VERIFY', 'note': 'Corrected evidence accepted; follow-up required.'}))
     assert verified['work_order']['status'] == 'FOLLOW_UP_REQUIRED'
-    follow_up = ok(manager.put(f'/api/work-orders/{order_id}/planning', json=plan))
+    follow_up = ok(conditional(manager, 'put', f'/api/work-orders/{order_id}/planning', json=plan))
     assert len(follow_up['bookings']) == 1
     second_booking = follow_up['bookings'][0]
     assert second_booking['starts_at'] >= first_booking['ends_at']
     second = next(v for v in ok(manager.get('/api/visits')) if v['booking_id'] == second_booking['id'])
     execute(second, 'RESOLVED')
     manager = login('manager@workbalance.test')
-    closed = ok(manager.post(f"/api/visits/{second['id']}/verify", json={'decision': 'VERIFY', 'note': 'Replacement and closure checks independently verified.'}))
+    closed = ok(conditional(manager, 'post', f"/api/visits/{second['id']}/verify", json={'decision': 'VERIFY', 'note': 'Replacement and closure checks independently verified.'}))
     assert closed['work_order']['status'] == 'CLOSED' and closed['booking']['status'] == 'COMPLETED'
-    assert manager.post(f'/api/work-orders/{order_id}/cancel', json={'note': 'Attempt to cancel closed evidence.'}).status_code == 409
+    assert conditional(manager, 'post', f'/api/work-orders/{order_id}/cancel', json={'note': 'Attempt to cancel closed evidence.'}).status_code == 409
     timeline = ok(manager.get(f'/api/work-order-timeline/{order_id}'))
     assert [a['visit_id'] for a in timeline['appointments']] == [first['id'], second['id']]
     assert [a['outcome'] for a in timeline['appointments']] == ['UNRESOLVED', 'RESOLVED']
@@ -164,7 +165,7 @@ def test_authoritative_revocation_requires_review_and_blocks_departure(db, booke
     visit, _, tech = booked
     skill = db.scalar(select(m.TechnicianSkill).where(m.TechnicianSkill.technician_id == tech.id))
     manager = login('manager@workbalance.test')
-    changed = ok(manager.put(f'/api/technicians/{tech.id}/skills', json={
+    changed = ok(conditional(manager, 'put', f'/api/technicians/{tech.id}/skills', json={
         'skill_id': skill.skill_id, 'level': 1, 'verified': False,
         'certification': skill.certification, 'valid_until': skill.valid_until.isoformat()}))
     assert changed['verified_by'] is None and changed['level'] == 1
@@ -172,7 +173,7 @@ def test_authoritative_revocation_requires_review_and_blocks_departure(db, booke
     assert attention[0]['booking_id'] == visit.booking_id
     assert attention[0]['reasons'] == ['INSUFFICIENT_COMPETENCY', 'UNVERIFIED_SKILL']
     technician = login('technician@workbalance.test')
-    rejected = technician.post(f'/api/visits/{visit.id}/transition', json={'status': 'TRAVELING'})
+    rejected = conditional(technician, 'post', f'/api/visits/{visit.id}/transition', json={'status': 'TRAVELING'})
     assert rejected.status_code == 409
     assert rejected.json()['detail']['reason'] == 'QUALIFICATIONS_CHANGED'
     result = ok(technician.get(f'/api/visits/{visit.id}'))

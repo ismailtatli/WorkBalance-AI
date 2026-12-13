@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { api, send, label, type Row, type TemplateField } from "../api";
+import { api, send, sendVersioned, label, type Row, type TemplateField } from "../api";
 import { Badge, ErrorMessage, Field, Modal, priorities } from "../components";
 import { ArrowRight, Check, ChevronRight, Layers3, Plus } from "lucide-react";
 import { formatTime } from "./fieldTime";
@@ -52,7 +52,7 @@ export default function RequestDetail({
         isOrder
           ? `/work-orders/${detail!.work_order.id}`
           : `/requests/${id}/review`,
-        send(isOrder ? "PATCH" : "POST", values),
+        isOrder ? sendVersioned("PATCH", values, detail!.work_order.version) : send("POST", values),
       );
       setVersion((v) => v + 1);
       refresh(isOrder ? "Work order status updated." : "Review recorded.");

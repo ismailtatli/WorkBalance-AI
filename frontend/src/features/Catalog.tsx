@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { api, send, label, type Row, type TemplateField } from "../api";
+import { api, send, sendVersioned, label, type Row, type TemplateField } from "../api";
 import { Badge, ErrorMessage, Field, Modal, priorities } from "../components";
 import { ArrowRight, Check, ChevronRight, Layers3, Plus } from "lucide-react";
 export default function Catalog({
@@ -36,7 +36,9 @@ export default function Catalog({
     try {
       await api(
         `/admin/${tab}${editing?.id && tab !== "templates" ? "/" + editing.id : ""}`,
-        send(editing?.id && tab !== "templates" ? "PATCH" : "POST", values),
+        editing?.id && ["sites", "machines"].includes(tab)
+          ? sendVersioned("PATCH", values, editing.version)
+          : send(editing?.id && tab !== "templates" ? "PATCH" : "POST", values),
       );
       setEditing(null);
       refresh("Catalog change saved and audited.");

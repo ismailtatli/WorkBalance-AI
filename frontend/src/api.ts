@@ -48,6 +48,11 @@ export const send = (method: string, body: unknown): RequestInit => ({
   method,
   body: JSON.stringify(body),
 });
+export const sendVersioned = (method: string, body: unknown, version: number): RequestInit => {
+  if (!Number.isInteger(version) || version < 0)
+    throw new Error('Sürüm bilgisi eksik. Sayfayı yenileyip işlemi yeniden değerlendirin.');
+  return { ...send(method, body), headers: { 'If-Match': `"${version}"` } };
+};
 export function label(value: string) {
   return value
     .toLowerCase()

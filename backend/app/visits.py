@@ -8,22 +8,23 @@ from .dispatch.policy import scheduling_lock, order_context
 from .dispatch.eligibility import booking_qualification_reasons
 from .presenters import plain
 from .reporting.evidence import verification_evidence
+from .concurrency import INTERNAL, check_version
 
 UNRESOLVED_REASONS = {'PARTS_REQUIRED', 'SPECIALIST_REQUIRED', 'ACCESS_BLOCKED', 'FAULT_NOT_REPRODUCED', 'SAFETY_CONCERN'}
 
 
 def get_visit(db, visit_id, user, lock=False):
     query = select(m.ServiceVisit).where(m.ServiceVisit.id == visit_id)
-    visit = db.scalar(query.with_for_update() if lock else query)
+    visit = db.scalar(query.with_for_update().execution_options(populate_existing=True) if lock else query)
     if not visit:
         raise HTTPException(404, 'Visit not found.')
-    booking = db.get(m.Booking, visit.booking_id)
+    booking = db.get(m.Booking, visit.booking_id, populate_existing=lock)
     technician = db.get(m.TechnicianProfile, booking.technician_id)
     if user.role == 'TECHNICIAN' and technician.user_id != user.id:
         raise HTTPException(404, 'Visit not found.')
     if user.role not in ('TECHNICIAN', 'SERVICE_MANAGER', 'ADMINISTRATOR'):
         raise HTTPException(403, 'This action is not permitted for your role.')
-    return visit, booking, db.get(m.WorkOrder, booking.work_order_id)
+    return visit, booking, db.get(m.WorkOrder, booking.work_order_id, populate_existing=lock)
 
 
 def view(db, visit):
@@ -41,11 +42,12 @@ def record_event(db, user, visit, action, details):
     audit(db, user, visit, action, details)
 
 
-def transition(db, user, visit_id, data):
+def transition(db, user, visit_id, data, precondition=INTERNAL):
     scheduling_lock(db)
     visit, booking, order = get_visit(db, visit_id, user, True)
     if user.role != 'TECHNICIAN':
         raise HTTPException(403, 'Only the assigned technician can execute a visit.')
+    check_version(visit, precondition)
     if booking.status != 'CONFIRMED' or order.status == 'CANCELLED':
         raise HTTPException(409, 'This booking is not active.')
     allowed = {'SCHEDULED': {'TRAVELING'}, 'TRAVELING': {'ON_SITE'}, 'ON_SITE': {'SUBMITTED'}, 'RETURNED': {'SUBMITTED'}}
@@ -92,11 +94,12 @@ def transition(db, user, visit_id, data):
     return visit
 
 
-def verify_visit(db, user, visit_id, data):
+def verify_visit(db, user, visit_id, data, precondition=INTERNAL):
     scheduling_lock(db)
     visit, booking, order = get_visit(db, visit_id, user, True)
     if user.role not in ('SERVICE_MANAGER', 'ADMINISTRATOR'):
         raise HTTPException(403, 'Only managers can verify visits.')
+    check_version(visit, precondition)
     if visit.status != 'SUBMITTED' or order.status != 'AWAITING_REVIEW':
         raise HTTPException(409, 'Only submitted visits awaiting review can be verified.')
     if data.decision == 'RETURN':
@@ -123,11 +126,12 @@ def verify_visit(db, user, visit_id, data):
     return visit
 
 
-def cancel_visit(db, user, visit_id, note):
+def cancel_visit(db, user, visit_id, note, precondition=INTERNAL):
     scheduling_lock(db)
     visit, booking, order = get_visit(db, visit_id, user, True)
     if user.role not in ('SERVICE_MANAGER', 'ADMINISTRATOR'):
         raise HTTPException(403, 'Only managers can cancel bookings.')
+    check_version(visit, precondition)
     if visit.status not in ('SCHEDULED', 'TRAVELING', 'ON_SITE', 'RETURNED'):
         raise HTTPException(409, 'This visit cannot be cancelled.')
     before = visit.status
@@ -139,15 +143,17 @@ def cancel_visit(db, user, visit_id, note):
     return visit
 
 
-def cancel_order(db, user, order_id, note):
+def cancel_order(db, user, order_id, note, precondition=INTERNAL):
     scheduling_lock(db)
-    order = db.scalar(select(m.WorkOrder).where(m.WorkOrder.id == order_id).with_for_update())
+    order = db.scalar(select(m.WorkOrder).where(m.WorkOrder.id == order_id).with_for_update().execution_options(populate_existing=True))
     if not order:
         raise HTTPException(404, 'Work order not found.')
     if user.role not in ('SERVICE_MANAGER', 'ADMINISTRATOR'):
         raise HTTPException(403, 'Only managers can cancel work orders.')
+    # Terminal retries preserve the existing no-op cancellation contract.
     if order.status == 'CANCELLED':
         return order
+    check_version(order, precondition)
     if order.status in ('CLOSED', 'AWAITING_REVIEW'):
         raise HTTPException(409, 'Closed orders cannot be cancelled; submitted evidence must be reviewed first.')
     for booking in db.scalars(select(m.Booking).where(m.Booking.work_order_id == order.id, m.Booking.status == 'CONFIRMED')):

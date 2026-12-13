@@ -1,3 +1,4 @@
+from conditional import conditional
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 import pytest
@@ -92,10 +93,10 @@ def test_order_transitions_and_audit(login, db):
     req_id = db.scalar(select(m.ServiceRequest.id).where(m.ServiceRequest.reference == 'SR-2026-0118'))
     order = client.post(f'/api/requests/{req_id}/review', json=REVIEW).json()['work_order']
     for state in ['ON_HOLD', 'OPEN', 'CANCELLED']:
-        result = client.patch(f"/api/work-orders/{order['id']}", json={'status': state, 'note': f'Operational reason for {state}.'})
+        result = conditional(client, 'patch', f"/api/work-orders/{order['id']}", json={'status': state, 'note': f'Operational reason for {state}.'})
         assert result.status_code == 200
         assert result.json()['status'] == state
-    assert client.patch(f"/api/work-orders/{order['id']}", json={'status': 'OPEN', 'note': 'Attempt to reopen.'}).status_code == 409
+    assert conditional(client, 'patch', f"/api/work-orders/{order['id']}", json={'status': 'OPEN', 'note': 'Attempt to reopen.'}).status_code == 409
     events = client.get(f'/api/requests/{req_id}').json()['audit']
     transitions = [e['details'] for e in events if e['action'] == 'WORK_ORDER_STATUS_CHANGED']
     assert [(e['from'], e['to']) for e in transitions] == [('OPEN', 'ON_HOLD'), ('ON_HOLD', 'OPEN'), ('OPEN', 'CANCELLED')]

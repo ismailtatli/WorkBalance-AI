@@ -1,3 +1,4 @@
+from conditional import conditional
 from datetime import timedelta
 import pytest
 from sqlalchemy import select, func, text
@@ -17,10 +18,10 @@ def booked(db, scenario):
 
 def submit(client, visit, outcome='RESOLVED', reason=None, evidence=None):
     for status in ['TRAVELING','ON_SITE']:
-        response = client.post(f'/api/visits/{visit.id}/transition', json={'status':status})
+        response = conditional(client, 'post', f'/api/visits/{visit.id}/transition', json={'status':status})
         assert response.status_code == 200, response.text
     detail = client.get(f'/api/visits/{visit.id}').json()
-    return client.post(f'/api/visits/{visit.id}/transition', json={'status':'SUBMITTED', 'notes':'Inspected the spindle assembly and recorded diagnostic checks.',
+    return conditional(client, 'post', f'/api/visits/{visit.id}/transition', json={'status':'SUBMITTED', 'notes':'Inspected the spindle assembly and recorded diagnostic checks.',
         'checklist_results':{key: True for key in detail['work_order']['checklist']}, 'outcome':outcome,
         'unresolved_reason':reason, 'evidence':evidence})
 
@@ -36,21 +37,21 @@ def test_technician_ownership_and_manager_only_verification(db, booked, login):
     client = login('customer@aegean.test')
     assert client.get('/api/visits').json() == []
     assert client.get(f'/api/visits/{visit.id}').status_code == 404
-    assert client.post(f'/api/visits/{visit.id}/transition', json={'status':'TRAVELING'}).status_code == 404
+    assert conditional(client, 'post', f'/api/visits/{visit.id}/transition', json={'status':'TRAVELING'}).status_code == 404
     client = login('technician@workbalance.test')
     assert len(client.get('/api/visits').json()) == 1
-    assert client.post(f'/api/visits/{visit.id}/verify', json={'decision':'VERIFY','note':'Technician attempts self-verification.'}).status_code == 403
-    assert client.patch(f'/api/work-orders/{order.id}', json={'status':'CLOSED','note':'Attempt early closure.'}).status_code in (403,422)
+    assert conditional(client, 'post', f'/api/visits/{visit.id}/verify', json={'decision':'VERIFY','note':'Technician attempts self-verification.'}).status_code == 403
+    assert conditional(client, 'patch', f'/api/work-orders/{order.id}', json={'status':'CLOSED','note':'Attempt early closure.'}).status_code in (403,422)
 
 
 def test_invalid_transitions_and_premature_closure(booked, login):
     visit, order, _ = booked
     client = login('technician@workbalance.test')
-    assert client.post(f'/api/visits/{visit.id}/transition', json={'status':'SUBMITTED'}).status_code == 409
+    assert conditional(client, 'post', f'/api/visits/{visit.id}/transition', json={'status':'SUBMITTED'}).status_code == 409
     manager = login('manager@workbalance.test')
-    assert manager.post(f'/api/visits/{visit.id}/verify', json={'decision':'VERIFY','note':'Attempt verification before submission.'}).status_code == 409
-    assert manager.patch(f'/api/work-orders/{order.id}', json={'status':'CLOSED','note':'Attempt premature closure.'}).status_code == 422
-    assert manager.patch(f'/api/work-orders/{order.id}', json={'status':'OPEN','note':'Attempt bypass lifecycle.'}).status_code == 409
+    assert conditional(manager, 'post', f'/api/visits/{visit.id}/verify', json={'decision':'VERIFY','note':'Attempt verification before submission.'}).status_code == 409
+    assert conditional(manager, 'patch', f'/api/work-orders/{order.id}', json={'status':'CLOSED','note':'Attempt premature closure.'}).status_code == 422
+    assert conditional(manager, 'patch', f'/api/work-orders/{order.id}', json={'status':'OPEN','note':'Attempt bypass lifecycle.'}).status_code == 409
 
 
 def test_resolved_visit_closes_only_after_manager_verification(db, booked, login):
@@ -59,7 +60,7 @@ def test_resolved_visit_closes_only_after_manager_verification(db, booked, login
     assert submit(client, visit).status_code == 200
     db.refresh(order); assert order.status == 'AWAITING_REVIEW'
     manager = login('manager@workbalance.test')
-    response = manager.post(f'/api/visits/{visit.id}/verify', json={'decision':'VERIFY','note':'Reviewed service evidence and passed closure checks.'})
+    response = conditional(manager, 'post', f'/api/visits/{visit.id}/verify', json={'decision':'VERIFY','note':'Reviewed service evidence and passed closure checks.'})
     assert response.status_code == 200, response.text
     assert response.json()['work_order']['status'] == 'CLOSED'
     assert response.json()['status'] == 'VERIFIED'
@@ -76,10 +77,10 @@ def test_returned_visit_requires_corrected_resubmission(db, booked, login):
     visit, _, _ = booked
     assert submit(login('technician@workbalance.test'), visit).status_code == 200
     manager = login('manager@workbalance.test')
-    response = manager.post(f'/api/visits/{visit.id}/verify', json={'decision':'RETURN','note':'Please clarify spindle measurement evidence.'})
+    response = conditional(manager, 'post', f'/api/visits/{visit.id}/verify', json={'decision':'RETURN','note':'Please clarify spindle measurement evidence.'})
     assert response.json()['status'] == 'RETURNED'
     client = login('technician@workbalance.test')
-    response = client.post(f'/api/visits/{visit.id}/transition', json={'status':'SUBMITTED','notes':'Corrected spindle measurement with additional diagnostic observations.', 'outcome':'RESOLVED', 'checklist_results':{'Safety isolation confirmed':True,'Service checks completed':True}})
+    response = conditional(client, 'post', f'/api/visits/{visit.id}/transition', json={'status':'SUBMITTED','notes':'Corrected spindle measurement with additional diagnostic observations.', 'outcome':'RESOLVED', 'checklist_results':{'Safety isolation confirmed':True,'Service checks completed':True}})
     assert response.status_code == 200
     assert login('manager@workbalance.test').post(f'/api/visits/{visit.id}/verify', json={'decision':'VERIFY','note':'Corrected evidence reviewed and accepted.'}).status_code == 200
 
@@ -88,12 +89,12 @@ def test_follow_up_reuses_original_order_and_keeps_history(db, booked, login):
     visit, order, _ = booked
     assert submit(login('technician@workbalance.test'), visit, 'UNRESOLVED', 'PARTS_REQUIRED', 'Replacement spindle bearing is required; vibration persists.').status_code == 200
     client = login('manager@workbalance.test')
-    result = client.post(f'/api/visits/{visit.id}/verify', json={'decision':'VERIFY','note':'Evidence accepted. Replacement part and a follow-up visit are required.'})
+    result = conditional(client, 'post', f'/api/visits/{visit.id}/verify', json={'decision':'VERIFY','note':'Evidence accepted. Replacement part and a follow-up visit are required.'})
     assert result.json()['work_order']['status'] == 'FOLLOW_UP_REQUIRED'
     db.refresh(order)
     requirements = [dict(skill_id=r.skill_id,min_level=r.min_level,requires_certificate=r.requires_certificate) for r in db.scalars(select(m.SkillRequirement).where(m.SkillRequirement.work_order_id == order.id))]
     # The original window has another free slot; completed bookings still block overlap.
-    result = client.put(f'/api/work-orders/{order.id}/planning', json={'appointment_start':order.appointment_start.isoformat(),'appointment_end':(order.appointment_end+timedelta(hours=1)).isoformat(), 'duration_minutes':60,'requirements':requirements,'checklist':order.checklist})
+    result = conditional(client, 'put', f'/api/work-orders/{order.id}/planning', json={'appointment_start':order.appointment_start.isoformat(),'appointment_end':(order.appointment_end+timedelta(hours=1)).isoformat(), 'duration_minutes':60,'requirements':requirements,'checklist':order.checklist})
     assert result.status_code == 200, result.text
     assert len(result.json()['bookings']) == 1
     assert db.scalar(select(func.count()).select_from(m.WorkOrder)) == 1

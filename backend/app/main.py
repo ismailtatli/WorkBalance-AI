@@ -2,12 +2,18 @@ from fastapi import FastAPI, Depends, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm.exc import StaleDataError
 from sqlalchemy.orm import Session as DBSession
 from .db import get_db
 from .security import ALLOWED_ORIGINS
 from .routers import auth, catalog, operations, scheduling, reporting
 
 app = FastAPI(title='WorkBalance AI', version='3.0.0', description='Field service dispatch, safe booking, and verified service visits.')
+
+@app.exception_handler(StaleDataError)
+async def stale_record(request, exc):
+    return JSONResponse(status_code=409, content={'detail': {'reason': 'STALE_VERSION',
+        'message': 'Kayıt değişmiş. Sayfayı yenileyip işlemi yeniden değerlendirin.'}})
 
 @app.middleware('http')
 async def security_headers(request: Request, call_next):

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Check, Plus, ShieldCheck } from "lucide-react";
-import { api, send, label, type Row } from "../api";
+import { api, sendVersioned, label, type Row } from "../api";
 import { Badge, ErrorMessage, Field } from "../components";
 import { formatTime, localValue, zonedISO } from "./fieldTime";
 const unresolved = [
@@ -29,7 +29,7 @@ export default function VisitDetail({
     setBusy(true);
     setError("");
     try {
-      onChange(await api(`/visits/${visit.id}/${path}`, send("POST", body)));
+      onChange(await api(`/visits/${visit.id}/${path}`, sendVersioned("POST", body, visit.version)));
     } catch (e) {
       setError((e as Error).message);
     } finally {

@@ -1,3 +1,4 @@
+from conditional import conditional
 """Regression checks for existing policies; no authorization/state rules changed."""
 from sqlalchemy import select
 from datetime import timedelta
@@ -28,7 +29,7 @@ def test_existing_manual_hold_must_be_resumed_before_dispatch(login,db):
     assert timeline.status_code==200,timeline.text
     assert timeline.json()['work_order']['id']==order_id
     assert timeline.json()['appointments']==[]
-    assert client.patch(f'/api/work-orders/{order_id}',json={'status':'ON_HOLD','note':'Awaiting customer production clearance.'}).status_code==200
+    assert conditional(client, 'patch', f'/api/work-orders/{order_id}',json={'status':'ON_HOLD','note':'Awaiting customer production clearance.'}).status_code==200
     result=client.post('/api/dispatch/runs',json={'work_order_ids':[order_id],'automatic_booking':True})
     assert result.status_code==201,result.text
     assert result.json()['bookings']==[]
@@ -38,5 +39,5 @@ def test_existing_manual_hold_must_be_resumed_before_dispatch(login,db):
     reasons,_,_=slot_reasons(db,technician,order,start,start+timedelta(hours=1),m.now())
     assert 'WORK_ORDER_NOT_DISPATCHABLE' in reasons
     assert db.get(m.WorkOrder,order_id,populate_existing=True).status=='ON_HOLD'
-    resumed=client.patch(f'/api/work-orders/{order_id}',json={'status':'OPEN','note':'Customer cleared the existing hold.'})
+    resumed=conditional(client, 'patch', f'/api/work-orders/{order_id}',json={'status':'OPEN','note':'Customer cleared the existing hold.'})
     assert resumed.status_code==200 and resumed.json()['status']=='OPEN'

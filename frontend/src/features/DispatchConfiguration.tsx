@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Check, Plus, ShieldCheck } from "lucide-react";
-import { api, send, label, type Row } from "../api";
+import { api, send, sendVersioned, label, type Row } from "../api";
 import { Badge, ErrorMessage, Field } from "../components";
 import { formatTime, localValue, zonedISO } from "./fieldTime";
 const weekdays = [
@@ -67,7 +67,7 @@ export default function Configuration({
       if (kind === "cancel") {
         await api(
           `/work-orders/${record.id}/cancel`,
-          send("POST", { note: values.note }),
+          sendVersioned("POST", { note: values.note }, record.version),
         );
       } else if (kind === "plan") {
         const requirements = record.requirements.length
@@ -85,14 +85,14 @@ export default function Configuration({
             ];
         result = await api(
           `/work-orders/${record.id}/planning`,
-          send("PUT", {
+          sendVersioned("PUT", {
             appointment_start: zonedISO(values.start, record.site.timezone),
             appointment_end: zonedISO(values.end, record.site.timezone),
             duration_minutes: Number(values.duration),
             service_complexity: values.service_complexity,
             requirements,
             checklist: record.checklist,
-          }),
+          }, record.version),
         );
       } else if (kind === "profile") {
         const body = {
@@ -105,12 +105,12 @@ export default function Configuration({
         };
         await api(
           record.id ? `/technicians/${record.id}` : "/technicians",
-          send(record.id ? "PUT" : "POST", body),
+          record.id ? sendVersioned("PUT", body, record.version) : send("POST", body),
         );
       } else if (kind === "certificate") {
         await api(
           `/technicians/${record.id}/skills`,
-          send("PUT", {
+          sendVersioned("PUT", {
             skill_id: Number(selectedSkill),
             level: Number(values.level),
             verified: values.verified === "true",
@@ -118,7 +118,7 @@ export default function Configuration({
             valid_until: values.valid_until
               ? zonedISO(values.valid_until, record.timezone)
               : null,
-          }),
+          }, existingSkill?.version ?? 0),
         );
       } else if (kind === "availability" || kind === "leave") {
         await api(
@@ -140,11 +140,11 @@ export default function Configuration({
       } else if (kind === "locations") {
         await api(
           `/sites/${selectedSite}/location`,
-          send("PUT", {
+          sendVersioned("PUT", {
             location_code: values.location_code,
             timezone: values.timezone,
             service_region: values.service_region,
-          }),
+          }, site.version),
         );
       } else if (kind === "matrix") {
         const minutes: Row = {};

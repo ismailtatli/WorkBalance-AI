@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, Header
 from sqlalchemy import select, func, text, or_
 from sqlalchemy.orm import Session as DBSession
 from ..db import get_db
@@ -42,8 +42,8 @@ def orders(user=Depends(portal), db: DBSession = Depends(get_db)):
     return [{**plain(x), 'request': request_view(db, db.get(m.ServiceRequest, x.request_id))} for x in db.scalars(query.order_by(m.WorkOrder.id.desc()))]
 
 @router.patch('/api/work-orders/{order_id}')
-def update_order(order_id: int, data: s.WorkOrderUpdate, user=Depends(staff), db: DBSession = Depends(get_db)):
-    return plain(services.update_order(db, user, order_id, data))
+def update_order(order_id: int, data: s.WorkOrderUpdate, user=Depends(staff), db: DBSession = Depends(get_db), if_match: str = Header(default=None)):
+    return plain(services.update_order(db, user, order_id, data, if_match))
 
 @router.get('/api/dashboard')
 def dashboard(user=Depends(portal), db: DBSession = Depends(get_db)):

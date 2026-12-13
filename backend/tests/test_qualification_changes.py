@@ -1,3 +1,4 @@
+from conditional import conditional
 """Qualification changes and existing bookings on the isolated PostgreSQL DB."""
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
@@ -40,7 +41,7 @@ def test_change_is_authoritative_audited_and_blocks_start(db, booked, login, cha
     scheduled_event = deepcopy(db.scalar(select(m.ServiceEvent)).details)
     before_expiry = skill.valid_until.isoformat()
     manager = login('manager@workbalance.test')
-    response = manager.put(f'/api/technicians/{tech.id}/skills', json=assignment(skill, **change))
+    response = conditional(manager, 'put', f'/api/technicians/{tech.id}/skills', json=assignment(skill, **change))
     assert response.status_code == 200, response.text
     assert response.json()['affected_bookings'][0]['reasons'] == [reason]
     db.refresh(skill)
@@ -61,7 +62,7 @@ def test_change_is_authoritative_audited_and_blocks_start(db, booked, login, cha
     assert all(not row['eligible'] for row in candidates)
     assert reason in candidates[0]['exclusion_reasons']
     technician = login('technician@workbalance.test')
-    blocked = technician.post(f'/api/visits/{visit.id}/transition', json={'status': 'TRAVELING'})
+    blocked = conditional(technician, 'post', f'/api/visits/{visit.id}/transition', json={'status': 'TRAVELING'})
     assert blocked.status_code == 409 and reason in blocked.json()['detail']['reasons']
     db.refresh(visit); db.refresh(order); db.refresh(run)
     assert visit.status == 'SCHEDULED' and order.status == 'SCHEDULED'
@@ -105,7 +106,7 @@ def test_passage_of_time_flags_overdue_visit_without_a_write(db, booked, login, 
     booking = db.get(m.Booking, visit.booking_id)
     skill = db.scalar(select(m.TechnicianSkill).where(m.TechnicianSkill.technician_id == tech.id))
     manager = login('manager@workbalance.test')
-    assert manager.put(f'/api/technicians/{tech.id}/skills', json=assignment(skill, valid_until=booking.ends_at.isoformat())).status_code == 200
+    assert conditional(manager, 'put', f'/api/technicians/{tech.id}/skills', json=assignment(skill, valid_until=booking.ends_at.isoformat())).status_code == 200
     assert manager.get('/api/scheduling/qualification-attention').json() == []
     monkeypatch.setattr(m, 'now', lambda: booking.ends_at + timedelta(minutes=1))
     review = manager.get('/api/scheduling/qualification-attention').json()
@@ -118,8 +119,8 @@ def test_safe_renewal_clears_review_and_preserves_change_history(db, booked, log
     skill = db.scalar(select(m.TechnicianSkill).where(m.TechnicianSkill.technician_id == tech.id))
     original = assignment(skill)
     manager = login('manager@workbalance.test')
-    assert manager.put(f'/api/technicians/{tech.id}/skills', json={**original, 'verified': False}).status_code == 200
-    renewed = manager.put(f'/api/technicians/{tech.id}/skills', json={**original, 'certification': 'RENEWED-CERTIFICATE'})
+    assert conditional(manager, 'put', f'/api/technicians/{tech.id}/skills', json={**original, 'verified': False}).status_code == 200
+    renewed = conditional(manager, 'put', f'/api/technicians/{tech.id}/skills', json={**original, 'certification': 'RENEWED-CERTIFICATE'})
     assert renewed.status_code == 200 and renewed.json()['affected_bookings'] == []
     assert manager.get('/api/scheduling/qualification-attention').json() == []
     events = list(db.scalars(select(m.ServiceEvent).where(m.ServiceEvent.action == 'QUALIFICATIONS_CHANGED').order_by(m.ServiceEvent.id)))
@@ -132,7 +133,7 @@ def test_safe_renewal_does_not_flag_valid_booking(db, booked, login):
     visit, _, tech = booked
     skill = db.scalar(select(m.TechnicianSkill).where(m.TechnicianSkill.technician_id == tech.id))
     manager = login('manager@workbalance.test')
-    renewed = manager.put(f'/api/technicians/{tech.id}/skills', json=assignment(skill,
+    renewed = conditional(manager, 'put', f'/api/technicians/{tech.id}/skills', json=assignment(skill,
         level=5, certification='SAFE-RENEWAL', valid_until=(skill.valid_until + timedelta(days=30)).isoformat()))
     assert renewed.status_code == 200 and renewed.json()['affected_bookings'] == []
     assert manager.get('/api/scheduling/qualification-attention').json() == []
@@ -145,20 +146,20 @@ def test_revocation_after_departure_preserves_evidence_and_completion_lifecycle(
     visit, order, tech = booked
     skill = db.scalar(select(m.TechnicianSkill).where(m.TechnicianSkill.technician_id == tech.id))
     technician = login('technician@workbalance.test')
-    assert technician.post(f'/api/visits/{visit.id}/transition', json={'status': 'TRAVELING'}).status_code == 200
+    assert conditional(technician, 'post', f'/api/visits/{visit.id}/transition', json={'status': 'TRAVELING'}).status_code == 200
     evidence = deepcopy(db.scalar(select(m.ServiceEvent).where(m.ServiceEvent.action == 'VISIT_TRAVELING')).details)
     manager = login('manager@workbalance.test')
-    revoked = manager.put(f'/api/technicians/{tech.id}/skills', json=assignment(skill, verified=False))
+    revoked = conditional(manager, 'put', f'/api/technicians/{tech.id}/skills', json=assignment(skill, verified=False))
     assert revoked.status_code == 200 and revoked.json()['affected_bookings'][0]['visit_id'] == visit.id
     technician = login('technician@workbalance.test')
-    assert technician.post(f'/api/visits/{visit.id}/transition', json={'status': 'ON_SITE'}).status_code == 200
-    submitted = technician.post(f'/api/visits/{visit.id}/transition', json={'status': 'SUBMITTED',
+    assert conditional(technician, 'post', f'/api/visits/{visit.id}/transition', json={'status': 'ON_SITE'}).status_code == 200
+    submitted = conditional(technician, 'post', f'/api/visits/{visit.id}/transition', json={'status': 'SUBMITTED',
         'notes': 'Diagnostic service notes preserved for review.', 'outcome': 'RESOLVED',
         'checklist_results': {key: True for key in order.checklist}})
     assert submitted.status_code == 200
     manager = login('manager@workbalance.test')
     assert manager.get('/api/scheduling/qualification-attention').json() == []
-    verified = manager.post(f'/api/visits/{visit.id}/verify', json={'decision': 'VERIFY', 'note': 'Independent service evidence reviewed.'})
+    verified = conditional(manager, 'post', f'/api/visits/{visit.id}/verify', json={'decision': 'VERIFY', 'note': 'Independent service evidence reviewed.'})
     assert verified.status_code == 200 and verified.json()['booking']['status'] == 'COMPLETED'
     assert db.scalar(select(m.ServiceEvent).where(m.ServiceEvent.action == 'VISIT_TRAVELING')).details == evidence
 
@@ -181,15 +182,15 @@ def test_unaffected_and_historical_bookings(db, booked, login, kind):
         body = assignment(skill, verified=False)
     else:
         if kind == 'cancelled':
-            assert manager.post(f'/api/visits/{visit.id}/cancel', json={'note': 'Customer requested cancellation.'}).status_code == 200
+            assert conditional(manager, 'post', f'/api/visits/{visit.id}/cancel', json={'note': 'Customer requested cancellation.'}).status_code == 200
         else:
             assert submit(login('technician@workbalance.test'), visit).status_code == 200
             manager = login('manager@workbalance.test')
-            assert manager.post(f'/api/visits/{visit.id}/verify', json={'decision': 'VERIFY', 'note': 'Independent service evidence reviewed.'}).status_code == 200
+            assert conditional(manager, 'post', f'/api/visits/{visit.id}/verify', json={'decision': 'VERIFY', 'note': 'Independent service evidence reviewed.'}).status_code == 200
         body = assignment(skill, verified=False)
     history = [(e.id, deepcopy(e.details)) for e in db.scalars(select(m.ServiceEvent).order_by(m.ServiceEvent.id))]
     manager = login('manager@workbalance.test')
-    result = manager.put(f'/api/technicians/{tech.id}/skills', json=body)
+    result = conditional(manager, 'put', f'/api/technicians/{tech.id}/skills', json=body)
     assert result.status_code == 200 and result.json()['affected_bookings'] == []
     assert manager.get('/api/scheduling/qualification-attention').json() == []
     assert [(e.id, e.details) for e in db.scalars(select(m.ServiceEvent).order_by(m.ServiceEvent.id))] == history
@@ -202,7 +203,7 @@ def test_qualification_change_and_attention_rbac(db, booked, login, email, expec
     skill = db.scalar(select(m.TechnicianSkill).where(m.TechnicianSkill.technician_id == tech.id))
     client = login(email)
     assert client.get('/api/scheduling/qualification-attention').status_code == expected
-    assert client.put(f'/api/technicians/{tech.id}/skills', json=assignment(skill, verified=False)).status_code == expected
+    assert conditional(client, 'put', f'/api/technicians/{tech.id}/skills', json=assignment(skill, verified=False)).status_code == expected
     db.refresh(skill)
     assert (skill.verified_by is None) == (expected == 200)
 
@@ -251,7 +252,7 @@ def test_concurrent_revocation_serializes_with_booking_and_departure(db, scenari
             cached_skill = session.get(m.TechnicianSkill, (tech.id, skill.skill_id))
             try:
                 if revoke:
-                    return scheduling.set_skill(tech.id, body, session.get(m.User, manager.id), session)
+                    return scheduling.set_skill(tech.id, body, session.get(m.User, manager.id), session, if_match=f'"{cached_skill.version}"')
                 if operation == 'booking':
                     bookings = BookingValidator(session).book(session.get(m.DispatchRun, run.id),
                         [session.get(m.DispatchCandidate, candidate.id)], session.get(m.User, manager.id))

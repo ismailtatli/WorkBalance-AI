@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from sqlalchemy import (Column, Integer, String, Boolean, DateTime, ForeignKey, JSON,
                         UniqueConstraint, CheckConstraint, ForeignKeyConstraint, Text, Index, text, func)
 from .db import Base
+from .concurrency import Versioned
 
 def now():
     return datetime.now(timezone.utc)
@@ -40,7 +41,7 @@ class Session(Base):
     csrf_hash = Column(String(64), nullable=False)
     expires_at = Column(DateTime(timezone=True), nullable=False)
 
-class Site(Base):
+class Site(Versioned, Base):
     __tablename__ = "sites"
     id = Column(Integer, primary_key=True)
     customer_id = Column(ForeignKey("customers.id"), nullable=False)
@@ -57,7 +58,7 @@ class MachineModel(Base):
     name = Column(String(120), unique=True, nullable=False)
     manufacturer = Column(String(120), nullable=False)
 
-class InstalledMachine(Base):
+class InstalledMachine(Versioned, Base):
     __tablename__ = "installed_machines"
     id = Column(Integer, primary_key=True)
     customer_id = Column(ForeignKey("customers.id"), nullable=False)
@@ -107,7 +108,7 @@ class ServiceRequest(Base):
         CheckConstraint("status = 'SUBMITTED' OR manager_priority IS NOT NULL", name="review_requires_priority"),
     )
 
-class WorkOrder(Base):
+class WorkOrder(Versioned, Base):
     __tablename__ = "work_orders"
     id = Column(Integer, primary_key=True)
     reference = Column(String(40), unique=True, nullable=False)
@@ -137,7 +138,7 @@ class AuditEvent(Base):
     details = Column(JSON, nullable=False)
     created_at = Column(DateTime(timezone=True), nullable=False, default=now)
 
-class TechnicianProfile(Base):
+class TechnicianProfile(Versioned, Base):
     __tablename__ = "technician_profiles"
     id = Column(Integer, primary_key=True)
     user_id = Column(ForeignKey("users.id"), unique=True, nullable=False)
@@ -154,7 +155,7 @@ class Skill(Base):
     name = Column(String(120), unique=True, nullable=False)
     model_id = Column(ForeignKey("machine_models.id"))
 
-class TechnicianSkill(Base):
+class TechnicianSkill(Versioned, Base):
     __tablename__ = "technician_skills"
     technician_id = Column(ForeignKey("technician_profiles.id"), primary_key=True)
     skill_id = Column(ForeignKey("skills.id"), primary_key=True)
@@ -183,7 +184,7 @@ class Booking(Base):
         Index('one_confirmed_booking_per_order', 'work_order_id', unique=True, postgresql_where=text("status = 'CONFIRMED'")),
     )
 
-class ServiceVisit(Base):
+class ServiceVisit(Versioned, Base):
     __tablename__ = "service_visits"
     id = Column(Integer, primary_key=True)
     booking_id = Column(ForeignKey("bookings.id"), unique=True, nullable=False)
