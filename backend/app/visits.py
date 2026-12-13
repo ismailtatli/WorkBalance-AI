@@ -102,6 +102,8 @@ def verify_visit(db, user, visit_id, data, precondition=INTERNAL):
     visit, booking, order = get_visit(db, visit_id, user, True)
     if user.role not in ('SERVICE_MANAGER', 'ADMINISTRATOR'):
         raise HTTPException(403, 'Only managers can verify visits.')
+    if db.get(m.TechnicianProfile, booking.technician_id).user_id == user.id:
+        raise HTTPException(403, 'Kendi servis kaydınızı inceleyemez veya doğrulayamazsınız.')
     check_version(visit, precondition)
     if visit.status != 'SUBMITTED' or order.status != 'AWAITING_REVIEW':
         raise HTTPException(409, 'Only submitted visits awaiting review can be verified.')

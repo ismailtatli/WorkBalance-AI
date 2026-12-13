@@ -8,6 +8,19 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
+it.each(['ADMINISTRATOR', 'SERVICE_MANAGER'])('limits user management navigation to administrators (%s)', async (role) => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, status: 200, json: async () =>
+    url === '/api/auth/me' ? { id: 1, name: 'Yönetici', email: 'admin@example.test', role, customer_id: null }
+      : url === '/api/dashboard' ? {} : url === '/api/admin/users' ? { users: [], customers: [], active_administrators: 1 } : [] })));
+  render(<App />);
+  await screen.findByRole('heading', { name: 'Operations overview' });
+  const navigation = screen.queryByRole('button', { name: 'Kullanıcı yönetimi' });
+  if (role === 'ADMINISTRATOR') {
+    expect(navigation).toBeInTheDocument();
+    await userEvent.click(navigation!);
+    expect(await screen.findByRole('region', { name: 'Kullanıcı yönetimi' })).toBeVisible();
+  } else expect(navigation).not.toBeInTheDocument();
+});
 it("shows the server sign-in failure without opening a workspace", async () => {
   vi.stubGlobal(
     "fetch",
@@ -96,5 +109,6 @@ it("renders API-derived totals and request rows for the customer", async () => {
   expect(
     screen.queryByRole("button", { name: "Administration" }),
   ).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Kullanıcı yönetimi" })).not.toBeInTheDocument();
   expect(screen.getByText("Not prioritized")).toBeInTheDocument();
 });

@@ -39,8 +39,33 @@ def submitted(case, clients):
 def test_migration_preserves_existing_row_and_adds_defaults(db):
     row = db.execute(text("SELECT s.version, s.address, c.name FROM sites s JOIN customers c ON c.id=s.customer_id WHERE s.name='Migration sentinel'")).one()
     assert tuple(row) == (1, 'Synthetic test site', 'Phase 6 migration sentinel')
-    assert db.scalar(text('SELECT version_num FROM alembic_version')) == '82d15a1e61a0'
-    assert db.scalar(text("SELECT count(*) FROM pg_trigger WHERE tgname='record_version' AND tgenabled='O'")) == 6
+    assert db.scalar(text('SELECT version_num FROM alembic_version')) == '9a72f6d31b04'
+    assert db.scalar(text("SELECT count(*) FROM pg_trigger WHERE tgname='record_version' AND tgenabled='O'")) == 7
+
+
+def test_promoted_technician_cannot_review_own_historical_visit(db, case, clients):
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from conftest import PASSWORD
+    visit = submitted(case, clients)
+    actor = case['actors']['TECHNICIAN']
+    response = clients['ADMINISTRATOR'].patch(f'/api/admin/users/{actor.id}',
+        headers=header(actor.version), json={'role': 'SERVICE_MANAGER'})
+    assert response.status_code == 200
+    assert clients['TECHNICIAN'].get('/api/auth/me').status_code == 401
+    before = counts(db)
+    with TestClient(app) as promoted:
+        assert promoted.post('/api/auth/login', json={'email': actor.email, 'password': PASSWORD}).status_code == 200
+        promoted.headers['X-CSRF-Token'] = promoted.cookies['wb_csrf']
+        result = promoted.post(f"/api/visits/{visit['id']}/verify", headers=header(visit['version']),
+            json={'decision': 'VERIFY', 'note': 'Own historical submission after promotion.'})
+        assert result.status_code == 403 and 'Kendi servis' in result.json()['detail']
+    assert counts(db) == before
+    db.refresh(case['visit'])
+    assert case['visit'].status == 'SUBMITTED' and case['tech'].user_id == actor.id
+    independent = clients['SERVICE_MANAGER'].post(f"/api/visits/{visit['id']}/verify", headers=header(visit['version']),
+        json={'decision': 'VERIFY', 'note': 'Independent review by another manager.'})
+    assert independent.status_code == 200
 
 
 def test_old_review_cannot_verify_a_resubmitted_report(db, case, clients):

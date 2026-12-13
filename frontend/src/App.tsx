@@ -42,6 +42,7 @@ import { Modal } from "./components";
 import RequestForm from "./features/RequestForm";
 import RequestDetail from "./features/RequestDetail";
 import Catalog from "./features/Catalog";
+import UserManagement from "./features/UserManagement";
 import Scheduling from "./features/Scheduling";
 import Analytics from "./features/Analytics";
 import ReportAccess from "./features/ReportAccess";
@@ -264,6 +265,7 @@ export default function App() {
     machines: "Machine registry",
     orders: "Work orders",
     catalog: "Administration",
+    users: "Kullanıcı yönetimi",
     dispatch: "Intelligent dispatch",
     results: "Automatic booking results",
     exceptions: "Scheduling exceptions",
@@ -300,6 +302,7 @@ export default function App() {
       "Descriptive indicators with published formulas and traceable source evidence.",
     catalog:
       "Manage customer accounts, facilities, equipment and service templates.",
+    users: "Kullanıcı hesaplarını, rolleri ve erişim durumunu yönetin.",
     "report-access":
       "Assign explicit reporting permissions and maintain subject privacy.",
   };
@@ -367,6 +370,7 @@ export default function App() {
                 ...(administrator
                   ? [
                       ["catalog", Settings2, "Administration"],
+                      ["users", ShieldCheck, "Kullanıcı yönetimi"],
                       ["report-access", ShieldCheck, "Report access"],
                     ]
                   : []),
@@ -885,6 +889,12 @@ export default function App() {
                 </section>
               )}
               {customer && page === "orders" && <CustomerFeedback />}
+              {page === "users" && administrator && (
+                <UserManagement currentUserId={user.id} onIdentityChange={(name, requiresSignIn) => {
+                  if (requiresSignIn) { setUser(null); setData({}); setPage("overview"); }
+                  else setUser({ ...user, name });
+                }} />
+              )}
               {page === "catalog" && administrator && (
                 <Catalog data={data} refresh={refresh} />
               )}

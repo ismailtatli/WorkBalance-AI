@@ -25,22 +25,40 @@ def verify(password, encoded):
 
 def current_user(request: Request, db: DBSession = Depends(get_db)):
     token = request.cookies.get("wb_session", "")
-    session = db.get(Session, digest(token)) if token else None
+    session = db.get(Session, digest(token), populate_existing=True) if token else None
     if not session or session.expires_at <= now():
         raise HTTPException(401, "Sign in to continue.")
-    user = db.get(User, session.user_id)
+    user = db.get(User, session.user_id, populate_existing=True)
     if not user or not user.active:
         raise HTTPException(401, "Account is inactive.")
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         csrf = request.headers.get("X-CSRF-Token", "")
         if not csrf or not secrets.compare_digest(digest(csrf), session.csrf_hash):
             raise HTTPException(403, "Invalid CSRF token.")
+    db.info['authenticated_token'] = session.token_hash
     return user
 
+
+def revalidate_authorization(db):
+    """Recheck sessions/roles after waiting for the shared transaction lock."""
+    token_hash = db.info.get('authenticated_token')
+    if not token_hash:
+        return  # Trusted internal workflows have no authenticated HTTP session.
+    session = db.get(Session, token_hash, populate_existing=True)
+    if not session or session.expires_at <= now():
+        raise HTTPException(401, 'Oturumunuz sona erdi. Yeniden giriş yapın.')
+    user = db.get(User, session.user_id, populate_existing=True)
+    if not user or not user.active:
+        raise HTTPException(401, 'Hesap etkin değil. Yeniden giriş yapın.')
+    allowed = db.info.get('authorized_roles')
+    if allowed and user.role not in allowed:
+        raise HTTPException(403, 'Bu işlem için güncel rolünüzün yetkisi bulunmuyor.')
+
 def roles(*allowed):
-    def dependency(user=Depends(current_user)):
+    def dependency(user=Depends(current_user), db: DBSession = Depends(get_db)):
         if user.role not in allowed:
             raise HTTPException(403, "This action is not permitted for your role.")
+        db.info['authorized_roles'] = allowed
         return user
     return dependency
 

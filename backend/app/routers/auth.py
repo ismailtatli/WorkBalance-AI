@@ -28,7 +28,7 @@ def login(data: s.Login, request: Request, response: Response, db: DBSession = D
             attempt.failures = 0
             attempt.blocked_until = None
         attempts.append(attempt)
-    user = db.scalar(select(m.User).where(m.User.email == email))
+    user = db.scalar(select(m.User).where(func.lower(m.User.email) == email))
     valid = verify(data.password, user.password_hash if user else DUMMY_HASH)
     if not user or not valid or not user.active:
         for attempt in attempts:

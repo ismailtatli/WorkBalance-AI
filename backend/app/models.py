@@ -14,7 +14,7 @@ class Customer(Base):
     name = Column(String(160), unique=True, nullable=False)
     synthetic = Column(Boolean, nullable=False, default=False)
 
-class User(Base):
+class User(Versioned, Base):
     __tablename__ = "users"
     id = Column(Integer, primary_key=True)
     email = Column(String(254), unique=True, nullable=False)
@@ -24,6 +24,7 @@ class User(Base):
     customer_id = Column(ForeignKey("customers.id"))
     active = Column(Boolean, nullable=False, default=True)
     __table_args__ = (
+        Index('users_email_case_insensitive', func.lower(email), unique=True),
         CheckConstraint("role IN ('ADMINISTRATOR','CUSTOMER','SERVICE_MANAGER','TECHNICIAN')", name="user_role"),
         CheckConstraint("(role = 'CUSTOMER' AND customer_id IS NOT NULL) OR (role != 'CUSTOMER' AND customer_id IS NULL)", name="user_customer"),
     )

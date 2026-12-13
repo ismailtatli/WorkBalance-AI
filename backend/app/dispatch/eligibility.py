@@ -29,7 +29,7 @@ def booking_duty_interval(db, booking):
 def qualification_reasons(db, technician, order, ends_at, reference=None):
     reference = reference or m.now()
     reasons = []
-    user = db.get(m.User, technician.user_id)
+    user = db.get(m.User, technician.user_id, populate_existing=True)
     if not technician.active or not user.active or user.role != 'TECHNICIAN':
         reasons.append('TECHNICIAN_INACTIVE')
     _, machine, site = order_context(db, order)

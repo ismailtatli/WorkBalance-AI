@@ -15,6 +15,8 @@ def scheduling_lock(db):
     # One transaction-scoped lock also serializes skill/leave/matrix writes.
     # Conservative MVP policy; PostgreSQL exclusion provides an additional guard.
     db.execute(text('SELECT pg_advisory_xact_lock(:key)'), {'key': LOCK_KEY})
+    from ..security import revalidate_authorization
+    revalidate_authorization(db)
 
 def utc(value):
     if value is None or value.tzinfo is None or value.utcoffset() is None:

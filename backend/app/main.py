@@ -1,14 +1,30 @@
 from fastapi import FastAPI, Depends, Request
 from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 from sqlalchemy.orm import Session as DBSession
 from .db import get_db
 from .security import ALLOWED_ORIGINS
-from .routers import auth, catalog, operations, scheduling, reporting
+from .routers import auth, catalog, operations, scheduling, reporting, users
 
 app = FastAPI(title='WorkBalance AI', version='3.0.0', description='Field service dispatch, safe booking, and verified service visits.')
+
+@app.exception_handler(RequestValidationError)
+async def identity_validation(request, exc):
+    if request.url.path.startswith('/api/admin/users'):
+        labels = {'name': 'Ad soyad', 'email': 'E-posta', 'password': 'Parola', 'role': 'Rol',
+            'active': 'Hesap durumu', 'customer_id': 'Müşteri kurumu'}
+        messages = []
+        for error in exc.errors():
+            label = labels.get(error['loc'][-1], 'Bilgiler')
+            message = error['msg'].removeprefix('Value error, ') if error['type'] == 'value_error' else 'Geçerli bir değer girin.'
+            messages.append(label + ': ' + message)
+        # Validation responses must never echo a password or an entire request body.
+        return JSONResponse(status_code=422, content={'detail': ' '.join(messages)})
+    return await request_validation_exception_handler(request, exc)
 
 @app.exception_handler(StaleDataError)
 async def stale_record(request, exc):
@@ -47,3 +63,4 @@ app.include_router(operations.router)
 app.include_router(scheduling.router)
 
 app.include_router(reporting.router)
+app.include_router(users.router)
