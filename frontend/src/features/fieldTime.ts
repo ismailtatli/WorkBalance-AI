@@ -9,6 +9,11 @@ export const formatTime = (
         timeStyle: "short",
       }).format(new Date(value))
     : "Not configured";
+
+export const calendarTime = (value: string | null, timezone = 'Europe/Istanbul') => value
+  ? new Intl.DateTimeFormat('tr-TR', {timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', timeZoneName: 'shortOffset'}).format(new Date(value))
+  : 'Belirtilmedi';
 export function localValue(value: string | null, timezone: string) {
   if (!value) return "";
   const parts = new Intl.DateTimeFormat("en-CA", {

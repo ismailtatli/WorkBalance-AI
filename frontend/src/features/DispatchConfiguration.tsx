@@ -3,14 +3,9 @@ import { ArrowRight, Check, Plus, ShieldCheck } from "lucide-react";
 import { api, send, sendVersioned, label, type Row } from "../api";
 import { Badge, ErrorMessage, Field } from "../components";
 import { formatTime, localValue, zonedISO } from "./fieldTime";
+import {requestError} from './requestText';
 const weekdays = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
+  "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar",
 ];
 export default function Configuration({
   kind,
@@ -37,6 +32,7 @@ export default function Configuration({
         [0, 1, 2, 3, 4].map((day) => [String(day), ["08:00", "17:00"]]),
       ),
   );
+  const [holidayApprovals, setHolidayApprovals] = useState((record.holiday_work_dates || []).join('\n'));
   const matrix = data.matrices?.[0];
   const [edges, setEdges] = useState<
     { from: string; to: string; minutes: number }[]
@@ -100,6 +96,7 @@ export default function Configuration({
           service_region: values.service_region,
           timezone: values.timezone,
           work_hours: hours,
+          holiday_work_dates: holidayApprovals.split(/[\s,;]+/).filter(Boolean),
           active: values.active === "true",
           ...(!record.id ? { user_id: Number(values.user_id) } : {}),
         };
@@ -166,11 +163,11 @@ export default function Configuration({
       onSave(
         kind === "plan"
           ? "Planning confirmed; automatic dispatch and booking validation completed."
-          : "Scheduling configuration saved and audited.",
+          : kind === 'profile' ? 'Çalışma profili ve tatil onayları kaydedildi; etkilenen rezervasyonlar incelemeye alındı.' : ['availability','leave'].includes(kind) ? 'Takvim aralığı kaydedildi ve denetim geçmişine işlendi.' : "Scheduling configuration saved and audited.",
         result,
       );
     } catch (e) {
-      setError((e as Error).message);
+      setError(requestError(e));
     } finally {
       setBusy(false);
     }
@@ -293,9 +290,9 @@ export default function Configuration({
       {kind === "profile" && (
         <>
           {!record.id && (
-            <Field name="Technician account">
+            <Field name="Teknisyen hesabı">
               <select name="user_id" required>
-                <option value="">Select an active technician account</option>
+                <option value="">Etkin teknisyen hesabı seçin</option>
                 {data.accounts
                   .filter(
                     (a: Row) =>
@@ -309,7 +306,7 @@ export default function Configuration({
               </select>
             </Field>
           )}
-          <Field name="Base location code">
+          <Field name="Başlangıç konum kodu">
             <input
               name="base_location"
               required
@@ -317,7 +314,7 @@ export default function Configuration({
               defaultValue={record.base_location || ""}
             />
           </Field>
-          <Field name="Service region">
+          <Field name="Hizmet bölgesi">
             <input
               name="service_region"
               required
@@ -325,21 +322,22 @@ export default function Configuration({
               defaultValue={record.service_region || ""}
             />
           </Field>
-          <Field name="Timezone">
+          <Field name="Saat dilimi">
             <input
               name="timezone"
               required
               defaultValue={record.timezone || "Europe/Istanbul"}
             />
           </Field>
-          <Field name="Active profile">
+          <Field name="Profil durumu">
             <select name="active" defaultValue={String(record.active ?? true)}>
-              <option value="true">Active</option>
-              <option value="false">Inactive</option>
+              <option value="true">Etkin</option>
+              <option value="false">Devre dışı</option>
             </select>
           </Field>
           <fieldset>
-            <legend>Weekly working hours</legend>
+            <legend>Haftalık çalışma saatleri</legend>
+            <p className="help">Vardiya seçilen günde başlar. Bitiş başlangıçtan küçükse ertesi gün biter (22:00–06:00 gibi); eşit saatler geçersizdir. Komşu günlerdeki vardiyalar çakışamaz. Saat dilimi geçişindeki belirsiz veya var olmayan vardiya sınırları kullanılamaz.</p>
             {weekdays.map((day, i) => (
               <div className="working-day" key={day}>
                 <label className="check-label">
@@ -358,7 +356,7 @@ export default function Configuration({
                 {hours[i] && (
                   <>
                     <input
-                      aria-label={`${day} start`}
+                      aria-label={`${day} başlangıç`}
                       type="time"
                       required
                       value={hours[i][0]}
@@ -370,7 +368,7 @@ export default function Configuration({
                       }
                     />
                     <input
-                      aria-label={`${day} end`}
+                      aria-label={`${day} bitiş`}
                       type="time"
                       required
                       value={hours[i][1]}
@@ -386,6 +384,8 @@ export default function Configuration({
               </div>
             ))}
           </fieldset>
+          <Field name="Tatil çalışma onayı tarihleri (YYYY-AA-GG)"><textarea rows={3} value={holidayApprovals} onChange={e => setHolidayApprovals(e.target.value)} /></Field>
+          <p className="help">Her satıra bir onaylı tarih yazın. Tarih onayı tek başına çalışma günü veya uygunluk aralığı oluşturmaz. Gece vardiyası ya da yol süresi iki tatil tarihine dokunuyorsa ikisi de onaylanmalıdır.</p>
         </>
       )}
       {kind === "certificate" && (
@@ -451,17 +451,16 @@ export default function Configuration({
       {(kind === "availability" || kind === "leave") && (
         <>
           <p className="help">
-            {record.name} · {record.timezone}. Intervals include the start and
-            exclude the end.
+            {record.name} · {record.timezone}. Başlangıç aralığa dahildir; bitiş dahil değildir. Gece aralığında bitiş için ertesi günün tarihini seçin. Uygunluk kaydı vardiya, tatil onayı ve izin kontrollerini kaldırmaz.
           </p>
-          <Field name="Interval start">
+          <Field name="Aralık başlangıcı">
             <input type="datetime-local" name="start" required />
           </Field>
-          <Field name="Interval end">
+          <Field name="Aralık bitişi">
             <input type="datetime-local" name="end" required />
           </Field>
           {kind === "leave" && (
-            <Field name="Leave reason">
+            <Field name="İzin gerekçesi">
               <input name="reason" minLength={5} maxLength={200} required />
             </Field>
           )}
@@ -627,7 +626,7 @@ export default function Configuration({
               ? "Publish matrix version"
               : kind === "cancel"
                 ? "Cancel work order"
-                : "Save configuration"}
+                : kind === 'profile' ? 'Çalışma profilini kaydet' : kind === 'availability' ? 'Uygunluk aralığını kaydet' : kind === 'leave' ? 'İzni kaydet' : "Save configuration"}
         <Check size={15} />
       </button>
     </form>

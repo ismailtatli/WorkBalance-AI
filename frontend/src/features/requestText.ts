@@ -15,6 +15,8 @@ export function requestError(error: unknown) {
   if (message === 'No active service template is available for this machine.') return 'Bu makine için etkin bir servis formu yok.';
   if (message === 'Invalid CSRF token.') return 'Oturum doğrulanamadı. Sayfayı yenileyip yeniden deneyin.';
   if (message === 'Account is inactive.') return 'Hesap etkin değil. Yöneticinize başvurun.';
+  if (message === 'Invalid IANA timezone.') return 'Geçerli bir IANA saat dilimi girin.';
+  if (message === 'Cancel or reassign the confirmed booking before recording leave that overlaps service or travel.') return 'Servis veya yol süresiyle çakışan izni kaydetmeden önce onaylı rezervasyonu iptal edin veya güvenli biçimde yeniden atayın.';
   if (error instanceof TypeError) return 'Bağlantı kurulamadı. Yeniden deneyin.';
   return message.replace(/^STALE_VERSION:\s*/, '');
 }

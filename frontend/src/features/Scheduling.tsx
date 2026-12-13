@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { api, send, label, type Row, type User } from "../api";
 import { Badge, ErrorMessage, Field, Modal } from "../components";
+import HolidayCalendar from './HolidayCalendar';
 
 const methods = [
   "B1_FIRST_FEASIBLE",
@@ -674,6 +675,7 @@ export default function Scheduling({
       )}
       {page === "availability" && (
         <section className="panel">
+          {staff && <HolidayCalendar onSaved={saved} />}
           <div className="panel-heading">
             <div>
               <h2>Technician availability</h2>
@@ -694,10 +696,11 @@ export default function Scheduling({
                       {Object.entries(t.work_hours)
                         .map(
                           ([day, hours]) =>
-                            `${weekdays[Number(day)].slice(0, 3)} ${(hours as string[]).join("–")}`,
+                            `${weekdays[Number(day)].slice(0, 3)} ${(hours as string[]).join("–")}${(hours as string[])[1] < (hours as string[])[0] ? ' (+1 gün)' : ''}`,
                         )
                         .join(" · ") || "Working schedule not configured"}
                     </p>
+                    <p>Tatil çalışma onayı: {(t.holiday_work_dates || []).join(', ') || 'Yok'}</p>
                   </div>
                   {staff && (
                     <div className="button-row">
@@ -901,16 +904,17 @@ export default function Scheduling({
             {
               plan: "Confirm service planning",
               cancel: "Cancel work order",
-              profile: "Technician work profile",
+              profile: "Teknisyen çalışma profili",
               certificate: "Skills & certification",
-              availability: "Add bookable availability",
-              leave: "Record technician leave",
+              availability: "Uygunluk aralığı ekle",
+              leave: "Teknisyen izni kaydet",
               skill: "Add machine skill",
               locations: "Site location settings",
               matrix: "Publish directed travel matrix",
             }[modal.kind] || "Manage scheduling"
           }
           close={() => setModal(null)}
+          locale={['profile', 'availability', 'leave'].includes(modal.kind) ? 'tr' : 'en'}
         >
           <Configuration
             kind={modal.kind}

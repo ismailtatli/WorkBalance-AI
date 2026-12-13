@@ -156,7 +156,15 @@ class TechnicianProfile(Versioned, Base):
     service_region = Column(String(80))
     timezone = Column(String(80), nullable=False, server_default="Europe/Istanbul")
     work_hours = Column(JSON, nullable=False, default=dict, server_default='{}')
+    holiday_work_dates = Column(JSON, nullable=False, default=list, server_default='[]')
     active = Column(Boolean, nullable=False, server_default=text('true'))
+
+
+class SchedulingCalendar(Versioned, Base):
+    __tablename__ = 'scheduling_calendar'
+    id = Column(Integer, primary_key=True)
+    holidays = Column(JSON, nullable=False, server_default='[]')
+    __table_args__ = (CheckConstraint('id = 1', name='single_scheduling_calendar'),)
 
 class Skill(Base):
     __tablename__ = "skills"

@@ -4,7 +4,7 @@ from time import monotonic
 from sqlalchemy import select
 from ortools.sat.python import cp_model
 from .. import models as m
-from .policy import WEIGHTS, TravelTimeAdapter, overlaps, zone
+from .policy import WEIGHTS, TravelTimeAdapter, overlaps, working_interval_for
 from .eligibility import slot_reasons
 
 METHODS = ['B1_FIRST_FEASIBLE', 'B2_NEAREST_ELIGIBLE', 'B3_EARLIEST_FEASIBLE', 'B4_CP_SAT']
@@ -23,7 +23,7 @@ def compatible(db, left, right, adapter):
         return False
     a, b = sorted([left, right], key=lambda o: o['starts_at'])
     tech = db.get(m.TechnicianProfile, a['technician_id'])
-    if a['starts_at'].astimezone(zone(tech.timezone)).date() != b['starts_at'].astimezone(zone(tech.timezone)).date():
+    if working_interval_for(tech, a['starts_at']) != working_interval_for(tech, b['starts_at']):
         return True
     minutes = adapter.minutes(a['location_code'], b['location_code'])
     return minutes is not None and (b['starts_at'] - a['ends_at']).total_seconds() >= minutes * 60

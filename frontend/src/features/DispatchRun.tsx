@@ -124,7 +124,7 @@ export default function RunDetail({
               )}
               {c.exclusion_reasons.map((r: string) => (
                 <span className="reason-code" key={r}>
-                  {r}
+                  {r === 'HOLIDAY_WORK_NOT_AUTHORIZED' ? 'Tatil tarihinde çalışma onayı yok.' : r}
                 </span>
               ))}
               {c.booking_reason && c.booking_reason !== "BOOKED" && (

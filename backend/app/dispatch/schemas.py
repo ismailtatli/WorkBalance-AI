@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date, time
 from typing import Literal, Optional
 from pydantic import Field, StrictBool, model_validator, field_validator
 from ..schemas import Input
@@ -9,9 +9,11 @@ class Interval(Input):
     ends_at: datetime
     @model_validator(mode='after')
     def check_interval(self):
+        if any(value.tzinfo is None or value.utcoffset() is None for value in (self.starts_at, self.ends_at)):
+            raise ValueError('Başlangıç ve bitiş saat dilimi bilgisi içermelidir.')
         self.starts_at, self.ends_at = utc(self.starts_at), utc(self.ends_at)
         if self.ends_at <= self.starts_at:
-            raise ValueError('End must be after start.')
+            raise ValueError('Bitiş başlangıçtan sonra olmalıdır; gece aralığında ertesi günün tarihini seçin.')
         return self
 
 class LeaveInput(Interval):
@@ -23,6 +25,12 @@ class TechnicianInput(Input):
     timezone: str = Field(max_length=80)
     work_hours: dict[str, list[str]]
     active: bool = True
+    holiday_work_dates: list[str] = Field(default_factory=list, max_length=366)
+
+    @field_validator('holiday_work_dates')
+    @classmethod
+    def valid_approvals(cls, values):
+        return calendar_dates(values)
     @field_validator('timezone')
     @classmethod
     def valid_zone(cls, value):
@@ -30,15 +38,44 @@ class TechnicianInput(Input):
     @field_validator('work_hours')
     @classmethod
     def valid_hours(cls, values):
-        from datetime import time
         if not values:
-            raise ValueError('Define at least one working day.')
+            raise ValueError('En az bir çalışma günü tanımlayın.')
+        intervals = []
         for day, hours in values.items():
             if day not in [str(i) for i in range(7)] or len(hours) != 2:
-                raise ValueError('Use weekdays 0–6 with a start/end pair.')
-            if time.fromisoformat(hours[0]) >= time.fromisoformat(hours[1]):
-                raise ValueError('Working hours must start before they end.')
+                raise ValueError('0–6 günleri için başlangıç ve bitiş saati girin.')
+            try:
+                opening, closing = (time.fromisoformat(value) for value in hours)
+            except ValueError:
+                raise ValueError('Geçerli vardiya saatleri girin.')
+            if opening.tzinfo or closing.tzinfo or opening == closing:
+                raise ValueError('Başlangıç ve bitiş farklı yerel saatler olmalıdır; gece vardiyası ertesi gün biter.')
+            start = int(day)*86400 + opening.hour*3600 + opening.minute*60 + opening.second + opening.microsecond/1000000
+            end = int(day)*86400 + closing.hour*3600 + closing.minute*60 + closing.second + closing.microsecond/1000000
+            if closing < opening:
+                end += 86400
+            for previous_start, previous_end in intervals:
+                if any(start < previous_end+offset and end > previous_start+offset for offset in (-604800, 0, 604800)):
+                    raise ValueError('Haftalık vardiyalar gece yarısı veya hafta sınırında çakışamaz.')
+            intervals.append((start, end))
         return values
+
+
+def calendar_dates(values):
+    if len(set(values)) != len(values):
+        raise ValueError('Tarihler yinelenemez.')
+    for value in values:
+        try:
+            if date.fromisoformat(value).isoformat() != value:
+                raise ValueError()
+        except ValueError:
+            raise ValueError('Tarihleri YYYY-AA-GG biçiminde girin.')
+    return sorted(values)
+
+
+class CalendarInput(Input):
+    holidays: list[str] = Field(max_length=366)
+    _dates = field_validator('holidays')(calendar_dates)
 
 class TechnicianCreate(TechnicianInput):
     user_id: int = Field(gt=0)

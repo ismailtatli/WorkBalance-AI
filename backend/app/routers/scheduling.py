@@ -64,7 +64,30 @@ def update_technician(id: int, data: s.TechnicianInput, user=Depends(staff), db:
     scheduling_lock(db)
     technician = exists(db, m.TechnicianProfile, id)
     check_version(technician, if_match)
-    return save_resource(db, user, technician, data.model_dump(), 'TECHNICIAN_UPDATED', technician_id=id)
+    values = data.model_dump()
+    if 'holiday_work_dates' not in data.model_fields_set:
+        values.pop('holiday_work_dates')  # Older clients must not revoke explicit approvals.
+    return save_resource(db, user, technician, values, 'TECHNICIAN_UPDATED', technician_id=id)
+
+
+@router.get('/scheduling/calendar')
+def calendar(user=Depends(staff), db: Session = Depends(get_db)):
+    record = db.get(m.SchedulingCalendar, 1)
+    return plain(record) if record else {'id': 1, 'holidays': [], 'version': 0}
+
+
+@router.put('/scheduling/calendar')
+def update_calendar(data: s.CalendarInput, user=Depends(staff), db: Session = Depends(get_db), if_match: str = Header(default=None)):
+    scheduling_lock(db)
+    record = db.scalar(select(m.SchedulingCalendar).where(m.SchedulingCalendar.id == 1).with_for_update().execution_options(populate_existing=True))
+    check_version(record, if_match)
+    if record and record.holidays == data.holidays:
+        return plain(record)
+    values = data.model_dump()
+    if not record:
+        record = m.SchedulingCalendar()
+        values['id'] = 1
+    return save_resource(db, user, record, values, 'HOLIDAY_CALENDAR_UPDATED')
 
 @router.get('/skills')
 def skills(user=Depends(field_access), db: Session = Depends(get_db)):

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { ArrowRight, Check, Plus, ShieldCheck } from "lucide-react";
 import { api, sendVersioned, label, type Row } from "../api";
 import { Badge, ErrorMessage, Field } from "../components";
-import { formatTime, localValue, zonedISO } from "./fieldTime";
+import { calendarTime as formatTime, localValue, zonedISO } from "./fieldTime";
 import Replanning from './Replanning';
 const unresolved = [
   "PARTS_REQUIRED",

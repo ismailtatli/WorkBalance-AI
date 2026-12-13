@@ -42,7 +42,7 @@ it.each(['profile', 'certificate', 'locations'])('protects the displayed %s edit
       skills: [{ skill_id: 1, version: 3, level: 4, verified_by: 2, certification: 'CERT', valid_until: '2027-01-01T00:00:00Z' }] }}
     data={{ skills: [{ id: 1, name: 'Skill' }], sites: [{ id: 8, version: 9, name: 'Site',
       location_code: 'SITE', service_region: 'TEST', timezone: 'Europe/Istanbul' }] }} />);
-  await userEvent.click(screen.getByRole('button', { name: 'Save configuration' }));
+  await userEvent.click(screen.getByRole('button', { name: kind === 'profile' ? 'Çalışma profilini kaydet' : 'Save configuration' }));
   expect(await screen.findByRole('alert')).toHaveTextContent(message);
   await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
   const [, options] = fetch.mock.calls[0] as unknown as [string, RequestInit];

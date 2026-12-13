@@ -1,8 +1,8 @@
 import {useState, type FormEvent} from 'react';
 import {api, sendVersioned, type Row} from '../api';
 import {ErrorMessage, Field} from '../components';
-import {localValue, zonedISO} from './fieldTime';
-import {requestError, requestTime} from './requestText';
+import {localValue, zonedISO, calendarTime} from './fieldTime';
+import {requestError} from './requestText';
 
 export default function Replanning({visit, onChange}: {visit: Row; onChange: (visit: Row) => void}) {
   const timezone = visit.site_timezone || 'Europe/Istanbul';
@@ -49,7 +49,7 @@ export default function Replanning({visit, onChange}: {visit: Row; onChange: (vi
     {proposal && (proposal.options.length ? <form className="form-stack" onSubmit={replace} noValidate>
       <p className="help">{proposal.fallback_used ? 'Çözücü optimal sonucu doğrulayamadı; doğrulanmış en erken uygun alternatif önerildi.' : 'CP-SAT önerisi ve diğer uygun alternatifler gösteriliyor.'} Seçim sırasında uygunluk yeniden doğrulanır.</p>
       <Field name="Alternatif teknisyen ve zaman"><select disabled={busy} value={candidate} onChange={e => setCandidate(e.target.value)}>
-        <option value="">Alternatif seçin</option>{proposal.options.map((row: Row) => <option key={row.id} value={row.id}>{row.selected ? 'Önerilen · ' : ''}{row.technician} · {requestTime(row.starts_at, timezone)} → {requestTime(row.ends_at, timezone)}</option>)}
+        <option value="">Alternatif seçin</option>{proposal.options.map((row: Row) => <option key={row.id} value={row.id}>{row.selected ? 'Önerilen · ' : ''}{row.technician} · {calendarTime(row.starts_at, timezone)} → {calendarTime(row.ends_at, timezone)}</option>)}
       </select></Field>
       <Field name="Atama değişikliği gerekçesi"><textarea disabled={busy} value={note} maxLength={2000} rows={3} onChange={e => setNote(e.target.value)} /></Field>
       <button disabled={busy} type="submit" className="primary">Yeni atamayı onayla</button>

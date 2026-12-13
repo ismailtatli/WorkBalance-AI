@@ -1,15 +1,15 @@
 from datetime import timedelta, datetime, time, timezone
 from sqlalchemy import select
 from .. import models as m
-from .policy import (TravelTimeAdapter, business_dates, working_interval, overlaps,
-                     order_context, utc, zone)
+from .policy import (TravelTimeAdapter, working_interval_for, overlaps,
+                     order_context, utc, zone, holiday_dates, holiday_work_reasons, planning_dates, within_horizon, candidate_dates)
 from fastapi import HTTPException
 
 
 def booking_duty_interval(db, booking):
     """The existing service-and-directed-travel policy for a committed booking."""
     technician = db.get(m.TechnicianProfile, booking.technician_id)
-    shift = working_interval(technician, booking.starts_at.astimezone(zone(technician.timezone)).date())
+    shift = working_interval_for(technician, booking.starts_at)
     if not shift:
         raise HTTPException(409, 'Review the confirmed booking working hours before recording leave.')
     peers = list(db.scalars(select(m.Booking).where(m.Booking.technician_id == technician.id,
@@ -69,6 +69,7 @@ def booking_qualification_reasons(db, booking, reference=None):
 
 
 REASON_MESSAGES = {
+    'HOLIDAY_WORK_NOT_AUTHORIZED': 'Servis veya yol aralığındaki tatil tarihi için açık çalışma onayı yok.',
     'OUTSIDE_WORKING_HOURS': 'Servis veya yol süresi çalışma saatlerinin dışında.',
     'INVALID_TIMEZONE': 'Çalışma saatlerinin saat dilimi geçersiz.',
     'MISSING_TRAVEL_DATA': 'Gerekli yönde yol süresi tanımlı değil.',
@@ -110,9 +111,11 @@ def booking_feasibility(db, booking, reference=None):
     order = db.get(m.WorkOrder, booking.work_order_id, populate_existing=True)
     visit = db.scalar(select(m.ServiceVisit).where(m.ServiceVisit.booking_id == booking.id))
     site = order_context(db, order)[2]
+    calendar = db.get(m.SchedulingCalendar, 1, populate_existing=True)
+    holidays = set(calendar.holidays) if calendar else set()
     reasons = []
     try:
-        shift = working_interval(tech, booking.starts_at.astimezone(zone(tech.timezone)).date())
+        shift = working_interval_for(tech, booking.starts_at)
     except HTTPException:
         shift = None
         reasons.append('INVALID_TIMEZONE')
@@ -139,6 +142,7 @@ def booking_feasibility(db, booking, reference=None):
         reasons.append('MISSING_TRAVEL_DATA')
     else:
         travel_start, travel_end = start - timedelta(minutes=inbound), end + timedelta(minutes=outbound)
+        reasons.extend(holiday_work_reasons(db, tech, site.timezone, travel_start, travel_end, holidays))
         if shift:
             arrival_from = previous.ends_at if previous else shift[0]
             depart_by = following.starts_at if following else shift[1]
@@ -162,7 +166,9 @@ def booking_feasibility(db, booking, reference=None):
         'working_start': shift[0].isoformat() if shift else None,
         'working_end': shift[1].isoformat() if shift else None,
         'service_end': end.isoformat(), 'booked_location_code': booking.location_code,
-        'technician_version': tech.version, 'site_version': site.version}
+        'technician_version': tech.version, 'site_version': site.version,
+        'calendar_version': calendar.version if calendar else 0, 'holiday_dates': sorted(holidays),
+        'holiday_work_dates': list(tech.holiday_work_dates or [])}
 
 
 def qualification_attention(db, technician_id=None, skill_id=None, reference=None, include_operational=False):
@@ -212,10 +218,11 @@ def slot_reasons(db, technician, order, start, end, reference, extra=(), exclude
         reasons.append('SERVICE_DURATION')
     if start < utc(reference):
         reasons.append('START_IN_PAST')
+    holidays = holiday_dates(db)
     try:
-        if start.astimezone(zone(site.timezone)).date() not in business_dates(reference, site.timezone):
+        shift = working_interval_for(technician, start)
+        if not within_horizon(start, shift, reference, site.timezone, holidays):
             reasons.append('OUTSIDE_PLANNING_HORIZON')
-        shift = working_interval(technician, start.astimezone(zone(technician.timezone)).date())
     except Exception:
         shift = None
         reasons.append('INVALID_TIMEZONE')
@@ -256,6 +263,7 @@ def slot_reasons(db, technician, order, start, end, reference, extra=(), exclude
                 reasons.append('TRAVEL_INFEASIBLE')
             # Travel itself cannot overlap leave or unavailable time.
             travel_start, travel_end = start - timedelta(minutes=inbound), end + timedelta(minutes=outbound)
+            reasons.extend(holiday_work_reasons(db, technician, site.timezone, travel_start, travel_end, holidays))
             if exclude_booking_id is not None and travel_start < utc(reference):
                 reasons.append('INSUFFICIENT_TRAVEL_LEAD_TIME')
             if any(overlaps(travel_start, travel_end, leave.starts_at, leave.ends_at) for leave in leaves):
@@ -270,11 +278,13 @@ def slot_reasons(db, technician, order, start, end, reference, extra=(), exclude
 
 def enumerate_candidates(db, orders, reference, exclude_booking_id=None):
     technicians = list(db.scalars(select(m.TechnicianProfile).order_by(m.TechnicianProfile.id)))
+    holidays = holiday_dates(db)
     candidates = []
     for order in orders:
         _, _, site = order_context(db, order)
-        dates = business_dates(reference, site.timezone)
         for technician in technicians:
+            anchors = planning_dates(reference, site.timezone, holidays)
+            dates = candidate_dates(technician, anchors, site.timezone)
             found = False
             failures = set()
             slots = []
@@ -286,7 +296,10 @@ def enumerate_candidates(db, orders, reference, exclude_booking_id=None):
                     if start >= reference and (not order.appointment_start or start >= order.appointment_start):
                         end = start + timedelta(minutes=order.duration_minutes)
                         if not order.appointment_end or end <= order.appointment_end:
-                            slots.append((start, end))
+                            if day.isoformat() in holidays and day.isoformat() not in (technician.holiday_work_dates or []):
+                                failures.add('HOLIDAY_WORK_NOT_AUTHORIZED')
+                            else:
+                                slots.append((start, end))
                     start += timedelta(minutes=15)
             if not slots:
                 failures.add('NO_SLOT_IN_PLANNING_HORIZON')

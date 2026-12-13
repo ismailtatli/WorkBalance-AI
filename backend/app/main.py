@@ -14,7 +14,7 @@ app = FastAPI(title='WorkBalance AI', version='3.0.0', description='Field servic
 
 @app.exception_handler(RequestValidationError)
 async def identity_validation(request, exc):
-    if request.url.path.startswith(('/api/admin/users', '/api/requests')) or request.url.path.endswith(('/replanning-options', '/replace')):
+    if request.url.path.startswith(('/api/admin/users', '/api/requests', '/api/scheduling/calendar', '/api/technicians')) or request.url.path.endswith(('/replanning-options', '/replace')):
         labels = {'name': 'Ad soyad', 'email': 'E-posta', 'password': 'Parola', 'role': 'Rol',
             'active': 'Hesap durumu', 'customer_id': 'Müşteri kurumu', 'summary': 'Özet',
             'description': 'Açıklama', 'service_type': 'Servis türü', 'contact_name': 'İletişim kişisi',
@@ -23,7 +23,9 @@ async def identity_validation(request, exc):
             'customer_urgency': 'Müşteri aciliyeti', 'note': 'İnceleme gerekçesi', 'decision': 'Karar',
             'manager_priority': 'Yönetici önceliği', 'machine_id': 'Makine', 'template_id': 'Form',
             'work_order_version': 'İş emri sürümü', 'candidate_id': 'Atama önerisi',
-            'appointment_start': 'Planlama başlangıcı', 'appointment_end': 'Planlama bitişi'}
+            'appointment_start': 'Planlama başlangıcı', 'appointment_end': 'Planlama bitişi',
+            'work_hours': 'Çalışma saatleri', 'holiday_work_dates': 'Tatil çalışma onayı', 'holidays': 'Tatil tarihleri',
+            'starts_at': 'Aralık başlangıcı', 'ends_at': 'Aralık bitişi', 'reason': 'Gerekçe'}
         messages = []
         for error in exc.errors():
             label = labels.get(error['loc'][-1], 'Bilgiler')

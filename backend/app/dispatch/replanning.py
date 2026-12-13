@@ -10,7 +10,7 @@ from .. import models as m, visits
 from ..concurrency import check_version
 from ..presenters import plain
 from ..services import audit
-from .policy import POLICY, snapshot, scheduling_lock, order_context, zone
+from .policy import POLICY, snapshot, scheduling_lock, order_context, working_interval_for
 from .eligibility import enumerate_candidates, booking_feasibility, REASON_MESSAGES
 from .optimizer import solve_cp_sat, metrics
 from .booking import BookingValidator
@@ -97,10 +97,10 @@ def propose(db, actor, visit_id, data, precondition):
 
 def old_neighbors(db, booking):
     tech = db.get(m.TechnicianProfile, booking.technician_id)
-    day = booking.starts_at.astimezone(zone(tech.timezone)).date()
+    shift = working_interval_for(tech, booking.starts_at)
     peers = [b for b in db.scalars(select(m.Booking).where(m.Booking.technician_id == tech.id,
         m.Booking.id != booking.id, m.Booking.status.in_(['CONFIRMED', 'COMPLETED'])))
-        if b.starts_at.astimezone(zone(tech.timezone)).date() == day]
+        if (working_interval_for(tech, b.starts_at) == shift if shift else abs((b.starts_at-booking.starts_at).total_seconds()) < 86400)]
     return [b for b in (max((b for b in peers if b.ends_at <= booking.starts_at), key=lambda b: b.ends_at, default=None),
         min((b for b in peers if b.starts_at >= booking.ends_at), key=lambda b: b.starts_at, default=None)) if b]
 

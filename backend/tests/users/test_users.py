@@ -39,7 +39,7 @@ def test_migration_preserves_identity_and_unique_email(db):
     row = db.execute(text("SELECT email,name,password_hash,active,version,customer_id FROM users WHERE email='Migration.Sentinel@example.test'" )).one()
     assert tuple(row[:5]) == ('Migration.Sentinel@example.test', 'Original identity', 'unchanged-hash', False, 1)
     assert row.customer_id is not None
-    assert db.scalar(text('SELECT version_num FROM alembic_version')) == 'c4a28f9d6e12'
+    assert db.scalar(text('SELECT version_num FROM alembic_version')) == 'd8e71c4a902f'
     assert db.scalar(text("SELECT count(*) FROM pg_trigger WHERE tgrelid='users'::regclass AND tgname='record_version' AND tgenabled='O'")) == 1
     with pytest.raises(IntegrityError):
         with db.begin_nested():
