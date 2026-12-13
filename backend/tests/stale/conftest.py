@@ -1,5 +1,5 @@
 """Additive fixtures in a dedicated disposable DB; never truncate/reseed data."""
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from pathlib import Path
 import uuid
 
@@ -13,13 +13,14 @@ from app import models as m
 from app.db import get_db, engine, SessionLocal as TestingSession
 from app.main import app
 from app.security import hasher
+from app.dispatch.policy import utc, zone
 
 PASSWORD = 'Synthetic-Testing-2026!'
 
 
 @pytest.fixture(scope='session', autouse=True)
 def migrate():
-    assert engine.url.database == 'workbalance_phase61_test'
+    assert engine.url.database in ('workbalance_phase61_test', 'workbalance_phase61b_test')
     config = Config(str(Path(__file__).parents[2] / 'alembic.ini'))
     config.set_main_option('script_location', str(Path(__file__).parents[2] / 'alembic'))
     # Existing-row migration preservation is checked without a downgrade/reset.
@@ -71,15 +72,20 @@ def case(db):
         description='Synthetic test case', customer_urgency='HIGH', manager_priority='HIGH',
         status='ACCEPTED', created_by=actors['CUSTOMER'].id)
     db.add(req); db.flush()
+    day = m.now().astimezone(zone('Europe/Istanbul')).date() + timedelta(days=1)
+    start = utc(datetime.combine(day, time(10), tzinfo=zone('Europe/Istanbul')))
     order = m.WorkOrder(reference='WO-' + key, request_id=req.id, status='SCHEDULED',
-        appointment_start=m.now() + timedelta(days=1), appointment_end=m.now() + timedelta(days=1, hours=3))
+        appointment_start=start, appointment_end=start + timedelta(hours=3))
     db.add(order); db.flush()
     claim = m.TechnicianSkill(technician_id=tech.id, skill_id=skill.id, level=4,
         verified_by=actors['SERVICE_MANAGER'].id, verified_at=m.now(), certification='TEST', valid_until=m.now()+timedelta(days=30))
     requirement = m.SkillRequirement(work_order_id=order.id, skill_id=skill.id, min_level=3, requires_certificate=True)
     booking = m.Booking(work_order_id=order.id, technician_id=tech.id, starts_at=order.appointment_start,
         ends_at=order.appointment_start+timedelta(hours=1), location_code='SITE', status='CONFIRMED')
-    db.add_all([claim, requirement, booking]); db.flush()
+    db.add_all([claim, requirement, booking,
+        m.Availability(technician_id=tech.id, starts_at=start-timedelta(hours=2), ends_at=start+timedelta(hours=7)),
+        m.TravelMatrix(version='phase6-test-' + key, description='Synthetic directed estimates.',
+            minutes={'BASE': {'SITE': 20, 'BASE': 0}, 'SITE': {'BASE': 25, 'SITE': 0}})]); db.flush()
     visit = m.ServiceVisit(booking_id=booking.id, status='SCHEDULED')
     db.add(visit); db.commit()
     return dict(actors=actors, site=site, machine=machine, tech=tech, skill=skill, claim=claim,

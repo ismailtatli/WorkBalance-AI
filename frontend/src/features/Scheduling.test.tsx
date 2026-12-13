@@ -22,7 +22,7 @@ it('shows qualification attention outside dispatchable-order exceptions and open
  vi.stubGlobal('fetch',vi.fn(async(url:string)=>({ok:true,status:200,json:async()=>url==='/api/scheduling/qualification-attention'&&affected?[{booking_id:9,visit_id:7,reasons:['UNVERIFIED_SKILL'],required_until:'2026-11-12T09:00:00Z',visit}]:[]})));
  const props={user:{id:2,name:'Manager',email:'manager@test.example',role:'SERVICE_MANAGER',customer_id:null},revision:0,onNotice:vi.fn(),onNavigate:vi.fn()};
  const {rerender}=render(<Scheduling {...props} page="exceptions"/>);
- expect(await screen.findByRole('heading',{name:'Confirmed bookings need qualification review'})).toBeInTheDocument();
+ expect(await screen.findByRole('heading',{name:'Onaylı rezervasyonlar inceleme gerektiriyor'})).toBeInTheDocument();
  expect(screen.getByText('Unverified skill')).toBeInTheDocument();
  await userEvent.click(screen.getByRole('button',{name:'Review booking'}));
  expect(await screen.findByRole('button',{name:'Cancel booking & require follow-up'})).toBeInTheDocument();
@@ -38,4 +38,19 @@ it('does not request staff qualification attention for technicians',async()=>{
  render(<Scheduling page="my-visits" user={{id:3,name:'Technician',email:'tech@test.example',role:'TECHNICIAN',customer_id:null}} revision={0} onNotice={vi.fn()} onNavigate={vi.fn()}/>);
  await screen.findByRole('button',{name:'Refresh'});
  expect(fetch.mock.calls.every((args:unknown[])=>args[0]!=='/api/scheduling/qualification-attention')).toBe(true);
+});
+
+it('shows Turkish operational reasons and clears restored bookings on refresh',async()=>{
+ let affected=true;
+ const visit={id:7,status:'SCHEDULED',work_order:{id:1,reference:'WO-RESOURCE-01',status:'SCHEDULED',checklist:[]},machine:'CNC-014',summary:'Resource review',site:'Gebze',site_timezone:'Europe/Istanbul',technician:'Technician',booking:{id:9,status:'CONFIRMED'},events:[]};
+ vi.stubGlobal('fetch',vi.fn(async(url:string)=>({ok:true,status:200,json:async()=>url==='/api/scheduling/qualification-attention'&&affected?[{booking_id:9,visit_id:7,reasons:['TRAVEL_INFEASIBLE'],reason_messages:['Servis ve yol süreleri komşu rezervasyonlara veya mesaiye sığmıyor.'],required_until:'2026-12-14T09:00:00Z',visit}]:[]})));
+ const props={user:{id:2,name:'Manager',email:'manager@test.example',role:'SERVICE_MANAGER',customer_id:null},revision:0,onNotice:vi.fn(),onNavigate:vi.fn()};
+ render(<Scheduling {...props} page="exceptions"/>);
+ expect(await screen.findByText('Servis ve yol süreleri komşu rezervasyonlara veya mesaiye sığmıyor.')).toBeInTheDocument();
+ await userEvent.click(screen.getByRole('button',{name:'Review booking'}));
+ expect(await screen.findByRole('button',{name:'Cancel booking & require follow-up'})).toBeInTheDocument();
+ await userEvent.click(screen.getByRole('button',{name:'Close dialog'}));
+ affected=false;
+ await userEvent.click(screen.getByRole('button',{name:'Refresh',exact:true}));
+ await waitFor(()=>expect(screen.queryByRole('region',{name:'Qualification review'})).not.toBeInTheDocument());
 });

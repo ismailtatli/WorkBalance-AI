@@ -54,3 +54,24 @@ it('uses an explicit absent-record precondition and refuses missing UI versions'
   expect(sendVersioned('PUT', {}, 0).headers).toEqual({ 'If-Match': '"0"' });
   expect(() => sendVersioned('PUT', {}, undefined as unknown as number)).toThrow('Sürüm bilgisi eksik');
 });
+
+it('shows a Turkish operational conflict without advancing the visit', async () => {
+  const explanation = 'Ziyaret başlatılamıyor: Gerekli yönde yol süresi tanımlı değil. Servis yöneticisine başvurun.';
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 409,
+    json: async () => ({ detail: { reason: 'RESOURCE_FEASIBILITY_CHANGED', reasons: ['MISSING_TRAVEL_DATA'], message: explanation } }) })));
+  const onChange = vi.fn();
+  render(<VisitDetail staff={false} onChange={onChange} onFollowup={vi.fn()} initial={{
+    id: 3, version: 7, status: 'SCHEDULED', machine: 'TEST', summary: 'Test visit',
+    technician: 'Technician', site: 'Site', events: [{ id: 1, actor_id: 2,
+      action: 'RESOURCE_FEASIBILITY_CHANGED', created_at: '2026-12-14T08:00:00Z',
+      details: { reason: 'Kaynak değişikliği sonrası inceleme gerekli.' } }], booking: { id: 2 },
+    work_order: { reference: 'WO-TEST', status: 'SCHEDULED', checklist: [] },
+  }} />);
+  await userEvent.click(screen.getByRole('button', { name: 'Start travel' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(explanation);
+  expect(screen.getByRole('alert')).not.toHaveTextContent('RESOURCE_FEASIBILITY_CHANGED');
+  expect(screen.getByText('Kaynak uygunluğu değişti')).toBeInTheDocument();
+  expect(screen.getByText('Kaynak değişikliği sonrası inceleme gerekli.')).toBeInTheDocument();
+  expect(onChange).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Start travel' })).toBeEnabled();
+});

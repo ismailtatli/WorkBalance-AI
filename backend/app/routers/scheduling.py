@@ -12,6 +12,7 @@ from ..dispatch.policy import scheduling_lock, order_context, overlaps
 from ..dispatch.eligibility import booking_duty_interval, qualification_attention
 from ..dispatch.engine import run_dispatch, run_view
 from ..dispatch.booking import BookingValidator
+from ..dispatch.resources import save_resource
 from ..concurrency import check_version
 from sqlalchemy.orm.attributes import flag_modified
 
@@ -62,7 +63,7 @@ def update_technician(id: int, data: s.TechnicianInput, user=Depends(staff), db:
     scheduling_lock(db)
     technician = exists(db, m.TechnicianProfile, id)
     check_version(technician, if_match)
-    return save(db, user, technician, data.model_dump(), 'TECHNICIAN_UPDATED')
+    return save_resource(db, user, technician, data.model_dump(), 'TECHNICIAN_UPDATED', technician_id=id)
 
 @router.get('/skills')
 def skills(user=Depends(field_access), db: Session = Depends(get_db)):
@@ -82,7 +83,7 @@ def set_skill(id: int, data: s.SkillAssignment, user=Depends(staff), db: Session
     existing = db.get(m.TechnicianSkill, (id, data.skill_id), populate_existing=True)
     check_version(existing, if_match)
     reference = m.now()
-    previous_attention = qualification_attention(db, id, data.skill_id, reference)
+    previous_attention = qualification_attention(db, id, data.skill_id, reference, include_operational=True)
     before = jsonable_encoder(plain(existing)) if existing else None
     skill = existing or m.TechnicianSkill(technician_id=id, skill_id=data.skill_id)
     values = data.model_dump(exclude={'verified'})
@@ -90,7 +91,7 @@ def set_skill(id: int, data: s.SkillAssignment, user=Depends(staff), db: Session
     for key, value in values.items():
         setattr(skill, key, value)
     db.add(skill); db.flush()
-    attention = qualification_attention(db, id, data.skill_id, reference)
+    attention = qualification_attention(db, id, data.skill_id, reference, include_operational=True)
     # Composite-key entities are audited against their owning technician.
     audit(db, user, technician, 'TECHNICIAN_SKILL_UPDATED', {
         'skill_id': data.skill_id, 'level': data.level, 'verified': data.verified,
@@ -140,7 +141,7 @@ def set_location(id: int, data: s.SiteLocationInput, user=Depends(staff), db: Se
     scheduling_lock(db)
     site = exists(db, m.Site, id)
     check_version(site, if_match)
-    return save(db, user, site, data.model_dump(), 'SITE_LOCATION_UPDATED')
+    return save_resource(db, user, site, data.model_dump(), 'SITE_LOCATION_UPDATED')
 
 @router.get('/travel-matrices')
 def matrices(user=Depends(staff), db: Session = Depends(get_db)):
@@ -149,7 +150,7 @@ def matrices(user=Depends(staff), db: Session = Depends(get_db)):
 @router.post('/travel-matrices', status_code=201)
 def publish_matrix(data: s.MatrixInput, user=Depends(staff), db: Session = Depends(get_db)):
     scheduling_lock(db)
-    return save(db, user, m.TravelMatrix(), data.model_dump(), 'TRAVEL_MATRIX_PUBLISHED')
+    return save_resource(db, user, m.TravelMatrix(), data.model_dump(), 'TRAVEL_MATRIX_PUBLISHED')
 
 @router.get('/scheduling/orders')
 def scheduling_orders(user=Depends(staff), db: Session = Depends(get_db)):
@@ -166,7 +167,7 @@ def scheduling_orders(user=Depends(staff), db: Session = Depends(get_db)):
 def qualification_review(user=Depends(staff), db: Session = Depends(get_db)):
     scheduling_lock(db)
     return [{**row, 'visit': visits.view(db, db.get(m.ServiceVisit, row['visit_id']))}
-        for row in qualification_attention(db)]
+        for row in qualification_attention(db, include_operational=True)]
 
 @router.put('/work-orders/{id}/planning')
 def plan(id: int, data: s.PlanningInput, user=Depends(staff), db: Session = Depends(get_db), if_match: str = Header(default=None)):

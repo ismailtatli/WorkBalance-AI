@@ -261,7 +261,7 @@ export default function VisitDetail({
         {visit.events.map((event: Row) => (
           <li key={event.id}>
             <span className="timeline-dot" />
-            <strong>{label(event.action)}</strong>
+            <strong>{event.action === "RESOURCE_FEASIBILITY_CHANGED" ? "Kaynak uygunluğu değişti" : label(event.action)}</strong>
             <small>
               {formatTime(event.created_at, visit.site_timezone)} · User #
               {event.actor_id}

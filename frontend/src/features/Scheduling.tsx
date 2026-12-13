@@ -218,10 +218,11 @@ export default function Scheduling({
         <section className="panel" aria-label="Qualification review">
           <div className="panel-heading">
             <div>
-              <h2>Confirmed bookings need qualification review</h2>
+              <h2>Onaylı rezervasyonlar inceleme gerektiriyor</h2>
               <p>
-                Current qualifications no longer cover these visits. Review the
-                qualification record or cancel the booking and plan follow-up.
+                Güncel yeterlilik, çalışma saati, konum veya yol bilgileri bu
+                ziyaretleri karşılamıyor. Kaynak kaydını inceleyin veya rezervasyonu
+                iptal ederek takip ziyareti planlayın.
               </p>
             </div>
           </div>
@@ -246,9 +247,9 @@ export default function Scheduling({
                     </td>
                     <td>{row.visit.technician}</td>
                     <td>
-                      {row.reasons.map((reason: string) => label(reason)).join(", ")}
+                      {(row.reason_messages || row.reasons.map((reason: string) => label(reason))).join(" ")}
                       <span className="cell-secondary">
-                        Required through {formatTime(row.required_until, row.visit.site_timezone)}
+                        Kontrol edilen bitiş: {formatTime(row.required_until, row.visit.site_timezone)}
                       </span>
                     </td>
                     <td>

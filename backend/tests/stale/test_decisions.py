@@ -95,6 +95,9 @@ def test_concurrent_operational_edits_are_serialized(db, case, clients, kind):
     entity, method, path, body = options[kind]
     before_version = entity.version
     before = counts(db)
+    action = {'profile': 'TECHNICIAN_UPDATED', 'skill': 'TECHNICIAN_SKILL_UPDATED',
+        'site': 'SITE_LOCATION_UPDATED', 'machine': 'CATALOG_UPDATED'}[kind]
+    before_action = db.scalar(select(func.count()).select_from(m.AuditEvent).where(m.AuditEvent.action == action))
     barrier = Barrier(2)
     def edit(_):
         # Each request uses a distinct authenticated HTTP client.
@@ -108,7 +111,8 @@ def test_concurrent_operational_edits_are_serialized(db, case, clients, kind):
     assert sorted(r.status_code for r in responses) == [200, 409], [r.text for r in responses]
     db.refresh(entity)
     assert entity.version == before_version + 1
-    assert counts(db)[0] == before[0] + 1
+    assert counts(db)[0] >= before[0] + 1
+    assert db.scalar(select(func.count()).select_from(m.AuditEvent).where(m.AuditEvent.action == action)) == before_action + 1
 
 
 def test_order_state_cycle_rejects_stale_change_but_preserves_noop_retries(db, case, clients):

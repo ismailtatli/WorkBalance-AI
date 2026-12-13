@@ -5,7 +5,7 @@ from fastapi.encoders import jsonable_encoder
 from . import models as m
 from .services import audit
 from .dispatch.policy import scheduling_lock, order_context
-from .dispatch.eligibility import booking_qualification_reasons
+from .dispatch.eligibility import booking_feasibility, REASON_MESSAGES
 from .presenters import plain
 from .reporting.evidence import verification_evidence
 from .concurrency import INTERNAL, check_version
@@ -54,13 +54,15 @@ def transition(db, user, visit_id, data, precondition=INTERNAL):
     if data.status not in allowed.get(visit.status, set()):
         raise HTTPException(409, 'This visit transition is not allowed.')
     qualification_evidence = None
+    operational_evidence = None
     if visit.status == 'SCHEDULED' and data.status == 'TRAVELING':
         reference = m.now()
-        reasons, required_until = booking_qualification_reasons(db, booking, reference)
+        operational_evidence = booking_feasibility(db, booking, reference)
+        reasons, required_until = operational_evidence['reasons'], operational_evidence['required_until']
         if reasons:
-            raise HTTPException(409, {'reason': 'QUALIFICATIONS_CHANGED', 'reasons': reasons,
-                'message': 'Current qualifications do not cover this visit: ' + ', '.join(reasons) + '. Contact your service manager.',
-                'booking_id': booking.id, 'required_until': required_until.isoformat()})
+            raise HTTPException(409, {'reason': 'RESOURCE_FEASIBILITY_CHANGED' if operational_evidence['operational_reasons'] else 'QUALIFICATIONS_CHANGED',
+                'reasons': reasons, 'message': 'Ziyaret başlatılamıyor: ' + ' '.join(REASON_MESSAGES[r] for r in reasons) + ' Servis yöneticisine başvurun.',
+                'booking_id': booking.id, 'required_until': required_until})
         requirements = list(db.scalars(select(m.SkillRequirement).where(m.SkillRequirement.work_order_id == order.id)))
         qualification_evidence = jsonable_encoder({'checked_at': reference, 'required_until': required_until,
             'requirements': [plain(r) for r in requirements],
@@ -89,6 +91,7 @@ def transition(db, user, visit_id, data, precondition=INTERNAL):
     details = {'from': previous, 'to': data.status, 'outcome': visit.outcome, 'notes': data.notes, 'checklist_results': data.checklist_results, 'reason': visit.unresolved_reason, 'evidence': data.evidence}
     if qualification_evidence is not None:
         details['qualification_evidence'] = qualification_evidence
+        details['operational_evidence'] = operational_evidence
     record_event(db, user, visit, 'VISIT_' + data.status, details)
     db.commit()
     return visit

@@ -54,8 +54,10 @@ test('revocation is visible to managers and blocks assigned technician departure
     await assigned.getByRole('button', { name: 'Open visit', exact: true }).click();
     const blocked = tech.waitForResponse(r => r.url().endsWith(`/visits/${visit.id}/transition`));
     await tech.getByRole('button', { name: 'Start travel', exact: true }).click();
-    expect((await blocked).status()).toBe(409);
-    await expect(tech.getByRole('alert')).toContainText('UNVERIFIED_SKILL');
+    const rejection = await blocked;
+    expect(rejection.status()).toBe(409);
+    expect((await rejection.json()).detail.reasons).toContain('UNVERIFIED_SKILL');
+    await expect(tech.getByRole('alert')).toContainText('Zorunlu beceri doğrulanmamış.');
     const current = await (await tech.request.get(`/api/visits/${visit.id}`)).json();
     expect(current.status).toBe('SCHEDULED');
     expect(current.booking.status).toBe('CONFIRMED');

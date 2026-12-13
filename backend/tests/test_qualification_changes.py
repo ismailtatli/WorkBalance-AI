@@ -79,12 +79,14 @@ def test_expiry_boundary_is_shared_by_review_and_delayed_start(
         db, booked, login, monkeypatch, delay_minutes, expiry_offset_us, allowed):
     visit, _, tech = booked
     booking = db.get(m.Booking, visit.booking_id)
-    reference = booking.starts_at + timedelta(minutes=delay_minutes)
-    required_until = reference + (booking.ends_at - booking.starts_at)
+    # Departure includes the scenario's 20-minute inbound journey.
+    reference = booking.starts_at - timedelta(minutes=20) + timedelta(minutes=delay_minutes)
+    required_until = booking.ends_at + timedelta(minutes=delay_minutes)
     # Verification predates our frozen reference, including the equality case.
     monkeypatch.setattr(m, 'now', lambda: reference)
     skill = db.scalar(select(m.TechnicianSkill).where(m.TechnicianSkill.technician_id == tech.id))
-    changed = login('manager@workbalance.test').put(f'/api/technicians/{tech.id}/skills',
+    manager = login('manager@workbalance.test')
+    changed = conditional(manager, 'put', f'/api/technicians/{tech.id}/skills',
         json=assignment(skill, valid_until=(required_until + timedelta(microseconds=expiry_offset_us)).isoformat()))
     assert changed.status_code == 200
     review = login('manager@workbalance.test').get('/api/scheduling/qualification-attention').json()
@@ -92,7 +94,8 @@ def test_expiry_boundary_is_shared_by_review_and_delayed_start(
     if review:
         assert review[0]['reasons'] == ['EXPIRED_CERTIFICATE']
         assert review[0]['required_until'] == required_until.isoformat()
-    response = login('technician@workbalance.test').post(f'/api/visits/{visit.id}/transition', json={'status': 'TRAVELING'})
+    technician = login('technician@workbalance.test')
+    response = conditional(technician, 'post', f'/api/visits/{visit.id}/transition', json={'status': 'TRAVELING'})
     assert response.status_code == (200 if allowed else 409), response.text
     db.refresh(booking)
     assert booking.ends_at == booked[1].appointment_start + timedelta(hours=1)
