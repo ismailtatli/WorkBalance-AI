@@ -1,0 +1,627 @@
+{
+  "archive_payloads": {
+    "alembic_version": {
+      "count": 1,
+      "sha256": "afbbb1479047faa91a4255225347d21607b18e0a673572650fa46ba6084fb50d"
+    },
+    "audit_events": {
+      "count": 106,
+      "sha256": "98d036b12707fb6695048adf652687a298d1fbd3d4c9cfceaa2334eaceeffc41"
+    },
+    "availability": {
+      "count": 13,
+      "sha256": "e3dd919c043eaaf9d606b8d9cecbff8390a928a81524c77b3f4f9d47a2a9f4f5"
+    },
+    "bookings": {
+      "count": 20,
+      "sha256": "d6e02ac827a46ec45ff1a50951fc96c4b6d9291b39b42863c8b14dfa8f6c2c34"
+    },
+    "customer_feedback": {
+      "count": 6,
+      "sha256": "12d257134a0165af06172b425396968bbdf3151593e016246b67fb094e3f3693"
+    },
+    "customers": {
+      "count": 10,
+      "sha256": "030b42ec6748fe12345909731ab92ddcb01a5cdcc6ae449f44fe57445eaec53c"
+    },
+    "dispatch_candidates": {
+      "count": 75,
+      "sha256": "b2dfd530f4f7b6cbd5a363c31d3d3fa8d7cd752482387a24667e48bc0415d598"
+    },
+    "dispatch_runs": {
+      "count": 6,
+      "sha256": "b62263ed342d998b613a625dd1c682f5dbf105f0b37baf8aa78fa3d4cbc219fa"
+    },
+    "installed_machines": {
+      "count": 14,
+      "sha256": "fe9d43320827210ee857c43dac4d6b12d6c3786322bd5c3c38c980a8db49b83f"
+    },
+    "login_attempts": {
+      "count": 6,
+      "sha256": "3dd06e875874ec038fbc7a00faf877b0e34df9f443fd966acd8cabcc9568a119"
+    },
+    "machine_models": {
+      "count": 2,
+      "sha256": "00bf606fb27547432bf6ffff498f33f0a34af5446be9ff5d51f54d08ca479920"
+    },
+    "manager_teams": {
+      "count": 1,
+      "sha256": "559004da7addaf78bcc901317248b77c00d7fc02fdea08e24c19221a33ac571f"
+    },
+    "model_skill_requirements": {
+      "count": 2,
+      "sha256": "22a5f9943a094c3ec494e2a26c8e07b8c62ec94bcc341bf2682fef6b6484c2a4"
+    },
+    "report_access_grants": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "report_snapshots": {
+      "count": 3,
+      "sha256": "387053f54012b10316ef07ea239baaf67c7937646dfd47554b000d1f7083286e"
+    },
+    "service_events": {
+      "count": 89,
+      "sha256": "4f5c3ddbecce7ab62f2cfeaa3081a304abd6604bca2d3c6b8a0f8b3bf7665c89"
+    },
+    "service_requests": {
+      "count": 31,
+      "sha256": "2b3242ec2dd6faa72dc6a0867ee72b2c9afc723ab817344efd8b0afdb2edd845"
+    },
+    "service_teams": {
+      "count": 2,
+      "sha256": "5c982158f519a1be238cf46c2d2f64c98a4b7c1bcde605e778a02290c1a5a4a0"
+    },
+    "service_templates": {
+      "count": 2,
+      "sha256": "f7011bc224dcf31f09fc373c92dccd0d36bec92617084c398d05c672bbc93f9d"
+    },
+    "service_visits": {
+      "count": 20,
+      "sha256": "f80ed15b986a4f04b41e2d207064d08101bdcf80f0fad6fb87fdba11fa7f0b08"
+    },
+    "sessions": {
+      "count": 21,
+      "sha256": "77fd3ba38447bbefd6d331c1f1e65022fd2763dc5dfc07596b812bba7dd479e1"
+    },
+    "sites": {
+      "count": 12,
+      "sha256": "73183b966b96007d3d3b1a5e1b3913ac124723937ec48792bbcb1d9a060e9880"
+    },
+    "skill_requirements": {
+      "count": 20,
+      "sha256": "8176cf6aade0f06df58344739cbaf56864250c0bdf9108519a8e4cb792eed77d"
+    },
+    "skills": {
+      "count": 13,
+      "sha256": "5ec8ea2c79cc83d203c9eba496e43e7edcb82fe335e9123fa18b7b5e9718b3cc"
+    },
+    "technician_leave": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "technician_profiles": {
+      "count": 10,
+      "sha256": "f4c149a90c799410121cd871661a167f1c67fa196acef17f5e720d88c1dd9528"
+    },
+    "technician_skills": {
+      "count": 16,
+      "sha256": "cec7f7a42ded8caccf06a23da3bcf339c92f1e525eb421a68a95d8013ef3d7ce"
+    },
+    "technician_teams": {
+      "count": 10,
+      "sha256": "c209d33b504cdf52a032873fb155765b25000be3410d0102b0d869cd490b0cc8"
+    },
+    "travel_matrices": {
+      "count": 2,
+      "sha256": "b953c1a2f8b817b4cc06f26d74e1bfa229a881edc3e10ae587c50320d0f5974e"
+    },
+    "user_permissions": {
+      "count": 1,
+      "sha256": "7a8b4211a566b73281e27e995dc1ff8c6f135f840d3d9f6cfde931f9009fefb2"
+    },
+    "users": {
+      "count": 22,
+      "sha256": "fced9e5a4af060c5fd37767c925ad067745d11e5a3dd0661286331e5159af699"
+    },
+    "work_orders": {
+      "count": 20,
+      "sha256": "f8fc2b1e5a0ccca4c0d8ba372f18a9baeb49c66228f6bc0984a1e516397a5775"
+    }
+  },
+  "archive_sequences": {
+    "audit_events_id_seq": {
+      "is_called": true,
+      "last_value": 106
+    },
+    "availability_id_seq": {
+      "is_called": true,
+      "last_value": 13
+    },
+    "bookings_id_seq": {
+      "is_called": true,
+      "last_value": 20
+    },
+    "customer_feedback_id_seq": {
+      "is_called": true,
+      "last_value": 6
+    },
+    "customers_id_seq": {
+      "is_called": true,
+      "last_value": 10
+    },
+    "dispatch_candidates_id_seq": {
+      "is_called": true,
+      "last_value": 75
+    },
+    "dispatch_runs_id_seq": {
+      "is_called": true,
+      "last_value": 6
+    },
+    "installed_machines_id_seq": {
+      "is_called": true,
+      "last_value": 14
+    },
+    "machine_models_id_seq": {
+      "is_called": true,
+      "last_value": 2
+    },
+    "report_snapshots_id_seq": {
+      "is_called": true,
+      "last_value": 3
+    },
+    "service_events_id_seq": {
+      "is_called": true,
+      "last_value": 89
+    },
+    "service_requests_id_seq": {
+      "is_called": true,
+      "last_value": 31
+    },
+    "service_teams_id_seq": {
+      "is_called": true,
+      "last_value": 2
+    },
+    "service_templates_id_seq": {
+      "is_called": true,
+      "last_value": 2
+    },
+    "service_visits_id_seq": {
+      "is_called": true,
+      "last_value": 20
+    },
+    "sites_id_seq": {
+      "is_called": true,
+      "last_value": 12
+    },
+    "skills_id_seq": {
+      "is_called": true,
+      "last_value": 13
+    },
+    "technician_leave_id_seq": {
+      "is_called": false,
+      "last_value": 1
+    },
+    "technician_profiles_id_seq": {
+      "is_called": true,
+      "last_value": 10
+    },
+    "travel_matrices_id_seq": {
+      "is_called": true,
+      "last_value": 2
+    },
+    "users_id_seq": {
+      "is_called": true,
+      "last_value": 22
+    },
+    "work_orders_id_seq": {
+      "is_called": true,
+      "last_value": 20
+    }
+  },
+  "archive_sha256": "492118ec42df74e744bca830e64dcd32d23a29cef744502abd520e864aa3c048",
+  "baseline": "/evidence/demo-refresh/after-second-seed.json",
+  "baseline_differences": [
+    "audit_events",
+    "bookings",
+    "dispatch_candidates",
+    "dispatch_runs",
+    "service_events",
+    "service_requests",
+    "service_visits",
+    "skill_requirements",
+    "work_orders"
+  ],
+  "baseline_sha256": "aefbc34209ff32a0bf1c9ff01996e86607f73160fd22df181c8336bda3703aec",
+  "booking_constraints": {
+    "technician_booking_no_overlap": "EXCLUDE USING gist (technician_id WITH =, tstzrange(starts_at, ends_at, '[)'::text) WITH &&) WHERE (((status)::text = ANY (ARRAY[('CONFIRMED'::character varying)::text, ('COMPLETED'::character varying)::text])))"
+  },
+  "counts": {
+    "alembic_version": 1,
+    "audit_events": 106,
+    "availability": 13,
+    "bookings": 20,
+    "customer_feedback": 6,
+    "customers": 10,
+    "dispatch_candidates": 75,
+    "dispatch_runs": 6,
+    "installed_machines": 14,
+    "login_attempts": 6,
+    "machine_models": 2,
+    "manager_teams": 1,
+    "model_skill_requirements": 2,
+    "report_access_grants": 0,
+    "report_snapshots": 3,
+    "service_events": 89,
+    "service_requests": 31,
+    "service_teams": 2,
+    "service_templates": 2,
+    "service_visits": 20,
+    "sessions": 21,
+    "sites": 12,
+    "skill_requirements": 20,
+    "skills": 13,
+    "technician_leave": 0,
+    "technician_profiles": 10,
+    "technician_skills": 16,
+    "technician_teams": 10,
+    "travel_matrices": 2,
+    "user_permissions": 1,
+    "users": 22,
+    "work_orders": 20
+  },
+  "failures": [],
+  "fingerprints": {
+    "audit_events": {
+      "count": 106,
+      "sha256": "92b0cd4eae6937f26ca36996406af01f0e66b6f53569801b06c39179bb6a489a"
+    },
+    "availability": {
+      "count": 13,
+      "sha256": "eade77f499c52dbca2e2b197e66969c690c254a8619746d4e376bfa7eea4b86e"
+    },
+    "bookings": {
+      "count": 20,
+      "sha256": "b09a7f93e1b115f95694ae7e71af814a6b1b486e3356aa6975540f36d882bc4b"
+    },
+    "customer_feedback": {
+      "count": 6,
+      "sha256": "c1d41fb9c4c4d599363cb9ff4736e62d6d3272492cb85081d855fe88f9628197"
+    },
+    "customers": {
+      "count": 10,
+      "sha256": "26a1f64902da5810aecd202c41bee7e466468c119aa5b64094a3ba36fa24678b"
+    },
+    "dispatch_candidates": {
+      "count": 75,
+      "sha256": "df63647a2a834218d3f46416973b58015f1f2a09eca27f28b97525d4697e97b5"
+    },
+    "dispatch_runs": {
+      "count": 6,
+      "sha256": "4f461393e93a0da4420ab6a9ce1e2ca4cfd0feed6abc2019b438284796e76cd6"
+    },
+    "installed_machines": {
+      "count": 14,
+      "sha256": "eb3ea35d9620f35ff5018e26d5891c019799502f6ba0c8748ea01f36489a2643"
+    },
+    "machine_models": {
+      "count": 2,
+      "sha256": "32db3c5a065c6864755dc74e5cfd2b96834e0cd36800c17b08ef27b175f7e8c4"
+    },
+    "manager_teams": {
+      "count": 1,
+      "sha256": "d2a50dd5837466053712268505e39c6b739cc17ef75ca899cf4dcaaadda48477"
+    },
+    "model_skill_requirements": {
+      "count": 2,
+      "sha256": "e64205f58bd454ac9ea308558b62e462a25d7eb43c02b20164d425866a77158f"
+    },
+    "report_access_grants": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "report_snapshots": {
+      "count": 3,
+      "sha256": "1c9c5ec1ec161a89cb97291e1cdc7361aa43cde6304e72c1ecf890d0985c999c"
+    },
+    "service_events": {
+      "count": 89,
+      "sha256": "efaf865a944457717b5a627f617ea353c8d9cdebe0e8b8503af71c2e63349b7f"
+    },
+    "service_requests": {
+      "count": 31,
+      "sha256": "fd8250a91fa35c86be103be01e53acf7ded6d5c525dac9007dfcc15a356dc9b7"
+    },
+    "service_teams": {
+      "count": 2,
+      "sha256": "f2d1c053e389ca1543d0db669708a6891a57be9fc3d10048aa8bf0cf03f332e1"
+    },
+    "service_templates": {
+      "count": 2,
+      "sha256": "31b1d6a8bc3634b83bc86f616145ed8f1898d85154a0278f1da8cd19b7a61cc3"
+    },
+    "service_visits": {
+      "count": 20,
+      "sha256": "aa8e6e4d30f61bed14953cedfdd257924e14e6bfc05ed131778569624663935f"
+    },
+    "sites": {
+      "count": 12,
+      "sha256": "6d88f79d895c8cc030d017761cd8c8ac443326cfcd4d9c6b76c496d8eaec5369"
+    },
+    "skill_requirements": {
+      "count": 20,
+      "sha256": "b46ec97559c794e848b3edf9d34d66a815b1122632e9e1c190d3eccb928ce6e4"
+    },
+    "skills": {
+      "count": 13,
+      "sha256": "2948d374158edc2f004ca58126d8ccdfd942a612f63ee8d82672068f599d9783"
+    },
+    "technician_leave": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "technician_profiles": {
+      "count": 10,
+      "sha256": "9ce7c901d41d61342dd73cf6763852deb1d26fa4eb0ee9b7f14bf3487f072119"
+    },
+    "technician_skills": {
+      "count": 16,
+      "sha256": "730f6008c32004dc9973f75dd6a14e75a2dc1742e477802c6620dbe3738d5dbd"
+    },
+    "technician_teams": {
+      "count": 10,
+      "sha256": "0a139f54403db288d694eb1d147e6a64b3cc8ab8944ce008af4307bb70f38ebf"
+    },
+    "travel_matrices": {
+      "count": 2,
+      "sha256": "e20828c89d8bee3deb7b6c5ee6af4b07cf1c272aabcf82e8310916a458a17cc8"
+    },
+    "user_permissions": {
+      "count": 1,
+      "sha256": "988c0a32211b90b7bddfebb42d2508862c31709dbe4f8bde5c8456cb0be017ec"
+    },
+    "users": {
+      "count": 22,
+      "sha256": "1b9fb8d36a23776860c9699dbac80e3693fd658f4c02407be4fd6eb26043375a"
+    },
+    "work_orders": {
+      "count": 20,
+      "sha256": "48838c8d000d4a1be28b38b4bcc3caeda6c1788df69deccc53ff30703382c6b5"
+    }
+  },
+  "foreign_keys": [
+    {
+      "constraint": "audit_events_actor_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "availability_technician_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "bookings_candidate_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "bookings_dispatch_run_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "bookings_technician_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "bookings_work_order_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "customer_feedback_customer_user_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "customer_feedback_visit_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "dispatch_candidates_run_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "dispatch_candidates_technician_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "dispatch_candidates_work_order_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "dispatch_runs_actor_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "installed_machines_customer_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "installed_machines_model_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "installed_machines_site_id_customer_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "manager_teams_manager_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "manager_teams_team_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "model_skill_requirements_model_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "model_skill_requirements_skill_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "report_access_grants_granted_by_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "report_access_grants_technician_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "report_access_grants_user_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "report_snapshots_created_by_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "report_snapshots_technician_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "service_events_actor_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "service_events_visit_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "service_requests_created_by_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "service_requests_customer_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "service_requests_machine_id_customer_id_model_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "service_requests_template_id_model_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "service_templates_model_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "service_visits_booking_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "service_visits_verified_by_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "sessions_user_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "sites_customer_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "skill_requirements_skill_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "skill_requirements_work_order_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "skills_model_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "technician_leave_technician_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "technician_profiles_user_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "technician_skills_skill_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "technician_skills_technician_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "technician_skills_verified_by_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "technician_teams_team_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "technician_teams_technician_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "user_permissions_user_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "users_customer_id_fkey",
+      "orphans": 0
+    },
+    {
+      "constraint": "work_orders_request_id_fkey",
+      "orphans": 0
+    }
+  ],
+  "identity": {
+    "database": "workbalance_restore_verify",
+    "system_id": "7718785218247528484",
+    "username": "restore_operator"
+  },
+  "immutable_history_tables": [
+    "audit_events",
+    "customer_feedback",
+    "report_snapshots",
+    "service_events"
+  ],
+  "migration": "4977dcf39129",
+  "read_only": true,
+  "report_replay": [
+    {
+      "evidence_hash_matches": true,
+      "id": 1,
+      "report_matches_frozen_evidence": true
+    },
+    {
+      "evidence_hash_matches": true,
+      "id": 2,
+      "report_matches_frozen_evidence": true
+    },
+    {
+      "evidence_hash_matches": true,
+      "id": 3,
+      "report_matches_frozen_evidence": true
+    }
+  ],
+  "status": "PASS",
+  "table_count": 32,
+  "unvalidated_constraints": 0,
+  "verified_at_utc": "2026-12-13T13:53:58.017002+00:00",
+  "workflow_violations": {
+    "booking_without_visit": 0,
+    "duplicate_confirmed_order": 0,
+    "overlapping_service": 0,
+    "verified_without_completed_booking": 0,
+    "verified_without_event": 0
+  }
+}

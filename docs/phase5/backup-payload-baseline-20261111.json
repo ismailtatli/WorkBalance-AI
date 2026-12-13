@@ -1,0 +1,490 @@
+{
+  "archive": "workbalance-midterm-20261112-004949.dump",
+  "archive_sha256": "492118ec42df74e744bca830e64dcd32d23a29cef744502abd520e864aa3c048",
+  "provenance": "COPY payloads and setval statements recorded in the checksum-verified backup; not live data.",
+  "sequences": {
+    "audit_events_id_seq": {
+      "is_called": true,
+      "last_value": 106
+    },
+    "availability_id_seq": {
+      "is_called": true,
+      "last_value": 13
+    },
+    "bookings_id_seq": {
+      "is_called": true,
+      "last_value": 20
+    },
+    "customer_feedback_id_seq": {
+      "is_called": true,
+      "last_value": 6
+    },
+    "customers_id_seq": {
+      "is_called": true,
+      "last_value": 10
+    },
+    "dispatch_candidates_id_seq": {
+      "is_called": true,
+      "last_value": 75
+    },
+    "dispatch_runs_id_seq": {
+      "is_called": true,
+      "last_value": 6
+    },
+    "installed_machines_id_seq": {
+      "is_called": true,
+      "last_value": 14
+    },
+    "machine_models_id_seq": {
+      "is_called": true,
+      "last_value": 2
+    },
+    "report_snapshots_id_seq": {
+      "is_called": true,
+      "last_value": 3
+    },
+    "service_events_id_seq": {
+      "is_called": true,
+      "last_value": 89
+    },
+    "service_requests_id_seq": {
+      "is_called": true,
+      "last_value": 31
+    },
+    "service_teams_id_seq": {
+      "is_called": true,
+      "last_value": 2
+    },
+    "service_templates_id_seq": {
+      "is_called": true,
+      "last_value": 2
+    },
+    "service_visits_id_seq": {
+      "is_called": true,
+      "last_value": 20
+    },
+    "sites_id_seq": {
+      "is_called": true,
+      "last_value": 12
+    },
+    "skills_id_seq": {
+      "is_called": true,
+      "last_value": 13
+    },
+    "technician_leave_id_seq": {
+      "is_called": false,
+      "last_value": 1
+    },
+    "technician_profiles_id_seq": {
+      "is_called": true,
+      "last_value": 10
+    },
+    "travel_matrices_id_seq": {
+      "is_called": true,
+      "last_value": 2
+    },
+    "users_id_seq": {
+      "is_called": true,
+      "last_value": 22
+    },
+    "work_orders_id_seq": {
+      "is_called": true,
+      "last_value": 20
+    }
+  },
+  "tables": {
+    "alembic_version": {
+      "columns": [
+        "version_num"
+      ],
+      "count": 1,
+      "sha256": "afbbb1479047faa91a4255225347d21607b18e0a673572650fa46ba6084fb50d"
+    },
+    "audit_events": {
+      "columns": [
+        "id",
+        "actor_id",
+        "entity_type",
+        "entity_id",
+        "action",
+        "details",
+        "created_at"
+      ],
+      "count": 106,
+      "sha256": "98d036b12707fb6695048adf652687a298d1fbd3d4c9cfceaa2334eaceeffc41"
+    },
+    "availability": {
+      "columns": [
+        "id",
+        "technician_id",
+        "starts_at",
+        "ends_at"
+      ],
+      "count": 13,
+      "sha256": "e3dd919c043eaaf9d606b8d9cecbff8390a928a81524c77b3f4f9d47a2a9f4f5"
+    },
+    "bookings": {
+      "columns": [
+        "id",
+        "work_order_id",
+        "technician_id",
+        "starts_at",
+        "ends_at",
+        "status",
+        "location_code",
+        "dispatch_run_id",
+        "candidate_id",
+        "created_at"
+      ],
+      "count": 20,
+      "sha256": "d6e02ac827a46ec45ff1a50951fc96c4b6d9291b39b42863c8b14dfa8f6c2c34"
+    },
+    "customer_feedback": {
+      "columns": [
+        "id",
+        "visit_id",
+        "customer_user_id",
+        "rating",
+        "comment",
+        "created_at"
+      ],
+      "count": 6,
+      "sha256": "12d257134a0165af06172b425396968bbdf3151593e016246b67fb094e3f3693"
+    },
+    "customers": {
+      "columns": [
+        "id",
+        "name",
+        "synthetic"
+      ],
+      "count": 10,
+      "sha256": "030b42ec6748fe12345909731ab92ddcb01a5cdcc6ae449f44fe57445eaec53c"
+    },
+    "dispatch_candidates": {
+      "columns": [
+        "id",
+        "run_id",
+        "work_order_id",
+        "technician_id",
+        "starts_at",
+        "ends_at",
+        "eligible",
+        "exclusion_reasons",
+        "estimated_travel_minutes",
+        "workload_minutes",
+        "selected",
+        "booking_reason",
+        "input_hash",
+        "policy_version"
+      ],
+      "count": 75,
+      "sha256": "b2dfd530f4f7b6cbd5a363c31d3d3fa8d7cd752482387a24667e48bc0415d598"
+    },
+    "dispatch_runs": {
+      "columns": [
+        "id",
+        "actor_id",
+        "method",
+        "policy_version",
+        "input_snapshot",
+        "input_hash",
+        "solver_status",
+        "stage_statuses",
+        "selected_options",
+        "comparisons",
+        "fallback_used",
+        "created_at"
+      ],
+      "count": 6,
+      "sha256": "b62263ed342d998b613a625dd1c682f5dbf105f0b37baf8aa78fa3d4cbc219fa"
+    },
+    "installed_machines": {
+      "columns": [
+        "id",
+        "customer_id",
+        "site_id",
+        "model_id",
+        "asset_tag",
+        "serial_number",
+        "active"
+      ],
+      "count": 14,
+      "sha256": "fe9d43320827210ee857c43dac4d6b12d6c3786322bd5c3c38c980a8db49b83f"
+    },
+    "login_attempts": {
+      "columns": [
+        "key",
+        "failures",
+        "blocked_until"
+      ],
+      "count": 6,
+      "sha256": "3dd06e875874ec038fbc7a00faf877b0e34df9f443fd966acd8cabcc9568a119"
+    },
+    "machine_models": {
+      "columns": [
+        "id",
+        "name",
+        "manufacturer"
+      ],
+      "count": 2,
+      "sha256": "00bf606fb27547432bf6ffff498f33f0a34af5446be9ff5d51f54d08ca479920"
+    },
+    "manager_teams": {
+      "columns": [
+        "manager_id",
+        "team_id",
+        "can_view_evidence",
+        "can_export"
+      ],
+      "count": 1,
+      "sha256": "559004da7addaf78bcc901317248b77c00d7fc02fdea08e24c19221a33ac571f"
+    },
+    "model_skill_requirements": {
+      "columns": [
+        "model_id",
+        "skill_id",
+        "min_level",
+        "requires_certificate"
+      ],
+      "count": 2,
+      "sha256": "22a5f9943a094c3ec494e2a26c8e07b8c62ec94bcc341bf2682fef6b6484c2a4"
+    },
+    "report_access_grants": {
+      "columns": [
+        "user_id",
+        "technician_id",
+        "can_read",
+        "can_view_evidence",
+        "can_export",
+        "granted_by"
+      ],
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "report_snapshots": {
+      "columns": [
+        "id",
+        "technician_id",
+        "period_start",
+        "period_end",
+        "formula_version",
+        "evidence_hash",
+        "revision",
+        "report",
+        "evidence",
+        "created_by",
+        "created_at"
+      ],
+      "count": 3,
+      "sha256": "387053f54012b10316ef07ea239baaf67c7937646dfd47554b000d1f7083286e"
+    },
+    "service_events": {
+      "columns": [
+        "id",
+        "visit_id",
+        "actor_id",
+        "action",
+        "details",
+        "created_at"
+      ],
+      "count": 89,
+      "sha256": "4f5c3ddbecce7ab62f2cfeaa3081a304abd6604bca2d3c6b8a0f8b3bf7665c89"
+    },
+    "service_requests": {
+      "columns": [
+        "id",
+        "reference",
+        "customer_id",
+        "machine_id",
+        "model_id",
+        "template_id",
+        "template_snapshot",
+        "answers",
+        "summary",
+        "description",
+        "customer_urgency",
+        "manager_priority",
+        "status",
+        "review_note",
+        "created_by",
+        "created_at"
+      ],
+      "count": 31,
+      "sha256": "2b3242ec2dd6faa72dc6a0867ee72b2c9afc723ab817344efd8b0afdb2edd845"
+    },
+    "service_teams": {
+      "columns": [
+        "id",
+        "name"
+      ],
+      "count": 2,
+      "sha256": "5c982158f519a1be238cf46c2d2f64c98a4b7c1bcde605e778a02290c1a5a4a0"
+    },
+    "service_templates": {
+      "columns": [
+        "id",
+        "model_id",
+        "name",
+        "version",
+        "fields",
+        "active"
+      ],
+      "count": 2,
+      "sha256": "f7011bc224dcf31f09fc373c92dccd0d36bec92617084c398d05c672bbc93f9d"
+    },
+    "service_visits": {
+      "columns": [
+        "id",
+        "booking_id",
+        "notes",
+        "completed_at",
+        "status",
+        "checklist_results",
+        "outcome",
+        "unresolved_reason",
+        "evidence",
+        "verified_by",
+        "verified_at"
+      ],
+      "count": 20,
+      "sha256": "f80ed15b986a4f04b41e2d207064d08101bdcf80f0fad6fb87fdba11fa7f0b08"
+    },
+    "sessions": {
+      "columns": [
+        "token_hash",
+        "user_id",
+        "csrf_hash",
+        "expires_at"
+      ],
+      "count": 21,
+      "sha256": "77fd3ba38447bbefd6d331c1f1e65022fd2763dc5dfc07596b812bba7dd479e1"
+    },
+    "sites": {
+      "columns": [
+        "id",
+        "customer_id",
+        "name",
+        "address",
+        "location_code",
+        "timezone",
+        "service_region"
+      ],
+      "count": 12,
+      "sha256": "73183b966b96007d3d3b1a5e1b3913ac124723937ec48792bbcb1d9a060e9880"
+    },
+    "skill_requirements": {
+      "columns": [
+        "work_order_id",
+        "skill_id",
+        "min_level",
+        "requires_certificate"
+      ],
+      "count": 20,
+      "sha256": "8176cf6aade0f06df58344739cbaf56864250c0bdf9108519a8e4cb792eed77d"
+    },
+    "skills": {
+      "columns": [
+        "id",
+        "name",
+        "model_id"
+      ],
+      "count": 13,
+      "sha256": "5ec8ea2c79cc83d203c9eba496e43e7edcb82fe335e9123fa18b7b5e9718b3cc"
+    },
+    "technician_leave": {
+      "columns": [
+        "id",
+        "technician_id",
+        "starts_at",
+        "ends_at",
+        "reason"
+      ],
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "technician_profiles": {
+      "columns": [
+        "id",
+        "user_id",
+        "home_location",
+        "base_location",
+        "service_region",
+        "timezone",
+        "work_hours",
+        "active"
+      ],
+      "count": 10,
+      "sha256": "f4c149a90c799410121cd871661a167f1c67fa196acef17f5e720d88c1dd9528"
+    },
+    "technician_skills": {
+      "columns": [
+        "technician_id",
+        "skill_id",
+        "verified_by",
+        "verified_at",
+        "certification",
+        "valid_until",
+        "level"
+      ],
+      "count": 16,
+      "sha256": "cec7f7a42ded8caccf06a23da3bcf339c92f1e525eb421a68a95d8013ef3d7ce"
+    },
+    "technician_teams": {
+      "columns": [
+        "technician_id",
+        "team_id"
+      ],
+      "count": 10,
+      "sha256": "c209d33b504cdf52a032873fb155765b25000be3410d0102b0d869cd490b0cc8"
+    },
+    "travel_matrices": {
+      "columns": [
+        "id",
+        "version",
+        "minutes",
+        "description",
+        "created_at"
+      ],
+      "count": 2,
+      "sha256": "b953c1a2f8b817b4cc06f26d74e1bfa229a881edc3e10ae587c50320d0f5974e"
+    },
+    "user_permissions": {
+      "columns": [
+        "user_id",
+        "permission"
+      ],
+      "count": 1,
+      "sha256": "7a8b4211a566b73281e27e995dc1ff8c6f135f840d3d9f6cfde931f9009fefb2"
+    },
+    "users": {
+      "columns": [
+        "id",
+        "email",
+        "name",
+        "password_hash",
+        "role",
+        "customer_id",
+        "active"
+      ],
+      "count": 22,
+      "sha256": "fced9e5a4af060c5fd37767c925ad067745d11e5a3dd0661286331e5159af699"
+    },
+    "work_orders": {
+      "columns": [
+        "id",
+        "reference",
+        "request_id",
+        "status",
+        "created_at",
+        "duration_minutes",
+        "appointment_start",
+        "appointment_end",
+        "scheduling_reason",
+        "checklist",
+        "service_complexity"
+      ],
+      "count": 20,
+      "sha256": "f8fc2b1e5a0ccca4c0d8ba372f18a9baeb49c66228f6bc0984a1e516397a5775"
+    }
+  }
+}
