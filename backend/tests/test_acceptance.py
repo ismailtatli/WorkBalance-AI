@@ -160,15 +160,21 @@ def test_complete_seed_reruns_preserve_every_business_record(db):
     assert fingerprints(db) == before
 
 
-def test_existing_resource_change_policy_requires_manual_booking_review(db, booked, login):
-    """Observed limitation, not proof of automatic resource-change protection."""
+def test_authoritative_revocation_requires_review_and_blocks_departure(db, booked, login):
     visit, _, tech = booked
     skill = db.scalar(select(m.TechnicianSkill).where(m.TechnicianSkill.technician_id == tech.id))
     manager = login('manager@workbalance.test')
-    ok(manager.put(f'/api/technicians/{tech.id}/skills', json={
+    changed = ok(manager.put(f'/api/technicians/{tech.id}/skills', json={
         'skill_id': skill.skill_id, 'level': 1, 'verified': False,
         'certification': skill.certification, 'valid_until': skill.valid_until.isoformat()}))
+    assert changed['verified_by'] is None and changed['level'] == 1
+    attention = ok(manager.get('/api/scheduling/qualification-attention'))
+    assert attention[0]['booking_id'] == visit.booking_id
+    assert attention[0]['reasons'] == ['INSUFFICIENT_COMPETENCY', 'UNVERIFIED_SKILL']
     technician = login('technician@workbalance.test')
-    result = ok(technician.post(f'/api/visits/{visit.id}/transition', json={'status': 'TRAVELING'}))
+    rejected = technician.post(f'/api/visits/{visit.id}/transition', json={'status': 'TRAVELING'})
+    assert rejected.status_code == 409
+    assert rejected.json()['detail']['reason'] == 'QUALIFICATIONS_CHANGED'
+    result = ok(technician.get(f'/api/visits/{visit.id}'))
     assert result['booking']['status'] == 'CONFIRMED'
-    assert result['status'] == 'TRAVELING'
+    assert result['status'] == 'SCHEDULED'

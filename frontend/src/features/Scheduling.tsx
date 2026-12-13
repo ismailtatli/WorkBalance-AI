@@ -85,6 +85,7 @@ export default function Scheduling({
             api<Row[]>("/models"),
             api<Row[]>("/sites"),
             api<Row[]>("/technician-users"),
+            api<Row[]>("/scheduling/qualification-attention"),
           ]
         : []),
     ])
@@ -99,6 +100,7 @@ export default function Scheduling({
           models = [],
           sites = [],
           accounts = [],
+          qualificationAttention = [],
         ]) => {
           if (active)
             setData({
@@ -111,6 +113,7 @@ export default function Scheduling({
               models,
               sites,
               accounts,
+              qualificationAttention,
             });
         },
       )
@@ -211,6 +214,55 @@ export default function Scheduling({
           {loading ? "Refreshing…" : "Refresh"}
         </button>
       </div>
+      {staff && !!data.qualificationAttention?.length && (
+        <section className="panel" aria-label="Qualification review">
+          <div className="panel-heading">
+            <div>
+              <h2>Confirmed bookings need qualification review</h2>
+              <p>
+                Current qualifications no longer cover these visits. Review the
+                qualification record or cancel the booking and plan follow-up.
+              </p>
+            </div>
+          </div>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>BOOKING / ORDER</th>
+                  <th>TECHNICIAN</th>
+                  <th>REVIEW REASON</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {data.qualificationAttention.map((row: Row) => (
+                  <tr key={row.booking_id}>
+                    <td>
+                      Booking #{row.booking_id}
+                      <span className="cell-secondary">
+                        {row.visit.work_order.reference} · {row.visit.machine}
+                      </span>
+                    </td>
+                    <td>{row.visit.technician}</td>
+                    <td>
+                      {row.reasons.map((reason: string) => label(reason)).join(", ")}
+                      <span className="cell-secondary">
+                        Required through {formatTime(row.required_until, row.visit.site_timezone)}
+                      </span>
+                    </td>
+                    <td>
+                      <button className="text-button" onClick={() => setVisit(row.visit)}>
+                        Review booking
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
       {["dispatch", "exceptions"].includes(page) && staff && (
         <section className="panel">
           <div className="panel-heading">

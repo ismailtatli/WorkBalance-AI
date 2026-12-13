@@ -392,7 +392,8 @@ export default function Configuration({
         <>
           <p className="help">
             {record.name} · All expiry times use {record.timezone}. Verification
-            is recorded against your manager account.
+            is recorded against your manager account. Qualification changes are
+            saved immediately; affected bookings require manager review.
           </p>
           <Field name="Machine skill">
             <select

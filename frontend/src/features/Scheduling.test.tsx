@@ -1,5 +1,6 @@
 import {afterEach,expect,it,vi} from 'vitest';
-import {cleanup,render,screen} from '@testing-library/react';
+import {cleanup,render,screen,waitFor} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import Scheduling from './Scheduling';
 afterEach(()=>{cleanup();vi.unstubAllGlobals()});
 it('refreshes the same work order and visit when changing operational pages',async()=>{
@@ -13,4 +14,28 @@ it('refreshes the same work order and visit when changing operational pages',asy
  state='SUBMITTED';rerender(<Scheduling {...props} page="visits"/>);
  expect(await screen.findByRole('button',{name:'Review visit'})).toBeInTheDocument();
  expect(screen.getByText('WO-CONTEXT-01',{exact:true})).toBeInTheDocument();
+});
+
+it('shows qualification attention outside dispatchable-order exceptions and opens manager review',async()=>{
+ let affected=true;
+ const visit={id:7,status:'SCHEDULED',work_order:{id:1,reference:'WO-REVIEW-01',status:'SCHEDULED',checklist:[]},machine:'CNC-014',summary:'Qualification review',site:'Gebze',site_timezone:'Europe/Istanbul',technician:'Jamie Chen',booking:{id:9,status:'CONFIRMED'},events:[]};
+ vi.stubGlobal('fetch',vi.fn(async(url:string)=>({ok:true,status:200,json:async()=>url==='/api/scheduling/qualification-attention'&&affected?[{booking_id:9,visit_id:7,reasons:['UNVERIFIED_SKILL'],required_until:'2026-11-12T09:00:00Z',visit}]:[]})));
+ const props={user:{id:2,name:'Manager',email:'manager@test.example',role:'SERVICE_MANAGER',customer_id:null},revision:0,onNotice:vi.fn(),onNavigate:vi.fn()};
+ const {rerender}=render(<Scheduling {...props} page="exceptions"/>);
+ expect(await screen.findByRole('heading',{name:'Confirmed bookings need qualification review'})).toBeInTheDocument();
+ expect(screen.getByText('Unverified skill')).toBeInTheDocument();
+ await userEvent.click(screen.getByRole('button',{name:'Review booking'}));
+ expect(await screen.findByRole('button',{name:'Cancel booking & require follow-up'})).toBeInTheDocument();
+ affected=false;
+ rerender(<Scheduling {...props} page="technicians"/>);
+ await screen.findByRole('heading',{name:'Technician skills & certifications'});
+ await waitFor(()=>expect(screen.queryByRole('region',{name:'Qualification review'})).not.toBeInTheDocument());
+});
+
+it('does not request staff qualification attention for technicians',async()=>{
+ const fetch=vi.fn(async(_url:string)=>({ok:true,status:200,json:async()=>[]}));
+ vi.stubGlobal('fetch',fetch);
+ render(<Scheduling page="my-visits" user={{id:3,name:'Technician',email:'tech@test.example',role:'TECHNICIAN',customer_id:null}} revision={0} onNotice={vi.fn()} onNavigate={vi.fn()}/>);
+ await screen.findByRole('button',{name:'Refresh'});
+ expect(fetch.mock.calls.every((args:unknown[])=>args[0]!=='/api/scheduling/qualification-attention')).toBe(true);
 });

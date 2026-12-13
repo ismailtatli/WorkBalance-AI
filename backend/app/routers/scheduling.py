@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.encoders import jsonable_encoder
 from sqlalchemy import select, delete
 from sqlalchemy.orm import Session
 from .. import models as m, visits
@@ -8,7 +9,7 @@ from ..services import audit
 from ..presenters import plain
 from ..dispatch import schemas as s
 from ..dispatch.policy import scheduling_lock, order_context, overlaps
-from ..dispatch.eligibility import booking_duty_interval
+from ..dispatch.eligibility import booking_duty_interval, qualification_attention
 from ..dispatch.engine import run_dispatch, run_view
 from ..dispatch.booking import BookingValidator
 
@@ -72,17 +73,35 @@ def add_skill(data: s.SkillInput, user=Depends(staff), db: Session = Depends(get
 @router.put('/technicians/{id}/skills')
 def set_skill(id: int, data: s.SkillAssignment, user=Depends(staff), db: Session = Depends(get_db)):
     scheduling_lock(db)
-    exists(db, m.TechnicianProfile, id); exists(db, m.Skill, data.skill_id)
-    skill = db.get(m.TechnicianSkill, (id, data.skill_id)) or m.TechnicianSkill(technician_id=id, skill_id=data.skill_id)
+    technician = exists(db, m.TechnicianProfile, id)
+    exists(db, m.Skill, data.skill_id)
+    reference = m.now()
+    previous_attention = qualification_attention(db, id, data.skill_id, reference)
+    existing = db.get(m.TechnicianSkill, (id, data.skill_id), populate_existing=True)
+    before = jsonable_encoder(plain(existing)) if existing else None
+    skill = existing or m.TechnicianSkill(technician_id=id, skill_id=data.skill_id)
     values = data.model_dump(exclude={'verified'})
-    values.update(verified_by=user.id if data.verified else None, verified_at=m.now() if data.verified else None)
+    values.update(verified_by=user.id if data.verified else None, verified_at=reference if data.verified else None)
     for key, value in values.items():
         setattr(skill, key, value)
     db.add(skill); db.flush()
+    attention = qualification_attention(db, id, data.skill_id, reference)
     # Composite-key entities are audited against their owning technician.
-    audit(db, user, db.get(m.TechnicianProfile, id), 'TECHNICIAN_SKILL_UPDATED', {'skill_id': data.skill_id, 'level': data.level, 'verified': data.verified})
+    audit(db, user, technician, 'TECHNICIAN_SKILL_UPDATED', {
+        'skill_id': data.skill_id, 'level': data.level, 'verified': data.verified,
+        'before': before, 'after': jsonable_encoder(plain(skill)),
+        'previous_attention': previous_attention, 'affected_bookings': attention})
+    previous = {row['booking_id']: row for row in previous_attention}
+    current = {row['booking_id']: row for row in attention}
+    for booking_id in sorted(previous.keys() | current.keys()):
+        row = current.get(booking_id) or previous[booking_id]
+        visits.record_event(db, user, db.get(m.ServiceVisit, row['visit_id']), 'QUALIFICATIONS_CHANGED', {
+            'skill_id': data.skill_id, 'booking_id': booking_id,
+            'before_reasons': previous.get(booking_id, {}).get('reasons', []),
+            'reasons': current.get(booking_id, {}).get('reasons', []),
+            'checked_at': reference.isoformat(), 'required_until': row['required_until']})
     db.commit()
-    return plain(skill)
+    return {**plain(skill), 'affected_bookings': attention}
 
 @router.post('/technicians/{id}/availability', status_code=201)
 def add_availability(id: int, data: s.Interval, user=Depends(staff), db: Session = Depends(get_db)):
@@ -134,6 +153,13 @@ def scheduling_orders(user=Depends(staff), db: Session = Depends(get_db)):
         results.append({**plain(order), 'summary': req.summary, 'manager_priority': req.manager_priority,
             'machine': machine.asset_tag, 'site': plain(site), 'requirements': requirements})
     return results
+
+
+@router.get('/scheduling/qualification-attention')
+def qualification_review(user=Depends(staff), db: Session = Depends(get_db)):
+    scheduling_lock(db)
+    return [{**row, 'visit': visits.view(db, db.get(m.ServiceVisit, row['visit_id']))}
+        for row in qualification_attention(db)]
 
 @router.put('/work-orders/{id}/planning')
 def plan(id: int, data: s.PlanningInput, user=Depends(staff), db: Session = Depends(get_db)):

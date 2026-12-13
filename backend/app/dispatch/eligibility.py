@@ -25,7 +25,8 @@ def booking_duty_interval(db, booking):
     return booking.starts_at - timedelta(minutes=inbound), booking.ends_at + timedelta(minutes=outbound)
 
 
-def qualification_reasons(db, technician, order, ends_at):
+def qualification_reasons(db, technician, order, ends_at, reference=None):
+    reference = reference or m.now()
     reasons = []
     user = db.get(m.User, technician.user_id)
     if not technician.active or not user.active or user.role != 'TECHNICIAN':
@@ -39,18 +40,56 @@ def qualification_reasons(db, technician, order, ends_at):
     if not requirements:
         reasons.append('MISSING_REQUIREMENTS')
     for required in requirements:
-        skill = db.get(m.TechnicianSkill, (technician.id, required.skill_id))
+        skill = db.get(m.TechnicianSkill, (technician.id, required.skill_id), populate_existing=True)
         if not skill:
             reasons.append('MISSING_SKILL'); continue
         if skill.level < required.min_level:
             reasons.append('INSUFFICIENT_COMPETENCY')
-        if not skill.verified_at or not skill.verified_by or skill.verified_at > m.now():
+        if not skill.verified_at or not skill.verified_by or skill.verified_at > reference:
             reasons.append('UNVERIFIED_SKILL')
         if required.requires_certificate and (not skill.certification or not skill.valid_until):
             reasons.append('MISSING_CERTIFICATE')
         if skill.valid_until and skill.valid_until < ends_at:
             reasons.append('EXPIRED_CERTIFICATE')
     return sorted(set(reasons))
+
+
+def booking_qualification_reasons(db, booking, reference=None):
+    """Existing bookings need qualifications, not new-booking slot validation.
+
+    A delayed departure must still allow the full booked service duration.
+    Equality at the required end is valid, as in dispatch eligibility.
+    """
+    reference = reference or m.now()
+    required_until = max(booking.ends_at, reference + (booking.ends_at - booking.starts_at))
+    reasons = qualification_reasons(db, db.get(m.TechnicianProfile, booking.technician_id),
+        db.get(m.WorkOrder, booking.work_order_id), required_until, reference)
+    return reasons, required_until
+
+
+def qualification_attention(db, technician_id=None, skill_id=None, reference=None):
+    """Computed current attention, including overdue unstarted visits.
+
+    Callers hold scheduling_lock so reads and qualification writes are serialized.
+    Submitted/returned/verified evidence is historical and is never reclassified.
+    """
+    reference = reference or m.now()
+    query = select(m.Booking, m.ServiceVisit).join(m.ServiceVisit).where(
+        m.Booking.status == 'CONFIRMED',
+        m.ServiceVisit.status.in_(['SCHEDULED', 'TRAVELING', 'ON_SITE']))
+    if technician_id is not None:
+        query = query.where(m.Booking.technician_id == technician_id)
+    if skill_id is not None:
+        query = query.join(m.SkillRequirement, m.SkillRequirement.work_order_id == m.Booking.work_order_id).where(
+            m.SkillRequirement.skill_id == skill_id)
+    attention = []
+    for booking, visit in db.execute(query.order_by(m.Booking.starts_at, m.Booking.id)):
+        reasons, required_until = booking_qualification_reasons(db, booking, reference)
+        if reasons:
+            attention.append({'booking_id': booking.id, 'visit_id': visit.id,
+                'work_order_id': booking.work_order_id, 'technician_id': booking.technician_id,
+                'reasons': reasons, 'required_until': required_until.isoformat()})
+    return attention
 
 
 def slot_reasons(db, technician, order, start, end, reference, extra=()):
