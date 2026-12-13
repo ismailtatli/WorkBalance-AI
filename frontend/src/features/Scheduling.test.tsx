@@ -51,6 +51,34 @@ it('shows Turkish operational reasons and clears restored bookings on refresh',a
  expect(await screen.findByRole('button',{name:'Cancel booking & require follow-up'})).toBeInTheDocument();
  await userEvent.click(screen.getByRole('button',{name:'Close dialog'}));
  affected=false;
- await userEvent.click(screen.getByRole('button',{name:'Refresh',exact:true}));
+ await userEvent.click(screen.getByRole('button',{name:'Refresh'}));
  await waitFor(()=>expect(screen.queryByRole('region',{name:'Qualification review'})).not.toBeInTheDocument());
+});
+
+it('loads the current work order before planning a just-verified follow-up',async()=>{
+ let orderReads=0;
+ const order={id:1,version:5,reference:'WO-FOLLOW-UP',status:'AWAITING_REVIEW',checklist:['Service check'],
+  requirements:[{skill_id:1,min_level:3,requires_certificate:true}],site:{timezone:'Europe/Istanbul'},
+  appointment_start:'2026-12-14T08:00:00Z',appointment_end:'2026-12-14T11:00:00Z',duration_minutes:60,service_complexity:'STANDARD'};
+ const visit={id:1,version:4,status:'SUBMITTED',work_order:order,machine:'CNC-014',summary:'Follow-up',
+  site:'Gebze',site_timezone:'Europe/Istanbul',technician:'Technician',booking:{id:1,status:'CONFIRMED'},events:[]};
+ const current={...order,version:6,status:'FOLLOW_UP_REQUIRED'};
+ const fetch=vi.fn(async(url:string,init?:RequestInit)=>{
+  if(url==='/api/work-orders/1/planning') return {ok:false,status:409,json:async()=>({detail:'Planning request observed.'})};
+  const data=url==='/api/visits/1/verify'?{...visit,version:5,status:'VERIFIED',work_order:current}:
+   url==='/api/visits'?[visit]:url==='/api/scheduling/orders'?[++orderReads>=3?current:order]:
+   url==='/api/skills'?[{id:1,name:'Skill'}]:[];
+  return {ok:true,status:200,json:async()=>data};
+ });
+ vi.stubGlobal('fetch',fetch);
+ render(<Scheduling page="visits" user={{id:2,name:'Manager',email:'manager@test.example',role:'SERVICE_MANAGER',customer_id:null}} revision={0} onNotice={vi.fn()} onNavigate={vi.fn()}/>);
+ await userEvent.click(await screen.findByRole('button',{name:'Review visit'}));
+ await userEvent.type(screen.getByLabelText('Verification reason'),'Reviewed unresolved findings.');
+ await userEvent.click(screen.getByRole('button',{name:'Record verification'}));
+ await waitFor(()=>expect(orderReads).toBeGreaterThanOrEqual(2));
+ await userEvent.click(await screen.findByRole('button',{name:'Plan follow-up under this work order'}));
+ await userEvent.click(await screen.findByRole('button',{name:'Confirm & automatically dispatch'}));
+ expect(await screen.findByRole('alert')).toHaveTextContent('Planning request observed.');
+ const planning=fetch.mock.calls.find(([url])=>url==='/api/work-orders/1/planning');
+ expect(planning?.[1]?.headers).toMatchObject({'If-Match':'"6"'});
 });

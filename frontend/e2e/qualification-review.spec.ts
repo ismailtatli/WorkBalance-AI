@@ -31,6 +31,9 @@ test('revocation is visible to managers and blocks assigned technician departure
   const skill = profile.skills.find((s: any) => s.skill_id === requirement.skill_id);
   const csrf = (await managerContext.cookies()).find(c => c.name === 'wb_csrf')!.value;
   let changedVersion = skill.version;
+  let profileVersion: number | undefined;
+  const originalProfile = { base_location: profile.base_location, service_region: profile.service_region,
+    timezone: profile.timezone, work_hours: profile.work_hours, active: profile.active };
   try {
     const changed = await manager.request.put(`/api/technicians/${profile.id}/skills`, {
       headers: { 'X-CSRF-Token': csrf, 'If-Match': `"${skill.version}"` },
@@ -45,7 +48,7 @@ test('revocation is visible to managers and blocks assigned technician departure
     const review = manager.getByRole('region', { name: 'Qualification review' });
     await expect(review).toBeVisible();
     const row = review.getByRole('row').filter({ hasText: visit.work_order.reference });
-    await expect(row).toContainText('Unverified skill');
+    await expect(row).toContainText('Zorunlu beceri doğrulanmamış.');
     await row.getByRole('button', { name: 'Review booking' }).click();
     await expect(manager.getByRole('dialog')).toContainText(visit.work_order.reference);
     await expect(manager.getByRole('button', { name: 'Cancel booking & require follow-up' })).toBeVisible();
@@ -61,7 +64,43 @@ test('revocation is visible to managers and blocks assigned technician departure
     const current = await (await tech.request.get(`/api/visits/${visit.id}`)).json();
     expect(current.status).toBe('SCHEDULED');
     expect(current.booking.status).toBe('CONFIRMED');
+
+    const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const day = weekdays.indexOf(new Intl.DateTimeFormat('en-US', { timeZone: profile.timezone,
+      weekday: 'short' }).format(new Date(visit.booking.starts_at)));
+    expect(day).toBeGreaterThanOrEqual(0);
+    const updatedProfile = await manager.request.put(`/api/technicians/${profile.id}`, {
+      headers: { 'X-CSRF-Token': csrf, 'If-Match': `"${profile.version}"` },
+      data: { ...originalProfile, work_hours: { [String((day + 1) % 7)]: ['08:00', '17:00'] } },
+    });
+    expect(updatedProfile.ok(), await updatedProfile.text()).toBeTruthy();
+    profileVersion = (await updatedProfile.json()).version;
+    const staleProfile = await manager.request.put(`/api/technicians/${profile.id}`, {
+      headers: { 'X-CSRF-Token': csrf, 'If-Match': `"${profile.version}"` }, data: originalProfile,
+    });
+    expect(staleProfile.status()).toBe(409);
+    expect((await staleProfile.json()).detail.reason).toBe('STALE_VERSION');
+    await manager.getByRole('button', { name: 'Close dialog' }).click();
+    await manager.getByRole('button', { name: 'Refresh', exact: true }).click();
+    await expect(row).toContainText('Servis veya yol süresi çalışma saatlerinin dışında.');
+    const operationalBlock = tech.waitForResponse(r => r.url().endsWith(`/visits/${visit.id}/transition`));
+    await tech.getByRole('button', { name: 'Start travel', exact: true }).click();
+    const operational = await operationalBlock;
+    expect(operational.status()).toBe(409);
+    expect((await operational.json()).detail.reasons).toContain('OUTSIDE_WORKING_HOURS');
+    await expect(tech.getByRole('alert')).toContainText('Servis veya yol süresi çalışma saatlerinin dışında.');
+    const blockedVisit = await (await tech.request.get(`/api/visits/${visit.id}`)).json();
+    expect(blockedVisit.status).toBe('SCHEDULED');
+    expect(blockedVisit.version).toBe(current.version);
+    expect(blockedVisit.booking).toEqual(current.booking);
   } finally {
+    if (profileVersion !== undefined) {
+      const restoredProfile = await manager.request.put(`/api/technicians/${profile.id}`, {
+        headers: { 'X-CSRF-Token': csrf, 'If-Match': `"${profileVersion}"` }, data: originalProfile,
+      });
+      expect(restoredProfile.ok(), await restoredProfile.text()).toBeTruthy();
+      expect((await restoredProfile.json()).work_hours).toEqual(originalProfile.work_hours);
+    }
     const restored = await manager.request.put(`/api/technicians/${profile.id}/skills`, {
       headers: { 'X-CSRF-Token': csrf, 'If-Match': `"${changedVersion}"` },
       data: { skill_id: skill.skill_id, level: skill.level, verified: !!skill.verified_by,
@@ -75,6 +114,15 @@ test('revocation is visible to managers and blocks assigned technician departure
     expect(Date.parse(restoredSkill.valid_until)).toBe(Date.parse(skill.valid_until));
     const attention = await (await manager.request.get('/api/scheduling/qualification-attention')).json();
     expect(attention.some((row: any) => row.booking_id === visit.booking.id)).toBe(false);
+    // Review and departure checks did not change the confirmed booking.
+    const finalVisit = await (await tech.request.get(`/api/visits/${visit.id}`)).json();
+    expect(finalVisit.status).toBe('SCHEDULED');
+    expect(finalVisit.booking).toEqual(visit.booking);
+    const dialog = manager.getByRole('dialog');
+    if (await dialog.isVisible()) await dialog.getByRole('button', { name: 'Close dialog' }).click();
+    await manager.getByRole('button', { name: 'Refresh', exact: true }).click();
+    await expect(manager.getByRole('region', { name: 'Qualification review' }).getByRole('row')
+      .filter({ hasText: visit.work_order.reference })).toHaveCount(0);
     await managerContext.close();
     await techContext.close();
   }

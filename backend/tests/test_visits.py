@@ -82,7 +82,7 @@ def test_returned_visit_requires_corrected_resubmission(db, booked, login):
     client = login('technician@workbalance.test')
     response = conditional(client, 'post', f'/api/visits/{visit.id}/transition', json={'status':'SUBMITTED','notes':'Corrected spindle measurement with additional diagnostic observations.', 'outcome':'RESOLVED', 'checklist_results':{'Safety isolation confirmed':True,'Service checks completed':True}})
     assert response.status_code == 200
-    assert login('manager@workbalance.test').post(f'/api/visits/{visit.id}/verify', json={'decision':'VERIFY','note':'Corrected evidence reviewed and accepted.'}).status_code == 200
+    assert conditional(login('manager@workbalance.test'), 'post', f'/api/visits/{visit.id}/verify', json={'decision':'VERIFY','note':'Corrected evidence reviewed and accepted.'}).status_code == 200
 
 
 def test_follow_up_reuses_original_order_and_keeps_history(db, booked, login):
@@ -106,7 +106,7 @@ def test_follow_up_reuses_original_order_and_keeps_history(db, booked, login):
 
 def test_cancellation_is_audited_and_releases_booking(booked, login):
     visit, _, _ = booked
-    response = login('manager@workbalance.test').post(f'/api/visits/{visit.id}/cancel', json={'note':'Customer requested a new appointment window.'})
+    response = conditional(login('manager@workbalance.test'), 'post', f'/api/visits/{visit.id}/cancel', json={'note':'Customer requested a new appointment window.'})
     assert response.status_code == 200
     assert response.json()['booking']['status'] == 'CANCELLED'
     assert response.json()['work_order']['status'] == 'FOLLOW_UP_REQUIRED'
@@ -136,7 +136,7 @@ def test_phase2_seed_is_repeatable_and_exclusions_are_real(db):
 
 def test_manager_cancels_order_and_confirmed_visit_atomically(db, booked, login):
     visit, order, _ = booked
-    response = login('manager@workbalance.test').post(f'/api/work-orders/{order.id}/cancel', json={'note':'Customer withdrew authorization for the scheduled service.'})
+    response = conditional(login('manager@workbalance.test'), 'post', f'/api/work-orders/{order.id}/cancel', json={'note':'Customer withdrew authorization for the scheduled service.'})
     assert response.status_code == 200, response.text
     assert response.json()['status'] == 'CANCELLED'
     db.refresh(visit); assert visit.status == 'CANCELLED'

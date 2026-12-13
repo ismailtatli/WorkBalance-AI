@@ -129,7 +129,7 @@ def test_safe_renewal_clears_review_and_preserves_change_history(db, booked, log
     events = list(db.scalars(select(m.ServiceEvent).where(m.ServiceEvent.action == 'QUALIFICATIONS_CHANGED').order_by(m.ServiceEvent.id)))
     assert events[0].details['reasons'] == ['UNVERIFIED_SKILL']
     assert events[1].details['before_reasons'] == ['UNVERIFIED_SKILL'] and events[1].details['reasons'] == []
-    assert login('technician@workbalance.test').post(f'/api/visits/{visit.id}/transition', json={'status': 'TRAVELING'}).status_code == 200
+    assert conditional(login('technician@workbalance.test'), 'post', f'/api/visits/{visit.id}/transition', json={'status': 'TRAVELING'}).status_code == 200
 
 
 def test_safe_renewal_does_not_flag_valid_booking(db, booked, login):
@@ -218,7 +218,7 @@ def test_failed_audit_rolls_back_qualification_and_attention(db, booked, login, 
         raise RuntimeError('Simulated event write failure')
     monkeypatch.setattr(visits, 'record_event', fail)
     with pytest.raises(RuntimeError, match='Simulated event write failure'):
-        login('manager@workbalance.test').put(f'/api/technicians/{tech.id}/skills', json=assignment(skill, verified=False))
+        conditional(login('manager@workbalance.test'), 'put', f'/api/technicians/{tech.id}/skills', json=assignment(skill, verified=False))
     db.refresh(skill)
     assert skill.verified_by is not None
     assert login('manager@workbalance.test').get('/api/scheduling/qualification-attention').json() == []

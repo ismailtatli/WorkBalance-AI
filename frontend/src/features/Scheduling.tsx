@@ -958,9 +958,13 @@ export default function Scheduling({
             }}
             onFollowup={(orderId) => {
               setVisit(null);
-              const order = orders.find((o) => o.id === orderId);
-              if (order) setModal({ kind: "plan", record: order });
-              else onNavigate("dispatch");
+              action(async () => {
+                const current = await api<Row[]>("/scheduling/orders");
+                const order = current.find((o) => o.id === orderId);
+                if (!order || order.status !== "FOLLOW_UP_REQUIRED")
+                  throw new Error("İş emri artık takip planlamasına uygun değil. Listeyi yenileyin.");
+                setModal({ kind: "plan", record: order });
+              });
             }}
           />
         </Modal>

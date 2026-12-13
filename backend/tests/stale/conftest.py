@@ -20,7 +20,7 @@ PASSWORD = 'Synthetic-Testing-2026!'
 
 @pytest.fixture(scope='session', autouse=True)
 def migrate():
-    assert engine.url.database in ('workbalance_phase61_test', 'workbalance_phase61b_test')
+    assert engine.url.database in ('workbalance_test', 'workbalance_phase61_test', 'workbalance_phase61b_test')
     config = Config(str(Path(__file__).parents[2] / 'alembic.ini'))
     config.set_main_option('script_location', str(Path(__file__).parents[2] / 'alembic'))
     # Existing-row migration preservation is checked without a downgrade/reset.
@@ -30,6 +30,13 @@ def migrate():
             cid = connection.scalar(text("INSERT INTO customers(name, synthetic) VALUES ('Phase 6 migration sentinel', true) RETURNING id"))
             connection.execute(text("INSERT INTO sites(customer_id, name, address) VALUES (:id, 'Migration sentinel', 'Synthetic test site')"), {'id': cid})
     command.upgrade(config, 'head')
+    # The complete suite initializes the schema and resets earlier fixtures before
+    # entering this additive subtree. Recreate only its isolated sentinel if absent.
+    with engine.begin() as connection:
+        present = connection.scalar(text("SELECT count(*) FROM sites WHERE name='Migration sentinel'"))
+        if not present:
+            cid = connection.scalar(text("INSERT INTO customers(name, synthetic) VALUES ('Phase 6 migration sentinel', true) RETURNING id"))
+            connection.execute(text("INSERT INTO sites(customer_id, name, address) VALUES (:id, 'Migration sentinel', 'Synthetic test site')"), {'id': cid})
     yield
     engine.dispose()
 
