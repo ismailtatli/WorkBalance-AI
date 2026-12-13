@@ -13,7 +13,7 @@ async function login(page: Page, email: string) {
     }),
   ).toBeVisible();
 }
-async function nav(page: Page, name: string) {
+async function nav(page: Page, name: string | RegExp) {
   const toggle = page.getByRole("button", { name: "Toggle navigation" });
   if (await toggle.isVisible()) await toggle.click();
   await page.locator("nav").getByRole("button", { name, exact: true }).click();
@@ -44,8 +44,14 @@ test("English interface presents Turkish synthetic accounts, people and frozen r
     ]),
   );
   const technicians = await (await page.request.get("/api/technicians")).json();
-  expect(technicians).toHaveLength(10);
-  expect(technicians.map((t: any) => t.name)).toContain("Elif Demir");
+  expect(technicians.map((t: any) => t.name)).toEqual(
+    expect.arrayContaining([
+      "Emre Yılmaz", "Büşra Kaya", "Mert Aydın", "Zeynep Şahin", "Can Özdemir",
+      "Elif Demir", "Ahmet Çelik", "Ece Koç", "Burak Yıldız", "Selin Aksoy",
+    ]),
+  );
+  // Added acceptance records need not leave this seed among the latest six.
+  await nav(page, /^Servis talepleri(?: \d+)?$/);
   await expect(
     page.getByText("Montaj fikstüründe emniyet kilidi hatası", {
       exact: true,
