@@ -78,8 +78,10 @@ SNAPSHOT_MODELS = [m.User, m.Site, m.InstalledMachine, m.ServiceRequest, m.WorkO
                    m.Availability, m.TechnicianLeave, m.Booking, m.ServiceVisit,
                    m.TravelMatrix]
 
-def snapshot(db, planning_reference=None):
+def snapshot(db, planning_reference=None, replacement=None):
     result = {'policy_version': POLICY, 'tables': {}}
+    if replacement is not None:
+        result['replacement'] = replacement
     if planning_reference is not None:
         result['planning_reference_utc'] = utc(planning_reference).isoformat()
     for cls in SNAPSHOT_MODELS:

@@ -3,6 +3,7 @@ import { ArrowRight, Check, Plus, ShieldCheck } from "lucide-react";
 import { api, sendVersioned, label, type Row } from "../api";
 import { Badge, ErrorMessage, Field } from "../components";
 import { formatTime, localValue, zonedISO } from "./fieldTime";
+import Replanning from './Replanning';
 const unresolved = [
   "PARTS_REQUIRED",
   "SPECIALIST_REQUIRED",
@@ -62,6 +63,8 @@ export default function VisitDetail({
         </dd>
       </dl>
       <ErrorMessage message={error} />
+      {staff && visit.status === 'SCHEDULED' && visit.booking.status === 'CONFIRMED' && visit.work_order.status === 'SCHEDULED' &&
+        <Replanning key={`${visit.id}-${visit.version}`} visit={visit} onChange={onChange} />}
       {!staff && ["SCHEDULED", "TRAVELING"].includes(visit.status) && (
         <button
           className="primary"
@@ -261,7 +264,7 @@ export default function VisitDetail({
         {visit.events.map((event: Row) => (
           <li key={event.id}>
             <span className="timeline-dot" />
-            <strong>{event.action === "RESOURCE_FEASIBILITY_CHANGED" ? "Kaynak uygunluğu değişti" : label(event.action)}</strong>
+            <strong>{event.action === 'BOOKING_REPLACED' ? 'Rezervasyon değiştirildi' : event.action === "RESOURCE_FEASIBILITY_CHANGED" ? "Kaynak uygunluğu değişti" : label(event.action)}</strong>
             <small>
               {formatTime(event.created_at, visit.site_timezone)} · User #
               {event.actor_id}

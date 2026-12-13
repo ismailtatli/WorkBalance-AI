@@ -954,7 +954,7 @@ export default function Scheduling({
             onChange={(value) => {
               setVisit(value);
               setRefresh((v) => v + 1);
-              onNotice("Service activity recorded and audited.");
+              onNotice(value.id !== visit.id ? 'Atama değişikliği kaydedildi; eski rezervasyon geçmişi korundu.' : "Service activity recorded and audited.");
             }}
             onFollowup={(orderId) => {
               setVisit(null);

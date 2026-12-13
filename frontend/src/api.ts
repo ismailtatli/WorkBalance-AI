@@ -38,7 +38,7 @@ export async function api<T = Row>(
           .map((e: Row) => `${e.loc.slice(1).join(".")}: ${e.msg}`)
           .join("; ")
       : typeof data.detail === "object" && data.detail
-        ? ["RESOURCE_FEASIBILITY_CHANGED", "QUALIFICATIONS_CHANGED"].includes(data.detail.reason)
+        ? ["RESOURCE_FEASIBILITY_CHANGED", "QUALIFICATIONS_CHANGED", "REPLANNING_CONFLICT"].includes(data.detail.reason)
           ? data.detail.message || "Kaynak uygunluğu yeniden incelenmeli."
           : `${data.detail.reason || ""}: ${data.detail.message || "Request rejected."}`
         : data.detail;

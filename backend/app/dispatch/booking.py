@@ -12,7 +12,7 @@ class BookingValidator:
         self.db = db
 
     def freshness(self, run):
-        current, input_hash = snapshot(self.db, datetime.fromisoformat(run.input_snapshot['planning_reference_utc']))
+        current, input_hash = snapshot(self.db, datetime.fromisoformat(run.input_snapshot['planning_reference_utc']), run.input_snapshot.get('replacement'))
         if run.policy_version != POLICY or run.input_hash != input_hash or (m.now() - run.created_at).total_seconds() > SNAPSHOT_TTL_SECONDS:
             return ['STALE_SNAPSHOT']
         return []
@@ -28,9 +28,27 @@ class BookingValidator:
         reasons, _, _ = slot_reasons(db, technician, order, option.starts_at, option.ends_at, reference or m.now())
         return reasons
 
+    def validate_replacement(self, option, booking, planned_order, reference):
+        db = self.db
+        order = db.get(m.WorkOrder, booking.work_order_id, populate_existing=True)
+        visit = db.scalar(select(m.ServiceVisit).where(m.ServiceVisit.booking_id == booking.id))
+        if (booking.status != 'CONFIRMED' or order.status != 'SCHEDULED' or not visit or visit.status != 'SCHEDULED'
+                or option.work_order_id != order.id or planned_order.id != order.id):
+            return ['INVALID_REPLACEMENT']
+        if db.scalar(select(m.Booking.id).where(m.Booking.work_order_id == order.id,
+                m.Booking.id != booking.id, m.Booking.status == 'CONFIRMED')):
+            return ['ORDER_ALREADY_BOOKED']
+        technician = db.get(m.TechnicianProfile, option.technician_id, populate_existing=True)
+        if not technician or not option.starts_at or not option.ends_at:
+            return ['INVALID_CANDIDATE']
+        return slot_reasons(db, technician, planned_order, option.starts_at, option.ends_at,
+            reference, exclude_booking_id=booking.id)[0]
+
     def book(self, run, candidates, actor, override_note=None):
         db = self.db
         scheduling_lock(db)
+        if run.input_snapshot.get('replacement'):
+            raise HTTPException(409, 'Bu öneri yalnızca güvenli atama değiştirme işlemiyle uygulanabilir.')
         # Reload all evidence under the lock. Duplicate retries return the same
         # booking even though the original input snapshot is now stale.
         results, pending = [], []

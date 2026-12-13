@@ -20,7 +20,7 @@ PASSWORD = 'Synthetic-Testing-2026!'
 
 @pytest.fixture(scope='session', autouse=True)
 def migrate():
-    assert engine.url.database in ('workbalance_test', 'workbalance_phase61_test', 'workbalance_phase61b_test')
+    assert engine.url.database in ('workbalance_test', 'workbalance_phase61_test', 'workbalance_phase61b_test', 'workbalance_replanning_test')
     config = Config(str(Path(__file__).parents[2] / 'alembic.ini'))
     config.set_main_option('script_location', str(Path(__file__).parents[2] / 'alembic'))
     # Existing-row migration preservation is checked without a downgrade/reset.

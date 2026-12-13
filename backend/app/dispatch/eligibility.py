@@ -196,7 +196,7 @@ def qualification_attention(db, technician_id=None, skill_id=None, reference=Non
     return attention
 
 
-def slot_reasons(db, technician, order, start, end, reference, extra=()):
+def slot_reasons(db, technician, order, start, end, reference, extra=(), exclude_booking_id=None):
     """Current-state feasibility predicate; shared by baselines and validator."""
     reasons = qualification_reasons(db, technician, order, end)
     req, _, site = order_context(db, order)
@@ -228,6 +228,7 @@ def slot_reasons(db, technician, order, start, end, reference, extra=()):
     if any(overlaps(start, end, leave.starts_at, leave.ends_at) for leave in leaves):
         reasons.append('ON_LEAVE')
     bookings = list(db.scalars(select(m.Booking).where(m.Booking.technician_id == technician.id, m.Booking.status.in_(['CONFIRMED', 'COMPLETED']))))
+    bookings = [b for b in bookings if b.id != exclude_booking_id]
     bookings += [b for b in extra if b.technician_id == technician.id]
     if any(overlaps(start, end, b.starts_at, b.ends_at) for b in bookings):
         reasons.append('BOOKING_CONFLICT')
@@ -240,6 +241,9 @@ def slot_reasons(db, technician, order, start, end, reference, extra=()):
         following = min((b for b in same_shift if b.starts_at >= end), key=lambda b: b.starts_at, default=None)
         origin = previous.location_code if previous else technician.base_location
         destination = following.location_code if following else technician.base_location
+        if exclude_booking_id is not None:
+            origin = effective_booking_location(db, previous) if previous else technician.base_location
+            destination = effective_booking_location(db, following) if following else technician.base_location
         inbound = adapter.minutes(origin, site.location_code)
         outbound = adapter.minutes(site.location_code, destination)
         if inbound is None or outbound is None:
@@ -252,6 +256,8 @@ def slot_reasons(db, technician, order, start, end, reference, extra=()):
                 reasons.append('TRAVEL_INFEASIBLE')
             # Travel itself cannot overlap leave or unavailable time.
             travel_start, travel_end = start - timedelta(minutes=inbound), end + timedelta(minutes=outbound)
+            if exclude_booking_id is not None and travel_start < utc(reference):
+                reasons.append('INSUFFICIENT_TRAVEL_LEAD_TIME')
             if any(overlaps(travel_start, travel_end, leave.starts_at, leave.ends_at) for leave in leaves):
                 reasons.append('ON_LEAVE')
             if not any(a.starts_at <= travel_start and travel_end <= a.ends_at for a in availability):
@@ -262,7 +268,7 @@ def slot_reasons(db, technician, order, start, end, reference, extra=()):
     return sorted(set(reasons)), travel, workload
 
 
-def enumerate_candidates(db, orders, reference):
+def enumerate_candidates(db, orders, reference, exclude_booking_id=None):
     technicians = list(db.scalars(select(m.TechnicianProfile).order_by(m.TechnicianProfile.id)))
     candidates = []
     for order in orders:
@@ -292,7 +298,7 @@ def enumerate_candidates(db, orders, reference):
                 failures.update(invariant)
                 slots = []
             for start, end in slots:
-                reasons, travel, workload = slot_reasons(db, technician, order, start, end, reference)
+                reasons, travel, workload = slot_reasons(db, technician, order, start, end, reference, exclude_booking_id=exclude_booking_id)
                 if reasons:
                     failures.update(reasons)
                 else:

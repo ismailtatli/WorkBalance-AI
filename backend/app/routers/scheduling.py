@@ -13,6 +13,7 @@ from ..dispatch.eligibility import booking_duty_interval, qualification_attentio
 from ..dispatch.engine import run_dispatch, run_view
 from ..dispatch.booking import BookingValidator
 from ..dispatch.resources import save_resource
+from ..dispatch import replanning
 from ..concurrency import check_version
 from sqlalchemy.orm.attributes import flag_modified
 
@@ -247,6 +248,16 @@ def verify_visit(id: int, data: s.VerificationInput, user=Depends(staff), db: Se
 @router.post('/visits/{id}/cancel')
 def cancel(id: int, data: s.ReasonInput, user=Depends(staff), db: Session = Depends(get_db), if_match: str = Header(default=None)):
     return visits.view(db, visits.cancel_visit(db, user, id, data.note, if_match))
+
+
+@router.post('/visits/{id}/replanning-options')
+def replanning_options(id: int, data: s.ReplanningInput, user=Depends(staff), db: Session = Depends(get_db), if_match: str = Header(default=None)):
+    return replanning.propose(db, user, id, data, if_match)
+
+
+@router.post('/visits/{id}/replace')
+def replace_booking(id: int, data: s.ReplacementInput, user=Depends(staff), db: Session = Depends(get_db), if_match: str = Header(default=None)):
+    return replanning.replace(db, user, id, data, if_match)
 
 @router.post('/work-orders/{id}/cancel')
 def cancel_order(id: int, data: s.ReasonInput, user=Depends(staff), db: Session = Depends(get_db), if_match: str = Header(default=None)):

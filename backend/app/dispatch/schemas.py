@@ -126,3 +126,26 @@ class VisitUpdate(Input):
 
 class VerificationInput(ReasonInput):
     decision: Literal['VERIFY', 'RETURN']
+
+
+class ReplanningInput(Input):
+    work_order_version: int = Field(ge=1, strict=True)
+    appointment_start: Optional[datetime] = None
+    appointment_end: Optional[datetime] = None
+
+    @model_validator(mode='after')
+    def window(self):
+        if (self.appointment_start is None) != (self.appointment_end is None):
+            raise ValueError('Planlama aralığının başlangıç ve bitişini birlikte girin.')
+        if self.appointment_start is not None:
+            if any(value.tzinfo is None or value.utcoffset() is None for value in (self.appointment_start, self.appointment_end)):
+                raise ValueError('Planlama aralığı saat dilimi bilgisi içermelidir.')
+            self.appointment_start, self.appointment_end = utc(self.appointment_start), utc(self.appointment_end)
+            if self.appointment_end <= self.appointment_start:
+                raise ValueError('Planlama bitişi başlangıçtan sonra olmalıdır.')
+        return self
+
+
+class ReplacementInput(ReasonInput):
+    candidate_id: int = Field(gt=0, strict=True)
+    work_order_version: int = Field(ge=1, strict=True)
