@@ -9,7 +9,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { api, send, label, type Row, type User } from "../api";
-import { Badge, ErrorMessage, Field, Modal } from "../components";
+import { TableScroll, Badge, ErrorMessage, Field, Modal } from "../components";
 import HolidayCalendar from './HolidayCalendar';
 
 const methods = [
@@ -228,7 +228,7 @@ export default function Scheduling({
               </p>
             </div>
           </div>
-          <div className="table-scroll">
+          <TableScroll label="İnceleme bekleyen rezervasyonlar">
             <table>
               <thead>
                 <tr>
@@ -263,7 +263,7 @@ export default function Scheduling({
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         </section>
       )}
       {["dispatch", "exceptions"].includes(page) && staff && (
@@ -453,7 +453,7 @@ export default function Scheduling({
               </p>
             </div>
           </div>
-          <div className="table-scroll">
+          <TableScroll label="Atama geçmişi">
             <table>
               <thead>
                 <tr>
@@ -499,7 +499,7 @@ export default function Scheduling({
             {!data.runs?.length && (
               <div className="empty">Henüz atama çalıştırması yok.</div>
             )}
-          </div>
+          </TableScroll>
         </section>
       )}
       {page === "results" && staff && (
@@ -512,7 +512,7 @@ export default function Scheduling({
               </p>
             </div>
           </div>
-          <div className="table-scroll">
+          <TableScroll label="Rezervasyon listesi">
             <table>
               <thead>
                 <tr>
@@ -561,7 +561,7 @@ export default function Scheduling({
                 Henüz onaylanmış otomatik rezervasyon yok.
               </div>
             )}
-          </div>
+          </TableScroll>
         </section>
       )}
       {page === "technicians" && (
@@ -623,7 +623,7 @@ export default function Scheduling({
                     </div>
                   )}
                 </div>
-                <div className="table-scroll">
+                <TableScroll label="Yetkinlik kayıtları">
                   <table>
                     <thead>
                       <tr>
@@ -663,7 +663,7 @@ export default function Scheduling({
                   {!t.skills.length && (
                     <p className="empty">Doğrulanmış yetkinlik kaydı yok.</p>
                   )}
-                </div>
+                </TableScroll>
               </article>
             ))}
           </div>
@@ -831,7 +831,7 @@ export default function Scheduling({
               />
             </label>
           </div>
-          <div className="table-scroll">
+          <TableScroll label="Ziyaret listesi">
             <table className={!staff ? "technician-visits" : undefined}>
               <thead>
                 <tr>
@@ -890,7 +890,7 @@ export default function Scheduling({
                 </p>
               </div>
             )}
-          </div>
+          </TableScroll>
         </section>
       )}
       {modal && (

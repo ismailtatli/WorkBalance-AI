@@ -1,7 +1,7 @@
 import {number} from '../locale';
 import { useEffect, useState } from "react";
 import { api, send, type Row } from "../api";
-import { Field, ErrorMessage, Modal, Badge } from "../components";
+import { TableScroll, Field, ErrorMessage, Modal, Badge } from "../components";
 export default function CustomerFeedback() {
   const [items, setItems] = useState<Row[]>([]),
     [error, setError] = useState(""),
@@ -47,7 +47,7 @@ export default function CustomerFeedback() {
         </div>
       )}
       {items.length > 0 && (
-        <div className="table-scroll">
+        <TableScroll label="Doğrulanmış servisler">
           <table>
             <thead>
               <tr>
@@ -87,7 +87,7 @@ export default function CustomerFeedback() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       )}
       {selected && (
         <Modal

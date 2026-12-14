@@ -1,7 +1,7 @@
 import {text} from '../locale';
 import { useEffect, useState, type FormEvent } from "react";
 import { api, send, sendVersioned, label, type Row, type TemplateField } from "../api";
-import { Badge, ErrorMessage, Field, Modal, priorities } from "../components";
+import { TableScroll, Badge, ErrorMessage, Field, Modal, priorities } from "../components";
 import { ArrowRight, Check, ChevronRight, Layers3, Plus } from "lucide-react";
 export default function Catalog({
   data,
@@ -95,7 +95,7 @@ export default function Catalog({
         ))}
       </div>
       <ErrorMessage message={error} />
-      <div className="table-scroll">
+      <TableScroll label="Katalog kayıtları">
         <table>
           <thead>
             <tr>
@@ -162,7 +162,7 @@ export default function Catalog({
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
       {editing && (
         <Modal
           title={`${({customers: 'Müşteri', sites: 'Tesis', models: 'Model', machines: 'Makine', templates: 'Şablon sürümü'} as Record<string, string>)[tab]} ${editing.id && tab !== 'templates' ? 'düzenle' : 'oluştur'}`}

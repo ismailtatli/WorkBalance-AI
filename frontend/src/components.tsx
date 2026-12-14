@@ -2,6 +2,7 @@ import { label } from "./api";
 import {text, errorText} from './locale';
 import {
   useEffect,
+  useState,
   useRef,
   useId,
   cloneElement,
@@ -41,6 +42,28 @@ export function Field({
         : children}
     </div>
   );
+}
+/** Keeps wide operational tables navigable without adding tab stops when they fit. */
+export function TableScroll({ label, children }: { label: string; children: ReactNode }) {
+  const container = useRef<HTMLDivElement>(null);
+  const hintId = useId();
+  const [overflow, setOverflow] = useState(false);
+  useEffect(() => {
+    const element = container.current;
+    if (!element) return;
+    const measure = () => setOverflow(element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1);
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(element);
+    if (element.firstElementChild) observer?.observe(element.firstElementChild);
+    window.addEventListener("resize", measure);
+    return () => { observer?.disconnect(); window.removeEventListener("resize", measure); };
+  }, [children]);
+  return <div className="table-region">
+    {overflow && <p id={hintId} className="table-scroll-help">Tablonun tamamını görmek için kaydırın.</p>}
+    <div ref={container} className="table-scroll" role="region" aria-label={label}
+      aria-describedby={overflow ? hintId : undefined} tabIndex={overflow ? 0 : undefined}>{children}</div>
+  </div>;
 }
 export function Modal({
   title,

@@ -2,7 +2,7 @@ import {number} from '../locale';
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Check, Plus, ShieldCheck } from "lucide-react";
 import { api, send, label, type Row } from "../api";
-import { Badge, ErrorMessage, Field } from "../components";
+import { TableScroll, Badge, ErrorMessage, Field } from "../components";
 import { formatTime, localValue, zonedISO } from "./fieldTime";
 export default function RunDetail({
   run,
@@ -48,7 +48,7 @@ export default function RunDetail({
           : "Genel öncelik sıralı en iyi sonuç doğrulanamadı. CP-SAT tüm aşamaları doğrulayamadığında güvenli ve tekrarlanabilir temel yöntem kullanılır."}{" "}
         Çözücü aşamaları: {run.stage_statuses.map(label).join(" → ")}.
       </p>
-      <div className="table-scroll">
+      <TableScroll label="Yöntem karşılaştırması">
         <table>
           <thead>
             <tr>
@@ -72,7 +72,7 @@ export default function RunDetail({
             })}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
       <p className="help break-text">
         Girdi SHA-256: {run.input_hash}. Matris:{" "}
         {run.input_snapshot.tables.travel_matrices.at(-1)?.version || "Eksik"}

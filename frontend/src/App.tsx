@@ -37,7 +37,7 @@ import {
   type TemplateField,
 } from "./api";
 
-import { Badge, ErrorMessage, Field } from "./components";
+import { TableScroll, Badge, ErrorMessage, Field } from "./components";
 import { Modal } from "./components";
 import RequestForm from "./features/RequestForm";
 import RequestDetail from "./features/RequestDetail";
@@ -171,6 +171,33 @@ export default function App() {
   const [focusOrder, setFocusOrder] = useState<number | null>(null);
   const [page, setPage] = useState("overview"),
     [mobile, setMobile] = useState(false);
+  const sidebar = useRef<HTMLElement>(null);
+  const menuToggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!user) { if (mobile) setMobile(false); return; }
+    if (!mobile) return;
+    const items = () => Array.from(sidebar.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') || []);
+    (sidebar.current?.querySelector<HTMLButtonElement>('.nav-link.active') || items()[0])?.focus();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const keydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { event.preventDefault(); setMobile(false); }
+      if (event.key === 'Tab') {
+        const controls = items(), first = controls[0], last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }
+    };
+    const resize = () => { if (window.innerWidth > 700) setMobile(false); };
+    document.addEventListener('keydown', keydown);
+    window.addEventListener('resize', resize);
+    return () => {
+      document.removeEventListener('keydown', keydown);
+      window.removeEventListener('resize', resize);
+      document.body.style.overflow = previousOverflow;
+      menuToggle.current?.focus();
+    };
+  }, [mobile, user?.id]);
   const [data, setData] = useState<Row>({}),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(false);
@@ -330,7 +357,7 @@ export default function App() {
   const stats = data.stats;
   return (
     <div className="shell">
-      <aside className={mobile ? "sidebar open" : "sidebar"}>
+      <aside ref={sidebar} className={mobile ? "sidebar open" : "sidebar"}>
         <div className="brand">
           <span className="brand-mark">
             <Activity size={22} />
@@ -439,9 +466,10 @@ export default function App() {
       {mobile && (
         <div className="sidebar-scrim" onClick={() => setMobile(false)} />
       )}
-      <main className="main">
+      <main className="main" inert={mobile}>
         <header className="topbar">
           <button
+            ref={menuToggle}
             className="icon-button mobile-toggle"
             aria-label="Menüyü aç veya kapat"
             aria-expanded={mobile}
@@ -637,7 +665,7 @@ export default function App() {
                       />
                     </label>
                   </div>
-                  <div className="table-scroll">
+                  <TableScroll label="Servis talebi listesi">
                     <table>
                       <thead>
                         <tr>
@@ -710,7 +738,7 @@ export default function App() {
                         Bu görünümde eşleşen servis talebi yok.
                       </div>
                     )}
-                  </div>
+                  </TableScroll>
                   <footer className="table-footer">
                     <span>
                       {number(requests.length)} eşleşen talep
@@ -838,7 +866,7 @@ export default function App() {
                       />
                     </label>
                   </div>
-                  <div className="table-scroll">
+                  <TableScroll label="İş emri listesi">
                     <table>
                       <thead>
                         <tr>
@@ -894,7 +922,7 @@ export default function App() {
                         </p>
                       </div>
                     )}
-                  </div>
+                  </TableScroll>
                 </section>
               )}
               {customer && page === "orders" && <CustomerFeedback />}

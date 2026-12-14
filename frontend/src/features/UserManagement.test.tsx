@@ -26,6 +26,8 @@ it('creates a customer with explicit ownership and preserves the initial passwor
   render(<UserManagement currentUserId={1} onIdentityChange={vi.fn()} />);
   await screen.findByText('can@example.test');
   await userEvent.click(screen.getByRole('button', { name: 'Kullanıcı oluştur' }));
+  expect(screen.getByLabelText('Ad soyad')).toHaveFocus();
+  expect(screen.getByRole('form', { name: 'Yeni kullanıcı' })).toHaveClass('user-editor');
   expect(screen.getByLabelText('Rol')).toHaveValue('TECHNICIAN');
   await userEvent.type(screen.getByLabelText('Ad soyad'), 'Deniz Müşteri');
   await userEvent.type(screen.getByLabelText('E-posta'), 'deniz@example.test');

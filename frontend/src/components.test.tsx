@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Modal } from "./components";
+import { Modal, TableScroll } from "./components";
 afterEach(cleanup);
 it("keeps the header outside the keyboard-accessible scrolling region", () => {
   render(
@@ -52,4 +52,23 @@ it("preserves focus containment, Escape dismissal and previous focus restoration
   unmount();
   expect(trigger).toHaveFocus();
   trigger.remove();
+});
+
+it("offers a keyboard scroll region and hint only for overflowing tables", () => {
+  const { unmount } = render(<TableScroll label="Servis talebi listesi"><table><tbody><tr><td>Uzun Türkçe başlık</td></tr></tbody></table></TableScroll>);
+  const region = screen.getByRole('region', { name: 'Servis talebi listesi' });
+  expect(region).not.toHaveAttribute('tabindex');
+  Object.defineProperties(region, { clientWidth: { value: 200, configurable: true }, scrollWidth: { value: 600, configurable: true } });
+  fireEvent(window, new Event('resize'));
+  expect(region).toHaveAttribute('tabindex', '0');
+  expect(region).toHaveAccessibleDescription('Tablonun tamamını görmek için kaydırın.');
+  Object.defineProperty(region, 'scrollWidth', { value: 200 });
+  fireEvent(window, new Event('resize'));
+  expect(region).not.toHaveAttribute('tabindex');
+  expect(screen.queryByText('Tablonun tamamını görmek için kaydırın.')).not.toBeInTheDocument();
+  Object.defineProperties(region, { clientHeight: { value: 100 }, scrollHeight: { value: 300 } });
+  fireEvent(window, new Event('resize'));
+  expect(region).toHaveAttribute('tabindex', '0');
+  expect(region).toHaveAccessibleDescription('Tablonun tamamını görmek için kaydırın.');
+  unmount();
 });

@@ -1,7 +1,7 @@
 import {text} from '../locale';
 import { useEffect, useState, type FormEvent } from "react";
 import { api, send, type Row } from "../api";
-import { Field, ErrorMessage, Badge } from "../components";
+import { TableScroll, Field, ErrorMessage, Badge } from "../components";
 import { ShieldCheck, Plus } from "lucide-react";
 export default function ReportAccess() {
   const [data, setData] = useState<Row | null>(null),
@@ -238,7 +238,7 @@ export default function ReportAccess() {
             <div className="panel-heading">
               <h2>Güncel raporlama kapsamı</h2>
             </div>
-            <div className="table-scroll">
+            <TableScroll label="Erişim kapsamı">
               <table>
                 <thead>
                   <tr>
@@ -313,7 +313,7 @@ export default function ReportAccess() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
           </section>
         </>
       )}

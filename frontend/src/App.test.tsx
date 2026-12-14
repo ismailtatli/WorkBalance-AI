@@ -112,3 +112,31 @@ it("renders API-derived totals and request rows for the customer", async () => {
   expect(screen.queryByRole("button", { name: "Kullanıcı yönetimi" })).not.toBeInTheDocument();
   expect(screen.getByText("Öncelik belirlenmedi")).toBeInTheDocument();
 });
+
+it("contains mobile navigation focus, closes on Escape and restores the menu control", async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, status: 200, json: async () =>
+    url === '/api/auth/me' ? { id: 1, name: 'Yönetici', email: 'manager@example.test', role: 'SERVICE_MANAGER' }
+      : url === '/api/dashboard' ? {} : [] })));
+  render(<App />);
+  await screen.findByRole('heading', { name: 'Operasyon özeti' });
+  const user = userEvent.setup();
+  const toggle = screen.getByRole('button', { name: 'Menüyü aç veya kapat' });
+  await user.click(toggle);
+  const navigation = screen.getByRole('navigation');
+  const first = within(navigation).getAllByRole('button')[0];
+  expect(first).toHaveFocus();
+  expect(document.querySelector('main')).toHaveAttribute('inert');
+  await user.tab({ shift: true });
+  expect(screen.getByRole('button', { name: 'Çıkış yap' })).toHaveFocus();
+  await user.tab();
+  expect(first).toHaveFocus();
+  await user.keyboard('{Escape}');
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(toggle).toHaveFocus();
+  expect(document.querySelector('main')).not.toHaveAttribute('inert');
+  expect(document.body.style.overflow).not.toBe('hidden');
+  await user.click(toggle);
+  await user.click(screen.getByRole('button', { name: 'Çıkış yap' }));
+  expect(await screen.findByRole('button', { name: /^Giriş yap$/ })).toBeVisible();
+  expect(document.body.style.overflow).not.toBe('hidden');
+});
