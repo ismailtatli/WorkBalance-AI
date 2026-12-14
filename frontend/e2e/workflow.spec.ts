@@ -2,14 +2,14 @@ import { test, expect, type Page } from "@playwright/test";
 const password = "Synthetic-Testing-2026!";
 async function login(page: Page, email: string) {
   await page.goto("/");
-  await page.getByLabel("Email address").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page.getByRole("heading", { name: /overview/i })).toBeVisible();
+  await page.getByLabel("E-posta adresi").fill(email);
+  await page.getByLabel("Parola", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Giriş yap", exact: true }).click();
+  await expect(page.getByRole("heading", { name: /özet/i })).toBeVisible();
 }
 async function navigate(page: Page, name: string | RegExp) {
-  if (await page.getByRole("button", { name: "Toggle navigation" }).isVisible())
-    await page.getByRole("button", { name: "Toggle navigation" }).click();
+  if (await page.getByRole("button", { name: "Menüyü aç veya kapat" }).isVisible())
+    await page.getByRole("button", { name: "Menüyü aç veya kapat" }).click();
   await page.locator("nav").getByRole("button", { name, exact: true }).click();
 }
 test("customer submits a real machine-specific request; manager reviews and updates its order", async ({
@@ -37,14 +37,14 @@ test("customer submits a real machine-specific request; manager reviews and upda
   await dialog.getByLabel("İletişim kişisi").fill("Sentetik İlgili");
   await dialog.getByLabel("İletişim e-postası").fill("contact@example.test");
   await dialog.getByLabel("Müşteri aciliyeti").selectOption("CRITICAL");
-  await dialog.getByLabel("Fault code *", { exact: true }).fill("E204");
-  await dialog.getByLabel("Machine is stopped *").selectOption("true");
+  await dialog.getByLabel("Arıza kodu *", { exact: true }).fill("E204");
+  await dialog.getByLabel("Makine durmuş durumda *").selectOption("true");
   await dialog.getByRole("button", { name: "Talebi gönder" }).click();
   await expect(dialog).toHaveCount(0);
   await expect(page.getByText(summary, { exact: true })).toBeVisible();
-  if (await page.getByRole("button", { name: "Toggle navigation" }).isVisible())
-    await page.getByRole("button", { name: "Toggle navigation" }).click();
-  await page.getByRole("button", { name: "Sign out" }).click();
+  if (await page.getByRole("button", { name: "Menüyü aç veya kapat" }).isVisible())
+    await page.getByRole("button", { name: "Menüyü aç veya kapat" }).click();
+  await page.getByRole("button", { name: "Çıkış yap" }).click();
   await login(page, "manager@workbalance.test");
   const row = page.getByRole("row").filter({ hasText: summary });
   await row.getByRole("button", { name: /^SR-.* talebini aç$/ }).click();
@@ -70,7 +70,7 @@ test("customer submits a real machine-specific request; manager reviews and upda
     dialog.getByText("İş emri durumu değişti", { exact: true }),
   ).toBeVisible();
   await dialog.getByRole("button", { name: "Pencereyi kapat" }).click();
-  await navigate(page, "Work orders");
+  await navigate(page, "İş emirleri");
   await expect(page.getByText(summary, { exact: true })).toBeVisible();
   expect(
     await page.evaluate(
@@ -83,63 +83,63 @@ test("administrator creates customer, facility, model, machine and publishes a t
 }, testInfo) => {
   const suffix = testInfo.project.name;
   await login(page, "admin@workbalance.test");
-  await navigate(page, "Administration");
-  await page.getByRole("button", { name: "Add customer", exact: true }).click();
+  await navigate(page, "Yönetim");
+  await page.getByRole("button", { name: "Müşteri ekle", exact: true }).click();
   let dialog = page.getByRole("dialog");
   await dialog
-    .getByLabel("Name", { exact: true })
+    .getByLabel("Ad", { exact: true })
     .fill(`Browser Customer ${suffix}`);
-  await dialog.getByRole("button", { name: "Save record" }).click();
+  await dialog.getByRole("button", { name: "Kaydı kaydet" }).click();
   await expect(dialog).toHaveCount(0);
-  await page.getByRole("button", { name: "Sites", exact: true }).click();
-  await page.getByRole("button", { name: "Add site", exact: true }).click();
+  await page.getByRole("button", { name: "Tesisler", exact: true }).click();
+  await page.getByRole("button", { name: "Tesis ekle", exact: true }).click();
   await dialog
-    .getByLabel("Name", { exact: true })
+    .getByLabel("Ad", { exact: true })
     .fill(`Browser Facility ${suffix}`);
   await dialog
-    .getByLabel("Customer", { exact: true })
+    .getByLabel("Müşteri", { exact: true })
     .selectOption({ label: `Browser Customer ${suffix}` });
   await dialog
-    .getByLabel("Address", { exact: true })
+    .getByLabel("Adres", { exact: true })
     .fill("Synthetic facility address");
-  await dialog.getByRole("button", { name: "Save record" }).click();
+  await dialog.getByRole("button", { name: "Kaydı kaydet" }).click();
   await expect(dialog).toHaveCount(0);
-  await page.getByRole("button", { name: "Models", exact: true }).click();
-  await page.getByRole("button", { name: "Add model", exact: true }).click();
+  await page.getByRole("button", { name: "Modeller", exact: true }).click();
+  await page.getByRole("button", { name: "Model ekle", exact: true }).click();
   await dialog
-    .getByLabel("Name", { exact: true })
+    .getByLabel("Ad", { exact: true })
     .fill(`Browser Model ${suffix}`);
-  await dialog.getByLabel("Manufacturer").fill("Synthetic Machine Works");
-  await dialog.getByRole("button", { name: "Save record" }).click();
+  await dialog.getByLabel("Üretici").fill("Synthetic Machine Works");
+  await dialog.getByRole("button", { name: "Kaydı kaydet" }).click();
   await expect(dialog).toHaveCount(0);
   await page
     .locator(".catalog-tabs")
-    .getByRole("button", { name: "Machines", exact: true })
+    .getByRole("button", { name: "Makineler", exact: true })
     .click();
-  await page.getByRole("button", { name: "Add machine", exact: true }).click();
+  await page.getByRole("button", { name: "Makine ekle", exact: true }).click();
   await dialog
-    .getByLabel("Customer", { exact: true })
+    .getByLabel("Müşteri", { exact: true })
     .selectOption({ label: `Browser Customer ${suffix}` });
   await dialog
-    .getByLabel("Site", { exact: true })
+    .getByLabel("Tesis", { exact: true })
     .selectOption({ label: `Browser Facility ${suffix}` });
   await dialog
-    .getByLabel("Machine model")
+    .getByLabel("Makine modeli")
     .selectOption({ label: `Browser Model ${suffix}` });
-  await dialog.getByLabel("Asset tag").fill(`BROWSER-${suffix}`);
-  await dialog.getByLabel("Serial number").fill(`SYN-BROWSER-${suffix}`);
-  await dialog.getByRole("button", { name: "Save record" }).click();
+  await dialog.getByLabel("Varlık etiketi").fill(`BROWSER-${suffix}`);
+  await dialog.getByLabel("Seri numarası").fill(`SYN-BROWSER-${suffix}`);
+  await dialog.getByRole("button", { name: "Kaydı kaydet" }).click();
   await expect(dialog).toHaveCount(0);
-  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page.getByRole("button", { name: "Şablonlar", exact: true }).click();
   await page
-    .getByRole("button", { name: "Add template version", exact: true })
+    .getByRole("button", { name: "Şablon sürümü ekle", exact: true })
     .click();
-  await dialog.getByLabel("Name", { exact: true }).fill(`Assessment ${suffix}`);
+  await dialog.getByLabel("Ad", { exact: true }).fill(`Assessment ${suffix}`);
   await dialog
-    .getByLabel("Machine model")
+    .getByLabel("Makine modeli")
     .selectOption({ label: `Browser Model ${suffix}` });
   await dialog
-    .getByRole("button", { name: "Publish template version" })
+    .getByRole("button", { name: "Şablon sürümünü yayımla" })
     .click();
   await expect(dialog).toHaveCount(0);
   await expect(

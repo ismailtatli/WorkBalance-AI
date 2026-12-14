@@ -3,66 +3,66 @@ import { readFile } from "node:fs/promises";
 const password = "Synthetic-Testing-2026!";
 async function login(page: Page, email: string) {
   await page.goto("/");
-  await page.getByLabel("Email address").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByLabel("E-posta adresi").fill(email);
+  await page.getByLabel("Parola", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Giriş yap", exact: true }).click();
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: /overview|My service schedule/,
+      name: /özet|Servis takvimim/,
     }),
   ).toBeVisible();
 }
 async function nav(page: Page, name: string) {
-  if (await page.getByRole("button", { name: "Toggle navigation" }).isVisible())
-    await page.getByRole("button", { name: "Toggle navigation" }).click();
+  if (await page.getByRole("button", { name: "Menüyü aç veya kapat" }).isVisible())
+    await page.getByRole("button", { name: "Menüyü aç veya kapat" }).click();
   await page.locator("nav").getByRole("button", { name, exact: true }).click();
 }
 async function logout(page: Page) {
-  if (await page.getByRole("button", { name: "Toggle navigation" }).isVisible())
-    await page.getByRole("button", { name: "Toggle navigation" }).click();
-  await page.getByRole("button", { name: "Sign out" }).click();
+  if (await page.getByRole("button", { name: "Menüyü aç veya kapat" }).isVisible())
+    await page.getByRole("button", { name: "Menüyü aç veya kapat" }).click();
+  await page.getByRole("button", { name: "Çıkış yap" }).click();
   await expect(
-    page.getByRole("heading", { name: "Welcome back" }),
+    page.getByRole("heading", { name: "Hoş geldiniz" }),
   ).toBeVisible();
 }
 test("private verified analytics has reproducible snapshots, traceable evidence and scoped export", async ({
   page,
 }, info) => {
   await login(page, "manager@workbalance.test");
-  await nav(page, "Technician analytics");
+  await nav(page, "Teknisyen analizi");
   await page
-    .getByLabel("Technician", { exact: true })
+    .getByLabel("Teknisyen", { exact: true })
     .selectOption({ label: "Zeynep Şahin" });
-  await page.getByLabel("Period start (UTC)").fill("2026-10-01");
-  await page.getByLabel("Period end, exclusive (UTC)").fill("2026-11-01");
+  await page.getByLabel("Dönem başlangıcı (UTC)").fill("2026-10-01");
+  await page.getByLabel("Dönem bitişi, dahil değil (UTC)").fill("2026-11-01");
   await page
-    .getByRole("button", { name: "Generate snapshot", exact: true })
+    .getByRole("button", { name: "Rapor anlık görüntüsü oluştur", exact: true })
     .click();
   const resolution = page.getByRole("button", {
-    name: /Supported resolution rate/,
+    name: /Kanıtla desteklenen çözüm oranı/,
   });
-  await expect(resolution).toContainText("66.67%");
+  await expect(resolution).toContainText("%66,67");
   await expect(
-    page.getByText("Evidence & report history", { exact: true }),
+    page.getByText("Kanıt ve rapor geçmişi", { exact: true }),
   ).toBeVisible();
   await resolution.click();
-  let dialog = page.getByRole("dialog", { name: "Supported resolution rate" });
-  await expect(dialog.getByText("Denominator", { exact: true })).toBeVisible();
+  let dialog = page.getByRole("dialog", { name: "Kanıtla desteklenen çözüm oranı" });
+  await expect(dialog.getByText("Payda", { exact: true })).toBeVisible();
   await dialog
-    .getByRole("button", { name: /Visit #/ })
+    .getByRole("button", { name: /Ziyaret #/ })
     .first()
     .click();
-  dialog = page.getByRole("dialog", { name: /Frozen evidence/ });
+  dialog = page.getByRole("dialog", { name: /Dondurulmuş kanıt/ });
   await expect(
-    dialog.getByText("Verification event", { exact: true }),
+    dialog.getByText("Doğrulama olayı", { exact: true }),
   ).toBeVisible();
   await expect(
-    dialog.getByText("Verified service notes", { exact: true }),
+    dialog.getByText("Doğrulanmış servis notları", { exact: true }),
   ).toBeVisible();
-  await dialog.getByRole("button", { name: "Close dialog" }).click();
+  await dialog.getByRole("button", { name: "Pencereyi kapat" }).click();
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Export JSON", exact: true }).click();
+  await page.getByRole("button", { name: "JSON dışa aktar", exact: true }).click();
   const file = await download;
   const output = info.outputPath("private-report.json");
   await file.saveAs(output);
@@ -75,27 +75,27 @@ test("private verified analytics has reproducible snapshots, traceable evidence 
   expect(report.evidence).toBeUndefined();
   await logout(page);
   await login(page, "report.technician@workbalance.test");
-  await nav(page, "My analytics");
-  await page.getByLabel("Period start (UTC)").fill("2026-10-01");
-  await page.getByLabel("Period end, exclusive (UTC)").fill("2026-11-01");
-  await expect(page.getByLabel("Technician", { exact: true })).toBeDisabled();
+  await nav(page, "Analizlerim");
+  await page.getByLabel("Dönem başlangıcı (UTC)").fill("2026-10-01");
+  await page.getByLabel("Dönem bitişi, dahil değil (UTC)").fill("2026-11-01");
+  await expect(page.getByLabel("Teknisyen", { exact: true })).toBeDisabled();
   await expect(
-    page.getByRole("button", { name: /Supported resolution rate/ }),
-  ).toContainText("66.67%");
+    page.getByRole("button", { name: /Kanıtla desteklenen çözüm oranı/ }),
+  ).toContainText("%66,67");
   await logout(page);
   await login(page, "coastal.technician@workbalance.test");
   expect(
     (await page.request.get(`/api/reports/snapshots/${report.id}`)).status(),
   ).toBe(404);
-  await nav(page, "My analytics");
-  await page.getByLabel("Period start (UTC)").fill("2026-10-01");
-  await page.getByLabel("Period end, exclusive (UTC)").fill("2026-11-01");
+  await nav(page, "Analizlerim");
+  await page.getByLabel("Dönem başlangıcı (UTC)").fill("2026-10-01");
+  await page.getByLabel("Dönem bitişi, dahil değil (UTC)").fill("2026-11-01");
   await page
-    .getByRole("button", { name: "Generate snapshot", exact: true })
+    .getByRole("button", { name: "Rapor anlık görüntüsü oluştur", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: /Supported resolution rate/ }),
-  ).toContainText("N/A");
+    page.getByRole("button", { name: /Kanıtla desteklenen çözüm oranı/ }),
+  ).toContainText("Hesaplanamadı");
   await logout(page);
   await login(page, "customer@marmara.test");
   expect(
@@ -106,65 +106,65 @@ test("private verified analytics has reproducible snapshots, traceable evidence 
     ).status(),
   ).toBe(403);
   await expect(
-    page.locator("nav").getByRole("button", { name: "Technician analytics" }),
+    page.locator("nav").getByRole("button", { name: "Teknisyen analizi" }),
   ).toHaveCount(0);
 });
 test("administrator needs an explicit report grant and separate evidence/export permission", async ({
   page,
 }) => {
   await login(page, "admin@workbalance.test");
-  await nav(page, "Technician analytics");
+  await nav(page, "Teknisyen analizi");
   await expect(
-    page.getByRole("heading", { name: "No reporting access assigned" }),
+    page.getByRole("heading", { name: "Rapor erişimi tanımlanmamış" }),
   ).toBeVisible();
-  await nav(page, "Report access");
+  await nav(page, "Rapor erişimi");
   const section = page
-    .getByRole("heading", { name: "Explicit administrator subject grant" })
+    .getByRole("heading", { name: "Sistem yöneticisine teknisyen bazlı açık izin" })
     .locator("..")
     .locator("..");
   await section
-    .getByLabel("Report subject", { exact: true })
+    .getByLabel("Raporlanan teknisyen", { exact: true })
     .selectOption({ label: "Zeynep Şahin" });
-  await section.getByLabel("Read private reports").selectOption("true");
+  await section.getByLabel("Özel raporları oku").selectOption("true");
   await section
-    .getByLabel("Grant reason")
+    .getByLabel("İzin gerekçesi")
     .fill(
       "Explicit synthetic read-only reporting grant for browser verification.",
     );
-  await section.getByRole("button", { name: "Record explicit grant" }).click();
-  await expect(page.getByRole("status")).toContainText("saved and audited");
-  await nav(page, "Technician analytics");
-  await page.getByLabel("Period start (UTC)").fill("2026-10-01");
-  await page.getByLabel("Period end, exclusive (UTC)").fill("2026-11-01");
+  await section.getByRole("button", { name: "Açık izni kaydet" }).click();
+  await expect(page.getByRole("status")).toContainText("kaydedildi ve denetim geçmişine işlendi");
+  await nav(page, "Teknisyen analizi");
+  await page.getByLabel("Dönem başlangıcı (UTC)").fill("2026-10-01");
+  await page.getByLabel("Dönem bitişi, dahil değil (UTC)").fill("2026-11-01");
   await expect(
-    page.getByRole("button", { name: /Supported resolution rate/ }),
-  ).toContainText("66.67%");
+    page.getByRole("button", { name: /Kanıtla desteklenen çözüm oranı/ }),
+  ).toContainText("%66,67");
   await expect(
-    page.getByRole("button", { name: "Export JSON" }),
+    page.getByRole("button", { name: "JSON dışa aktar" }),
   ).toBeDisabled();
-  await page.getByRole("button", { name: /Supported resolution rate/ }).click();
+  await page.getByRole("button", { name: /Kanıtla desteklenen çözüm oranı/ }).click();
   await expect(
     page
       .getByRole("dialog")
-      .getByRole("button", { name: /Visit #/ })
+      .getByRole("button", { name: /Ziyaret #/ })
       .first(),
   ).toBeDisabled();
   await page
     .getByRole("dialog")
-    .getByRole("button", { name: "Close dialog" })
+    .getByRole("button", { name: "Pencereyi kapat" })
     .click();
-  await nav(page, "Report access");
+  await nav(page, "Rapor erişimi");
   const revoke = page
-    .getByRole("heading", { name: "Explicit administrator subject grant" })
+    .getByRole("heading", { name: "Sistem yöneticisine teknisyen bazlı açık izin" })
     .locator("..")
     .locator("..");
   await revoke
-    .getByLabel("Report subject", { exact: true })
+    .getByLabel("Raporlanan teknisyen", { exact: true })
     .selectOption({ label: "Zeynep Şahin" });
-  await revoke.getByLabel("Read private reports").selectOption("false");
+  await revoke.getByLabel("Özel raporları oku").selectOption("false");
   await revoke
-    .getByLabel("Grant reason")
+    .getByLabel("İzin gerekçesi")
     .fill("Revoke the temporary synthetic browser verification grant.");
-  await revoke.getByRole("button", { name: "Record explicit grant" }).click();
-  await expect(page.getByRole("status")).toContainText("saved and audited");
+  await revoke.getByRole("button", { name: "Açık izni kaydet" }).click();
+  await expect(page.getByRole("status")).toContainText("kaydedildi ve denetim geçmişine işlendi");
 });

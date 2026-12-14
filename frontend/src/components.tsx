@@ -1,4 +1,5 @@
 import { label } from "./api";
+import {text, errorText} from './locale';
 import {
   useEffect,
   useRef,
@@ -20,7 +21,7 @@ export function Badge({ value }: { value: string }) {
 export function ErrorMessage({ message }: { message: string }) {
   return message ? (
     <div role="alert" className="error">
-      {message}
+      {errorText(message)}
     </div>
   ) : null;
 }
@@ -34,7 +35,7 @@ export function Field({
   const id = useId();
   return (
     <div className="field">
-      <label htmlFor={id}>{name}</label>
+      <label htmlFor={id}>{text(name)}</label>
       {isValidElement<{ id?: string }>(children)
         ? cloneElement(children, { id })
         : children}
@@ -47,7 +48,7 @@ export function Modal({
   children,
   size = "standard",
   description,
-  locale = 'en',
+  locale = 'tr',
 }: {
   title: string;
   size?: "standard" | "wide";
@@ -105,7 +106,7 @@ export function Modal({
       >
         <header>
           <div>
-            <span className="eyebrow">WORKBALANCE / {locale === 'tr' ? 'OPERASYONLAR' : 'OPERATIONS'}</span>
+            <span className="eyebrow">WORKBALANCE / OPERASYONLAR</span>
             <h2>{title}</h2>
             {description && (
               <p id={descriptionId} className="modal-context">
@@ -115,7 +116,7 @@ export function Modal({
           </div>
           <button
             className="icon-button"
-            aria-label={locale === 'tr' ? 'Pencereyi kapat' : 'Close dialog'}
+            aria-label="Pencereyi kapat"
             onClick={close}
           >
             <X size={20} />
@@ -124,7 +125,7 @@ export function Modal({
         <div
           className="modal-scroll"
           role="region"
-          aria-label={`${title} ${locale === 'tr' ? 'içeriği' : 'content'}`}
+          aria-label={`${title} içeriği`}
           tabIndex={0}
         >
           {children}

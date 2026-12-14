@@ -6,6 +6,6 @@ it('interprets the appointment in the site timezone and stores UTC',()=>{
   expect(formatTime('2026-11-12T06:00:00Z','Europe/Istanbul')).toContain('09:00');
 });
 it('rejects nonexistent and ambiguous local DST times',()=>{
-  expect(()=>zonedISO('2026-03-08T02:30','America/New_York')).toThrow(/does not exist/);
-  expect(()=>zonedISO('2026-11-01T01:30','America/New_York')).toThrow(/ambiguous/);
+  expect(()=>zonedISO('2026-03-08T02:30','America/New_York')).toThrow(/mevcut değil/);
+  expect(()=>zonedISO('2026-11-01T01:30','America/New_York')).toThrow(/belirsiz/);
 });

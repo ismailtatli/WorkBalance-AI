@@ -1,3 +1,4 @@
+import {text} from '../locale';
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Check, Plus, ShieldCheck } from "lucide-react";
 import { api, send, sendVersioned, label, type Row } from "../api";
@@ -148,7 +149,7 @@ export default function Configuration({
         for (const edge of edges) {
           if (!minutes[edge.from]) minutes[edge.from] = {};
           if (edge.to in minutes[edge.from])
-            throw new Error("Duplicate directed matrix edge.");
+            throw new Error("Aynı yöndeki yol süresi birden fazla tanımlanamaz.");
           minutes[edge.from][edge.to] = edge.minutes;
         }
         await api(
@@ -162,8 +163,8 @@ export default function Configuration({
       }
       onSave(
         kind === "plan"
-          ? "Planning confirmed; automatic dispatch and booking validation completed."
-          : kind === 'profile' ? 'Çalışma profili ve tatil onayları kaydedildi; etkilenen rezervasyonlar incelemeye alındı.' : ['availability','leave'].includes(kind) ? 'Takvim aralığı kaydedildi ve denetim geçmişine işlendi.' : "Scheduling configuration saved and audited.",
+          ? "Planlama onaylandı; otomatik atama ve rezervasyon doğrulaması tamamlandı."
+          : kind === 'profile' ? 'Çalışma profili ve tatil onayları kaydedildi; etkilenen rezervasyonlar incelemeye alındı.' : ['availability','leave'].includes(kind) ? 'Takvim aralığı kaydedildi ve denetim geçmişine işlendi.' : "Planlama yapılandırması kaydedildi ve denetim geçmişine işlendi.",
         result,
       );
     } catch (e) {
@@ -177,10 +178,9 @@ export default function Configuration({
       {kind === "cancel" && (
         <>
           <p className="help">
-            Cancel {record.reference} and release its active booking. Submitted
-            evidence must be reviewed first. This action is audited.
+            {record.reference} iş emrini ve etkin rezervasyonunu iptal etmek üzeresiniz. Önce gönderilmiş kanıtlar incelenmelidir. Bu işlem denetim geçmişine kaydedilir.
           </p>
-          <Field name="Work order cancellation reason">
+          <Field name="İş emri iptal gerekçesi">
             <textarea name="note" required minLength={10} maxLength={2000} />
           </Field>
         </>
@@ -192,12 +192,10 @@ export default function Configuration({
             <span>{record.site.timezone}</span>
           </div>
           <p className="help">
-            Use the customer-confirmed appointment window. Saving immediately
-            runs CP-SAT and books a safe selection. Missing or infeasible data
-            produces a reason-coded exception.
+            Müşterinin onayladığı randevu aralığını kullanın. Kaydetme, CP-SAT çözücüsünü çalıştırıp uygun atamayı rezerve eder. Eksik veya uygun olmayan bilgiler için gerekçeli istisna oluşturulur.
           </p>
           <div className="form-row">
-            <Field name="Appointment start">
+            <Field name="Randevu başlangıcı">
               <input
                 required
                 type="datetime-local"
@@ -208,7 +206,7 @@ export default function Configuration({
                 )}
               />
             </Field>
-            <Field name="Appointment end">
+            <Field name="Randevu bitişi">
               <input
                 required
                 type="datetime-local"
@@ -220,7 +218,7 @@ export default function Configuration({
               />
             </Field>
           </div>
-          <Field name="Service complexity context">
+          <Field name="Servis karmaşıklığı">
             <select
               name="service_complexity"
               defaultValue={record.service_complexity || "STANDARD"}
@@ -232,7 +230,7 @@ export default function Configuration({
               ))}
             </select>
           </Field>
-          <Field name="Service duration (minutes)">
+          <Field name="Servis süresi (dakika)">
             <input
               name="duration"
               required
@@ -243,11 +241,11 @@ export default function Configuration({
             />
           </Field>
           <fieldset>
-            <legend>Mandatory machine competencies</legend>
+            <legend>Zorunlu makine yetkinlikleri</legend>
             {record.requirements.map((r: Row) => (
               <Field
                 key={r.skill_id}
-                name={`${data.skills.find((s: Row) => s.id === r.skill_id)?.name || `Skill ${r.skill_id}`} · minimum level`}
+                name={`${text(data.skills.find((s: Row) => s.id === r.skill_id)?.name || `Beceri ${r.skill_id}`)} · asgari seviye`}
               >
                 <input
                   name={`level_${r.skill_id}`}
@@ -260,28 +258,27 @@ export default function Configuration({
               </Field>
             ))}
             {!record.requirements.length && (
-              <Field name="Required model skill">
+              <Field name="Zorunlu model becerisi">
                 <select name="skill_id" required>
-                  <option value="">Select skill</option>
+                  <option value="">Beceri seçin</option>
                   {data.skills.map((s: Row) => (
                     <option key={s.id} value={s.id}>
-                      {s.name}
+                      {text(s.name)}
                     </option>
                   ))}
                 </select>
               </Field>
             )}
             <p className="help">
-              Verified competency and valid certification are mandatory.
-              Planning cannot weaken the original requirements.
+              Doğrulanmış yetkinlik ve geçerli sertifika zorunludur. Planlama, özgün gereksinimleri azaltamaz.
             </p>
           </fieldset>
-          <h3>Required service checklist</h3>
+          <h3>Zorunlu servis kontrol listesi</h3>
           <ul className="checklist-readonly">
             {record.checklist.map((c: string) => (
-              <li key={c}>
+              <li key={text(c)}>
                 <ShieldCheck size={15} />
-                {c}
+                {text(c)}
               </li>
             ))}
           </ul>
@@ -391,11 +388,9 @@ export default function Configuration({
       {kind === "certificate" && (
         <>
           <p className="help">
-            {record.name} · All expiry times use {record.timezone}. Verification
-            is recorded against your manager account. Qualification changes are
-            saved immediately; affected bookings require manager review.
+            {record.name} · Tüm son geçerlilik zamanlarının saat dilimi: {record.timezone}. Doğrulama, yönetici hesabınızla kaydedilir. Yeterlilik değişiklikleri hemen kaydedilir; etkilenen rezervasyonlar yönetici incelemesi gerektirir.
           </p>
-          <Field name="Machine skill">
+          <Field name="Makine becerisi">
             <select
               value={selectedSkill}
               onChange={(e) => setSelectedSkill(e.target.value)}
@@ -403,13 +398,13 @@ export default function Configuration({
             >
               {data.skills.map((s: Row) => (
                 <option key={s.id} value={s.id}>
-                  {s.name}
+                  {text(s.name)}
                 </option>
               ))}
             </select>
           </Field>
           <div className="form-stack" key={selectedSkill}>
-            <Field name="Competency level">
+            <Field name="Yetkinlik seviyesi">
               <input
                 name="level"
                 type="number"
@@ -419,23 +414,23 @@ export default function Configuration({
                 defaultValue={existingSkill?.level || 1}
               />
             </Field>
-            <Field name="Verification">
+            <Field name="Doğrulama">
               <select
                 name="verified"
                 defaultValue={String(!!existingSkill?.verified_by)}
               >
-                <option value="false">Unverified</option>
-                <option value="true">Verified by manager</option>
+                <option value="false">Doğrulanmadı</option>
+                <option value="true">Yönetici doğruladı</option>
               </select>
             </Field>
-            <Field name="Certificate reference">
+            <Field name="Sertifika referansı">
               <input
                 name="certification"
                 maxLength={160}
                 defaultValue={existingSkill?.certification || ""}
               />
             </Field>
-            <Field name="Certificate valid until">
+            <Field name="Sertifika son geçerlilik tarihi">
               <input
                 name="valid_until"
                 type="datetime-local"
@@ -468,12 +463,12 @@ export default function Configuration({
       )}
       {kind === "skill" && (
         <>
-          <Field name="Skill name">
+          <Field name="Beceri adı">
             <input name="name" minLength={3} maxLength={120} required />
           </Field>
-          <Field name="Machine model">
+          <Field name="Makine modeli">
             <select name="model_id" required>
-              <option value="">Select a model</option>
+              <option value="">Model seçin</option>
               {data.models.map((m: Row) => (
                 <option key={m.id} value={m.id}>
                   {m.name}
@@ -485,34 +480,34 @@ export default function Configuration({
       )}
       {kind === "locations" && (
         <>
-          <Field name="Site">
+          <Field name="Tesis">
             <select
               value={selectedSite}
               onChange={(e) => setSelectedSite(e.target.value)}
             >
               {data.sites.map((s: Row) => (
                 <option key={s.id} value={s.id}>
-                  {s.name}
+                  {text(s.name)}
                 </option>
               ))}
             </select>
           </Field>
           <div key={selectedSite} className="form-stack">
-            <Field name="Location code">
+            <Field name="Konum kodu">
               <input
                 name="location_code"
                 required
                 defaultValue={site.location_code || ""}
               />
             </Field>
-            <Field name="Site timezone">
+            <Field name="Tesis saat dilimi">
               <input
                 name="timezone"
                 required
                 defaultValue={site.timezone || "Europe/Istanbul"}
               />
             </Field>
-            <Field name="Service region">
+            <Field name="Hizmet bölgesi">
               <input
                 name="service_region"
                 required
@@ -521,19 +516,16 @@ export default function Configuration({
             </Field>
           </div>
           <p className="help">
-            The location code must have directed entries in the published travel
-            matrix. Missing directions are safely excluded.
+            Konum kodunun yayımlanmış yol süresi matrisinde yönlü kayıtları olmalıdır. Eksik yönler güvenli biçimde kapsam dışında tutulur.
           </p>
         </>
       )}
       {kind === "matrix" && (
         <>
           <p className="help">
-            Publish a new immutable version. Every direction is independent; use
-            synthetic estimated minutes, never label these values as measured
-            driving time.
+            Yeni ve değiştirilemez bir sürüm yayımlayın. Her yön bağımsızdır; sentetik tahmini dakika değerleri kullanın. Bunlar ölçülmüş sürüş süreleri değildir.
           </p>
-          <Field name="Matrix version">
+          <Field name="Matris sürümü">
             <input
               name="version"
               required
@@ -542,18 +534,18 @@ export default function Configuration({
               placeholder="synthetic-directed-v2"
             />
           </Field>
-          <Field name="Estimation description">
+          <Field name="Tahmin açıklaması">
             <textarea
               name="description"
               required
               minLength={10}
               maxLength={300}
-              defaultValue="SYNTHETIC DATA: deterministic directed estimated travel minutes."
+              defaultValue="SENTETİK VERİ: tekrarlanabilir, yönlü tahmini yol süreleri (dakika)."
             />
           </Field>
           {edges.map((edge, i) => (
             <div className="matrix-edge" key={i}>
-              <Field name={`Origin ${i + 1}`}>
+              <Field name={`Başlangıç ${i + 1}`}>
                 <input
                   required
                   value={edge.from}
@@ -566,7 +558,7 @@ export default function Configuration({
                   }
                 />
               </Field>
-              <Field name={`Destination ${i + 1}`}>
+              <Field name={`Varış ${i + 1}`}>
                 <input
                   required
                   value={edge.to}
@@ -579,7 +571,7 @@ export default function Configuration({
                   }
                 />
               </Field>
-              <Field name={`Minutes ${i + 1}`}>
+              <Field name={`Dakika ${i + 1}`}>
                 <input
                   type="number"
                   min={0}
@@ -600,7 +592,7 @@ export default function Configuration({
                 className="text-button danger"
                 onClick={() => setEdges(edges.filter((_, n) => n !== i))}
               >
-                Remove
+                Kaldır
               </button>
             </div>
           ))}
@@ -612,21 +604,21 @@ export default function Configuration({
             }
           >
             <Plus size={15} />
-            Add directed estimate
+            Yönlü yol süresi ekle
           </button>
         </>
       )}
       <ErrorMessage message={error} />
       <button className="primary full" disabled={busy}>
         {busy
-          ? "Validating…"
+          ? "Doğrulanıyor…"
           : kind === "plan"
-            ? "Confirm & automatically dispatch"
+            ? "Onayla ve otomatik ata"
             : kind === "matrix"
-              ? "Publish matrix version"
+              ? "Matris sürümünü yayımla"
               : kind === "cancel"
-                ? "Cancel work order"
-                : kind === 'profile' ? 'Çalışma profilini kaydet' : kind === 'availability' ? 'Uygunluk aralığını kaydet' : kind === 'leave' ? 'İzni kaydet' : "Save configuration"}
+                ? "İş emrini iptal et"
+                : kind === 'profile' ? 'Çalışma profilini kaydet' : kind === 'availability' ? 'Uygunluk aralığını kaydet' : kind === 'leave' ? 'İzni kaydet' : "Yapılandırmayı kaydet"}
         <Check size={15} />
       </button>
     </form>

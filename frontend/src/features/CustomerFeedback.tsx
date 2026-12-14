@@ -1,3 +1,4 @@
+import {number} from '../locale';
 import { useEffect, useState } from "react";
 import { api, send, type Row } from "../api";
 import { Field, ErrorMessage, Modal, Badge } from "../components";
@@ -28,22 +29,21 @@ export default function CustomerFeedback() {
     <section className="panel customer-feedback">
       <div className="panel-heading">
         <div>
-          <h2>Verified service & optional feedback</h2>
+          <h2>Doğrulanmış servisler ve isteğe bağlı geri bildirim</h2>
           <p>
-            Only your organization’s manager-verified visits appear here.
-            Feedback is optional and separate from private technician reporting.
+            Burada yalnızca kurumunuza ait, yönetici tarafından doğrulanmış ziyaretler görünür. Geri bildirim isteğe bağlıdır ve özel teknisyen raporlarından ayrıdır.
           </p>
         </div>
       </div>
       <ErrorMessage message={error} />
       {!loaded && (
         <div className="empty" role="status">
-          Loading verified service history…
+          Doğrulanmış servis geçmişi yükleniyor…
         </div>
       )}
       {loaded && !items.length && (
         <div className="empty">
-          No verified visits are ready for customer feedback.
+          Geri bildirim verilebilecek doğrulanmış ziyaret yok.
         </div>
       )}
       {items.length > 0 && (
@@ -51,10 +51,10 @@ export default function CustomerFeedback() {
           <table>
             <thead>
               <tr>
-                <th>WORK ORDER</th>
-                <th>MACHINE / SERVICE</th>
-                <th>VERIFIED OUTCOME</th>
-                <th>YOUR FEEDBACK</th>
+                <th>İŞ EMRİ</th>
+                <th>MAKİNE / SERVİS</th>
+                <th>DOĞRULANMIŞ SONUÇ</th>
+                <th>GERİ BİLDİRİMİNİZ</th>
               </tr>
             </thead>
             <tbody>
@@ -70,7 +70,7 @@ export default function CustomerFeedback() {
                   </td>
                   <td>
                     {v.feedback ? (
-                      `${v.feedback.rating} / 5 · Submitted`
+                      `${number(v.feedback.rating)} / 5 · Gönderildi`
                     ) : (
                       <button
                         className="text-button"
@@ -79,7 +79,7 @@ export default function CustomerFeedback() {
                           setError("");
                         }}
                       >
-                        Provide optional feedback
+                        İsteğe bağlı geri bildirim ver
                       </button>
                     )}
                   </td>
@@ -91,7 +91,7 @@ export default function CustomerFeedback() {
       )}
       {selected && (
         <Modal
-          title={`Customer feedback · ${selected.work_order_reference}`}
+          title={`Müşteri geri bildirimi · ${selected.work_order_reference}`}
           close={() => setSelected(null)}
         >
           <form
@@ -119,12 +119,11 @@ export default function CustomerFeedback() {
             }}
           >
             <p className="help">
-              Authenticated feedback is optional. One submission per visit is
-              retained as evidence and cannot be silently overwritten.
+              Kimliği doğrulanmış geri bildirim isteğe bağlıdır. Ziyaret başına tek gönderim kanıt olarak saklanır ve üzerine yazılamaz.
             </p>
-            <Field name="Customer rating">
+            <Field name="Müşteri değerlendirmesi">
               <select name="rating" required>
-                <option value="">Select a rating</option>
+                <option value="">Değerlendirme seçin</option>
                 {[1, 2, 3, 4, 5].map((v) => (
                   <option key={v} value={v}>
                     {v} / 5
@@ -132,12 +131,12 @@ export default function CustomerFeedback() {
                 ))}
               </select>
             </Field>
-            <Field name="Optional comment">
+            <Field name="İsteğe bağlı yorum">
               <textarea name="comment" maxLength={1000} />
             </Field>
             <ErrorMessage message={error} />
             <button className="primary" disabled={busy}>
-              Submit customer feedback
+              Müşteri geri bildirimini gönder
             </button>
           </form>
         </Modal>

@@ -23,7 +23,7 @@ def login(data: s.Login, request: Request, response: Response, db: DBSession = D
             attempt = m.LoginAttempt(key=key, failures=0)
             db.add(attempt)
         if attempt.blocked_until and attempt.blocked_until > m.now():
-            raise HTTPException(429, 'Too many sign-in attempts. Try again in 15 minutes.')
+            raise HTTPException(429, "Çok fazla giriş denemesi yapıldı. 15 dakika sonra yeniden deneyin.")
         if attempt.blocked_until:
             attempt.failures = 0
             attempt.blocked_until = None
@@ -36,7 +36,7 @@ def login(data: s.Login, request: Request, response: Response, db: DBSession = D
             if attempt.failures >= 10:
                 attempt.blocked_until = m.now() + timedelta(minutes=15)
         db.commit()
-        raise HTTPException(401, 'Email or password is incorrect.')
+        raise HTTPException(401, "E-posta veya parola yanlış.")
     for attempt in attempts:
         attempt.failures = 0
     create_session(db, user, response)

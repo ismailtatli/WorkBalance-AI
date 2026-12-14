@@ -1,3 +1,4 @@
+import {text} from '../locale';
 import { useEffect, useState, type FormEvent } from "react";
 import { api, send, type Row } from "../api";
 import { Field, ErrorMessage, Badge } from "../components";
@@ -36,7 +37,7 @@ export default function ReportAccess() {
         "/report-access/" + kind,
         send(kind === "teams" ? "POST" : "PUT", values),
       );
-      setNotice("Explicit reporting scope saved and audited.");
+      setNotice("Açık raporlama kapsamı kaydedildi ve denetim geçmişine işlendi.");
       setRevision((v) => v + 1);
       form.reset();
     } catch (e) {
@@ -51,7 +52,7 @@ export default function ReportAccess() {
     try {
       await api(path, { method: "DELETE" });
       setNotice(
-        "Reporting scope revoked. Existing snapshots now require a current valid grant.",
+        "Raporlama kapsamı kaldırıldı. Mevcut anlık görüntüler için güncel ve geçerli erişim izni gerekir.",
       );
       setRevision((v) => v + 1);
     } catch (e) {
@@ -61,22 +62,20 @@ export default function ReportAccess() {
     }
   }
   const account = (id: number) =>
-    data?.accounts.find((a: Row) => a.id === id)?.name || `User #${id}`;
+    data?.accounts.find((a: Row) => a.id === id)?.name || `Kullanıcı #${id}`;
   const technician = (id: number) =>
     data?.technicians.find((a: Row) => a.id === id)?.name ||
-    `Technician #${id}`;
+    `Teknisyen #${id}`;
   const team = (id: number) =>
-    data?.teams.find((a: Row) => a.id === id)?.name || `Team #${id}`;
+    data?.teams.find((a: Row) => a.id === id)?.name || `Ekip #${id}`;
   return (
     <div className="analytics-workspace">
       <section className="privacy-strip">
         <ShieldCheck size={20} />
         <div>
-          <strong>Explicit report permissions</strong>
+          <strong>Açık rapor izinleri</strong>
           <p>
-            Managing access does not grant private report visibility.
-            Administrators need subject-specific grants; service managers need
-            team membership.
+            Erişim yönetimi, özel raporları görme yetkisi sağlamaz. Sistem yöneticileri için teknisyene özel izin, servis yöneticileri için ekip üyeliği gerekir.
           </p>
         </div>
       </section>
@@ -88,15 +87,14 @@ export default function ReportAccess() {
       )}
       {!data && !error && (
         <div className="panel empty" role="status">
-          Loading report access settings…
+          Rapor erişim ayarları yükleniyor…
         </div>
       )}
       {!data && error && (
         <section className="panel empty">
-          <h2>Permission required</h2>
+          <h2>Erişim izni gerekli</h2>
           <p>
-            The explicit MANAGE_REPORT_ACCESS permission is required to manage
-            these settings.
+            Bu ayarları yönetmek için açık MANAGE_REPORT_ACCESS izni gerekir.
           </p>
         </section>
       )}
@@ -105,30 +103,30 @@ export default function ReportAccess() {
           <div className="access-form-grid">
             <section className="panel">
               <div className="panel-heading">
-                <h2>Create service team</h2>
+                <h2>Servis ekibi oluştur</h2>
               </div>
               <form
                 className="configuration-body form-stack"
                 onSubmit={(e) => submit(e, "teams")}
               >
-                <Field name="Team name">
+                <Field name="Ekip adı">
                   <input name="name" required minLength={3} maxLength={120} />
                 </Field>
                 <button className="primary" disabled={busy}>
                   <Plus size={15} />
-                  Create team
+                  Ekip oluştur
                 </button>
               </form>
             </section>
             <section className="panel">
               <div className="panel-heading">
-                <h2>Assign technician to a team</h2>
+                <h2>Teknisyeni ekibe ata</h2>
               </div>
               <form
                 className="configuration-body form-stack"
                 onSubmit={(e) => submit(e, "members")}
               >
-                <Field name="Team technician">
+                <Field name="Ekip teknisyeni">
                   <select name="technician_id" required>
                     {data.technicians.map((t: Row) => (
                       <option key={t.id} value={t.id}>
@@ -137,17 +135,17 @@ export default function ReportAccess() {
                     ))}
                   </select>
                 </Field>
-                <Field name="Technician team">
+                <Field name="Teknisyenin ekibi">
                   <select name="team_id" required>
                     {data.teams.map((t: Row) => (
                       <option key={t.id} value={t.id}>
-                        {t.name}
+                        {text(t.name)}
                       </option>
                     ))}
                   </select>
                 </Field>
                 <button className="primary" disabled={busy}>
-                  Assign technician
+                  Teknisyeni ata
                 </button>
               </form>
             </section>
@@ -155,13 +153,13 @@ export default function ReportAccess() {
           <div className="access-form-grid">
             <section className="panel">
               <div className="panel-heading">
-                <h2>Service manager team scope</h2>
+                <h2>Servis yöneticisinin ekip kapsamı</h2>
               </div>
               <form
                 className="configuration-body form-stack"
                 onSubmit={(e) => submit(e, "managers")}
               >
-                <Field name="Service manager">
+                <Field name="Servis yöneticisi">
                   <select name="manager_id" required>
                     {data.accounts
                       .filter((a: Row) => a.role === "SERVICE_MANAGER")
@@ -172,30 +170,30 @@ export default function ReportAccess() {
                       ))}
                   </select>
                 </Field>
-                <Field name="Manager team">
+                <Field name="Yöneticinin ekibi">
                   <select name="team_id" required>
                     {data.teams.map((t: Row) => (
                       <option key={t.id} value={t.id}>
-                        {t.name}
+                        {text(t.name)}
                       </option>
                     ))}
                   </select>
                 </Field>
                 <PermissionFields />
                 <button className="primary" disabled={busy}>
-                  Save manager scope
+                  Yönetici kapsamını kaydet
                 </button>
               </form>
             </section>
             <section className="panel">
               <div className="panel-heading">
-                <h2>Explicit administrator subject grant</h2>
+                <h2>Sistem yöneticisine teknisyen bazlı açık izin</h2>
               </div>
               <form
                 className="configuration-body form-stack"
                 onSubmit={(e) => submit(e, "administrator-grants")}
               >
-                <Field name="Administrator">
+                <Field name="Sistem yöneticisi">
                   <select name="user_id" required>
                     {data.accounts
                       .filter((a: Row) => a.role === "ADMINISTRATOR")
@@ -206,7 +204,7 @@ export default function ReportAccess() {
                       ))}
                   </select>
                 </Field>
-                <Field name="Report subject">
+                <Field name="Raporlanan teknisyen">
                   <select name="technician_id" required>
                     {data.technicians.map((t: Row) => (
                       <option key={t.id} value={t.id}>
@@ -215,14 +213,14 @@ export default function ReportAccess() {
                     ))}
                   </select>
                 </Field>
-                <Field name="Read private reports">
+                <Field name="Özel raporları oku">
                   <select name="can_read" defaultValue="false">
-                    <option value="false">Not granted / revoke</option>
-                    <option value="true">Explicitly granted</option>
+                    <option value="false">İzin verilmedi / kaldır</option>
+                    <option value="true">Açık izin verildi</option>
                   </select>
                 </Field>
                 <PermissionFields />
-                <Field name="Grant reason">
+                <Field name="İzin gerekçesi">
                   <textarea
                     name="reason"
                     required
@@ -231,37 +229,37 @@ export default function ReportAccess() {
                   />
                 </Field>
                 <button className="primary" disabled={busy}>
-                  Record explicit grant
+                  Açık izni kaydet
                 </button>
               </form>
             </section>
           </div>
           <section className="panel">
             <div className="panel-heading">
-              <h2>Current reporting scope</h2>
+              <h2>Güncel raporlama kapsamı</h2>
             </div>
             <div className="table-scroll">
               <table>
                 <thead>
                   <tr>
-                    <th>ACCOUNT / TECHNICIAN</th>
-                    <th>TEAM / SUBJECT</th>
-                    <th>REPORT READ</th>
-                    <th>EVIDENCE / EXPORT</th>
-                    <th>ACTION</th>
+                    <th>HESAP / TEKNİSYEN</th>
+                    <th>EKİP / TEKNİSYEN</th>
+                    <th>RAPOR OKUMA</th>
+                    <th>KANIT / DIŞA AKTARMA</th>
+                    <th>İŞLEM</th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.managers.map((r: Row) => (
                     <tr key={`m${r.manager_id}-${r.team_id}`}>
                       <td>{account(r.manager_id)}</td>
-                      <td>{team(r.team_id)}</td>
+                      <td>{text(team(r.team_id))}</td>
                       <td>
                         <Badge value="GRANTED" />
                       </td>
                       <td>
-                        {r.can_view_evidence ? "Evidence" : "No evidence"} ·{" "}
-                        {r.can_export ? "Export" : "No export"}
+                        {r.can_view_evidence ? "Kanıt" : "Kanıt izni yok"} ·{" "}
+                        {r.can_export ? "Dışa aktarma" : "Dışa aktarma izni yok"}
                       </td>
                       <td>
                         <button
@@ -273,7 +271,7 @@ export default function ReportAccess() {
                             )
                           }
                         >
-                          Revoke manager scope
+                          Yönetici kapsamını kaldır
                         </button>
                       </td>
                     </tr>
@@ -281,9 +279,9 @@ export default function ReportAccess() {
                   {data.members.map((r: Row) => (
                     <tr key={`t${r.technician_id}-${r.team_id}`}>
                       <td>{technician(r.technician_id)}</td>
-                      <td>{team(r.team_id)}</td>
-                      <td>Subject membership</td>
-                      <td>Team policy</td>
+                      <td>{text(team(r.team_id))}</td>
+                      <td>Teknisyen üyeliği</td>
+                      <td>Ekip politikası</td>
                       <td>
                         <button
                           className="text-button danger"
@@ -294,7 +292,7 @@ export default function ReportAccess() {
                             )
                           }
                         >
-                          Remove membership
+                          Üyeliği kaldır
                         </button>
                       </td>
                     </tr>
@@ -307,10 +305,10 @@ export default function ReportAccess() {
                         <Badge value={r.can_read ? "GRANTED" : "REVOKED"} />
                       </td>
                       <td>
-                        {r.can_view_evidence ? "Evidence" : "No evidence"} ·{" "}
-                        {r.can_export ? "Export" : "No export"}
+                        {r.can_view_evidence ? "Kanıt" : "Kanıt izni yok"} ·{" "}
+                        {r.can_export ? "Dışa aktarma" : "Dışa aktarma izni yok"}
                       </td>
-                      <td>Use the explicit grant form to revise or revoke.</td>
+                      <td>Değiştirmek veya kaldırmak için açık izin formunu kullanın.</td>
                     </tr>
                   ))}
                 </tbody>
@@ -325,16 +323,16 @@ export default function ReportAccess() {
 function PermissionFields() {
   return (
     <div className="form-row">
-      <Field name="View frozen evidence">
+      <Field name="Dondurulmuş kanıtları görüntüle">
         <select name="can_view_evidence" defaultValue="false">
-          <option value="false">Not granted</option>
-          <option value="true">Granted</option>
+          <option value="false">İzin verilmedi</option>
+          <option value="true">İzin verildi</option>
         </select>
       </Field>
-      <Field name="Export private reports">
+      <Field name="Özel raporları dışa aktar">
         <select name="can_export" defaultValue="false">
-          <option value="false">Not granted</option>
-          <option value="true">Granted</option>
+          <option value="false">İzin verilmedi</option>
+          <option value="true">İzin verildi</option>
         </select>
       </Field>
     </div>

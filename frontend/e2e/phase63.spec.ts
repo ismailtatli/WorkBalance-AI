@@ -12,18 +12,18 @@ async function login(page: Page, email: string) {
     expect(logout.status()).toBe(204);
   }
   await page.goto('/');
-  await page.getByLabel('Email address').fill(email);
-  await page.getByLabel('Password', {exact: true}).fill(password);
-  await page.getByRole('button', {name: 'Sign in', exact: true}).click();
+  await page.getByLabel("E-posta adresi").fill(email);
+  await page.getByLabel("Parola", {exact: true}).fill(password);
+  await page.getByRole('button', {name: "Giriş yap", exact: true}).click();
   await expect(page.locator('nav button[aria-current=page]')).toHaveCount(1);
 }
 async function nav(page: Page, name: string) {
-  const toggle = page.getByRole('button', {name: 'Toggle navigation'});
+  const toggle = page.getByRole('button', {name: "Menüyü aç veya kapat"});
   if (await toggle.isVisible()) await toggle.click();
   await page.locator('nav').getByRole('button', {name: new RegExp(`^${name}(?: \\d+)?$`)}).click();
   // Scheduling retains its previous rows during refresh. Open records only
   // after a completed explicit refresh, so their version comes from this view.
-  const refresh = page.getByRole('button', {name: 'Refresh', exact: true});
+  const refresh = page.getByRole('button', {name: "Yenile", exact: true});
   await expect(refresh).toBeEnabled();
   await response(page, 'GET', '/api/visits', () => refresh.click());
   await expect(refresh).toBeEnabled();
@@ -85,18 +85,18 @@ async function fixture(page: Page, info: TestInfo, overnight: boolean) {
   return {calendar, order, technicians, day, next, start: day+(overnight ? 'T23:30' : 'T09:00'), end: (overnight ? next : day)+(overnight ? 'T00:30' : 'T12:00')};
 }
 async function planInBrowser(page: Page, f: Awaited<ReturnType<typeof fixture>>) {
-  await nav(page, 'Intelligent dispatch');
-  await page.getByRole('row').filter({hasText: f.order.reference}).getByRole('button', {name: 'Plan & auto-dispatch'}).click();
+  await nav(page, "Akıllı atama");
+  await page.getByRole('row').filter({hasText: f.order.reference}).getByRole('button', {name: "Planla ve otomatik ata"}).click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Appointment start', {exact: true}).fill(f.start);
-  await dialog.getByLabel('Appointment end', {exact: true}).fill(f.end);
-  const result = await response(page, 'PUT', `/api/work-orders/${f.order.id}/planning`, () => dialog.getByRole('button', {name: 'Confirm & automatically dispatch'}).click());
-  await expect(page.getByRole('dialog', {name: `Dispatch run #${result.id}`, exact: true})).toBeVisible();
+  await dialog.getByLabel("Randevu başlangıcı", {exact: true}).fill(f.start);
+  await dialog.getByLabel("Randevu bitişi", {exact: true}).fill(f.end);
+  const result = await response(page, 'PUT', `/api/work-orders/${f.order.id}/planning`, () => dialog.getByRole('button', {name: "Onayla ve otomatik ata"}).click());
+  await expect(page.getByRole('dialog', {name: `Atama çalıştırması #${result.id}`, exact: true})).toBeVisible();
   return result;
 }
 async function openVisit(page: Page, reference: string) {
-  await nav(page, 'Visit verification');
-  await page.getByRole('row').filter({hasText: reference}).getByRole('button', {name: 'Open visit', exact: true}).click();
+  await nav(page, "Ziyaret doğrulama");
+  await page.getByRole('row').filter({hasText: reference}).getByRole('button', {name: "Ziyareti aç", exact: true}).click();
   return page.getByRole('dialog');
 }
 async function extraContext(browser: Browser, page: Page, info: TestInfo) {
@@ -108,7 +108,7 @@ test('safe reassignment preserves the original on conflict and retains booking h
   await login(page, 'manager@workbalance.test');
   const booked = await planInBrowser(page, f);
   expect(booked.bookings).toHaveLength(1);
-  await page.getByRole('button', {name: 'Close dialog', exact: true}).click();
+  await page.getByRole('button', {name: "Pencereyi kapat", exact: true}).click();
   const original = (await api(page, 'GET', '/visits')).find((v: any) => v.work_order.id === f.order.id);
   const other = f.technicians.find(t => t.id !== original.booking.technician_id)!;
   const dialog = await openVisit(page, f.order.reference);
@@ -149,8 +149,8 @@ test('safe reassignment preserves the original on conflict and retains booking h
 });
 
 async function approve(page: Page, technician: any, dates: string[]) {
-  await nav(page, 'Skills & certifications');
-  await page.locator('article.technician-record').filter({hasText: technician.user.name}).getByRole('button', {name: 'Edit profile', exact: true}).click();
+  await nav(page, "Beceriler ve sertifikalar");
+  await page.locator('article.technician-record').filter({hasText: technician.user.name}).getByRole('button', {name: "Profili düzenle", exact: true}).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Tatil çalışma onayı tarihleri (YYYY-AA-GG)').fill(dates.join('\n'));
   await response(page, 'PUT', `/api/technicians/${technician.id}`, () => dialog.getByRole('button', {name: 'Çalışma profilini kaydet'}).click());
@@ -163,7 +163,7 @@ test('overnight holiday booking requires explicit permission and preserves depar
   const technician = f.technicians[0];
   const context = await extraContext(browser, page, info);
   try {
-    await nav(page, 'Availability');
+    await nav(page, "Uygunluk");
     await page.getByLabel('Tatil tarihleri (YYYY-AA-GG)').fill([...new Set([...f.calendar.holidays, f.next])].join('\n'));
     await response(page, 'PUT', '/api/scheduling/calendar', () => page.getByRole('button', {name: 'Tatil takvimini kaydet'}).click());
     const denied = await planInBrowser(page, f);
@@ -172,28 +172,28 @@ test('overnight holiday booking requires explicit permission and preserves depar
     const runDialog = page.getByRole('dialog');
     for (let i = 0; i < Math.ceil(denied.candidates.length / 20); i++) {
       if (await runDialog.getByText(technician.user.name, {exact: true}).isVisible()) break;
-      await runDialog.getByRole('button', {name: 'Next', exact: true}).click();
+      await runDialog.getByRole('button', {name: "Sonraki", exact: true}).click();
     }
     await expect(runDialog.getByText(technician.user.name, {exact: true})).toBeVisible();
-    await expect(page.getByRole('dialog')).toContainText('Tatil tarihinde çalışma onayı yok.');
-    await page.getByRole('button', {name: 'Close dialog', exact: true}).click();
+    await expect(page.getByRole('dialog')).toContainText('Servis veya yol aralığındaki tatil tarihi için açık çalışma onayı yok.');
+    await page.getByRole('button', {name: "Pencereyi kapat", exact: true}).click();
     await approve(page, technician, [f.next]);
     const booked = await planInBrowser(page, f);
     expect(booked.bookings).toHaveLength(1);
     const booking = booked.bookings[0];
     expect(localValue(booking.starts_at, timezone).slice(0,10)).toBe(f.day);
     expect(localValue(booking.ends_at, timezone).slice(0,10)).toBe(f.next);
-    await page.getByRole('button', {name: 'Close dialog', exact: true}).click();
+    await page.getByRole('button', {name: "Pencereyi kapat", exact: true}).click();
     const visit = (await api(page, 'GET', '/visits')).find((v: any) => v.booking.id === booking.id);
     await approve(page, technician, []);
     const tech = await context.newPage();
     await login(tech, technician.user.email);
-    await tech.getByRole('row').filter({hasText: f.order.reference}).getByRole('button', {name: 'Open visit', exact: true}).click();
-    await response(tech, 'POST', `/api/visits/${visit.id}/transition`, () => tech.getByRole('button', {name: 'Start travel', exact: true}).click(), 409);
+    await tech.getByRole('row').filter({hasText: f.order.reference}).getByRole('button', {name: "Ziyareti aç", exact: true}).click();
+    await response(tech, 'POST', `/api/visits/${visit.id}/transition`, () => tech.getByRole('button', {name: "Yola çık", exact: true}).click(), 409);
     await expect(tech.getByRole('alert')).toContainText('tatil');
     expect((await api(page, 'GET', `/visits/${visit.id}`)).booking.status).toBe('CONFIRMED');
     await approve(page, technician, [f.next]);
-    const started = await response(tech, 'POST', `/api/visits/${visit.id}/transition`, () => tech.getByRole('button', {name: 'Start travel', exact: true}).click());
+    const started = await response(tech, 'POST', `/api/visits/${visit.id}/transition`, () => tech.getByRole('button', {name: "Yola çık", exact: true}).click());
     expect(started.status).toBe('TRAVELING');
     await expect(tech.getByRole('region', {name: 'Güvenli atama değişikliği'})).toHaveCount(0);
     const evidence = started.events.find((e: any) => e.action === 'VISIT_TRAVELING').details.operational_evidence;

@@ -1,6 +1,7 @@
 """Transactional domain rules shared by HTTP routes and tests."""
 import uuid
 from fastapi import HTTPException
+from .turkish import text
 from sqlalchemy import select, func
 from . import models as m
 from .concurrency import INTERNAL, check_version
@@ -11,7 +12,7 @@ def audit(db, user, entity, action, details):
 
 def owned(entity, user):
     if not entity or (user.role == 'CUSTOMER' and entity.customer_id != user.customer_id):
-        raise HTTPException(404, 'Record not found.')
+        raise HTTPException(404, "Kayıt bulunamadı veya bu kayda erişiminiz yok.")
     return entity
 
 def validate_answers(template, answers, partial=False):
@@ -22,7 +23,7 @@ def validate_answers(template, answers, partial=False):
         value = answers.get(key)
         if value is None or value == '':
             if field['required'] and not partial:
-                raise HTTPException(422, f"{field['label']}: Bu alan zorunludur.")
+                raise HTTPException(422, f"{text(field['label'])}: Bu alan zorunludur.")
             continue
         kind = field['type']
         valid = ((kind == 'text' and isinstance(value, str) and len(value.strip()) > 0 and len(value) <= 2000)
@@ -30,7 +31,7 @@ def validate_answers(template, answers, partial=False):
                  or (kind == 'boolean' and type(value) is bool)
                  or (kind == 'select' and isinstance(value, str) and value in field['options']))
         if not valid:
-            raise HTTPException(422, f"{field['label']}: Geçerli bir yanıt girin.")
+            raise HTTPException(422, f"{text(field['label'])}: Geçerli bir yanıt girin.")
 
 REQUEST_FIELDS = ('summary', 'description', 'customer_urgency', 'answers', 'service_type',
     'contact_name', 'contact_email', 'contact_phone', 'preferred_start', 'preferred_end')
@@ -168,13 +169,13 @@ def update_order(db, user, order_id, data, precondition=INTERNAL):
     scheduling_lock(db)
     order = db.scalar(select(m.WorkOrder).where(m.WorkOrder.id == order_id).with_for_update().execution_options(populate_existing=True))
     if not order:
-        raise HTTPException(404, 'Work order not found.')
+        raise HTTPException(404, "İş emri bulunamadı.")
     if data.status == order.status:
         return order
     check_version(order, precondition)
     allowed = {'OPEN': {'ON_HOLD', 'CANCELLED'}, 'ON_HOLD': {'OPEN', 'CANCELLED'}, 'CANCELLED': set()}
     if data.status not in allowed.get(order.status, set()):
-        raise HTTPException(409, 'This work order transition is not allowed.')
+        raise HTTPException(409, "Bu iş emri durum geçişine izin verilmiyor.")
     previous = order.status
     order.status = data.status
     audit(db, user, order, 'WORK_ORDER_STATUS_CHANGED', {'from': previous, 'to': data.status, 'note': data.note})

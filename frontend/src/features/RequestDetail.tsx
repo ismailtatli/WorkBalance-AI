@@ -1,3 +1,4 @@
+import {text, number} from '../locale';
 import { useEffect, useState, type FormEvent } from "react";
 import { api, sendVersioned, type Row, type TemplateField } from "../api";
 import { Badge, ErrorMessage, Field, Modal, priorities } from "../components";
@@ -99,7 +100,7 @@ export default function RequestDetail({
               <dd>{formatTime(detail.created_at, detail.site_timezone)}</dd>
               <dt>Form</dt>
               <dd>
-                {detail.template_snapshot.name} · v
+                {text(detail.template_snapshot.name)} · v
                 {detail.template_snapshot.version}
               </dd>
               <dt>Servis türü</dt><dd>{detail.service_type ? label(detail.service_type) : 'Eski kayıtta belirtilmemiş'}</dd>
@@ -111,13 +112,13 @@ export default function RequestDetail({
             <dl className="detail-grid">
               {detail.template_snapshot.fields.map((f: TemplateField) => (
                 <div className="dl-row" key={f.key}>
-                  <dt>{f.label}</dt>
+                  <dt>{text(f.label)}</dt>
                   <dd>
                     {typeof detail.answers[f.key] === "boolean"
                       ? detail.answers[f.key]
                         ? "Evet"
                         : "Hayır"
-                      : (detail.answers[f.key] ?? "Belirtilmedi")}
+                      : (typeof detail.answers[f.key] === "number" ? number(detail.answers[f.key]) : detail.answers[f.key] ?? "Belirtilmedi")}
                   </dd>
                 </div>
               ))}

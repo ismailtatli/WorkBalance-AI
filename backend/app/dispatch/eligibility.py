@@ -11,7 +11,7 @@ def booking_duty_interval(db, booking):
     technician = db.get(m.TechnicianProfile, booking.technician_id)
     shift = working_interval_for(technician, booking.starts_at)
     if not shift:
-        raise HTTPException(409, 'Review the confirmed booking working hours before recording leave.')
+        raise HTTPException(409, "İzin kaydetmeden önce onaylı rezervasyonun çalışma saatlerini inceleyin.")
     peers = list(db.scalars(select(m.Booking).where(m.Booking.technician_id == technician.id,
         m.Booking.id != booking.id, m.Booking.status.in_(['CONFIRMED', 'COMPLETED']),
         m.Booking.starts_at < shift[1], m.Booking.ends_at > shift[0])))
@@ -22,7 +22,7 @@ def booking_duty_interval(db, booking):
     inbound = adapter.minutes(effective_booking_location(db, previous) if previous else technician.base_location, location)
     outbound = adapter.minutes(location, effective_booking_location(db, following) if following else technician.base_location)
     if inbound is None or outbound is None:
-        raise HTTPException(409, 'Review the confirmed booking travel data before recording leave.')
+        raise HTTPException(409, "İzin kaydetmeden önce onaylı rezervasyonun yol süresi verilerini inceleyin.")
     return booking.starts_at - timedelta(minutes=inbound), booking.ends_at + timedelta(minutes=outbound)
 
 

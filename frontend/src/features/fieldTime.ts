@@ -3,12 +3,12 @@ export const formatTime = (
   timezone = "Europe/Istanbul",
 ) =>
   value
-    ? new Intl.DateTimeFormat("en-GB", {
+    ? new Intl.DateTimeFormat("tr-TR", {
         timeZone: timezone,
         dateStyle: "medium",
         timeStyle: "short",
       }).format(new Date(value))
-    : "Not configured";
+    : "Belirtilmedi";
 
 export const calendarTime = (value: string | null, timezone = 'Europe/Istanbul') => value
   ? new Intl.DateTimeFormat('tr-TR', {timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit',
@@ -41,7 +41,7 @@ export function zonedISO(value: string, timezone: string) {
     !Number.isFinite(stamp) ||
     localValue(new Date(stamp).toISOString(), timezone) !== value
   )
-    throw new Error("This local time does not exist in the selected timezone.");
+    throw new Error("Seçilen yerel saat bu saat diliminde mevcut değil.");
   // Reject ambiguous local times rather than selecting a DST fold implicitly.
   if (
     [stamp - 3600000, stamp + 3600000].some(
@@ -49,7 +49,7 @@ export function zonedISO(value: string, timezone: string) {
     )
   )
     throw new Error(
-      "This local time is ambiguous because of daylight saving time.",
+      "Seçilen yerel saat, yaz saati geçişi nedeniyle belirsiz.",
     );
   return new Date(stamp).toISOString();
 }

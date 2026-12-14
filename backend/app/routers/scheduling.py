@@ -24,7 +24,7 @@ field_access = roles('ADMINISTRATOR', 'SERVICE_MANAGER', 'TECHNICIAN')
 def exists(db, cls, id):
     obj = db.get(cls, id, populate_existing=True)
     if not obj:
-        raise HTTPException(404, 'Record not found.')
+        raise HTTPException(404, "Kayıt bulunamadı veya bu kayda erişiminiz yok.")
     return obj
 
 
@@ -56,7 +56,7 @@ def add_technician(data: s.TechnicianCreate, user=Depends(staff), db: Session = 
     scheduling_lock(db)
     account = exists(db, m.User, data.user_id)
     if account.role != 'TECHNICIAN' or not account.active:
-        raise HTTPException(422, 'Select an active technician account.')
+        raise HTTPException(422, "Etkin bir teknisyen hesabı seçin.")
     return save(db, user, m.TechnicianProfile(), data.model_dump(), 'TECHNICIAN_CREATED')
 
 @router.put('/technicians/{id}')
@@ -145,14 +145,14 @@ def add_leave(id: int, data: s.LeaveInput, user=Depends(staff), db: Session = De
     for booking in db.scalars(select(m.Booking).where(m.Booking.technician_id == id, m.Booking.status == 'CONFIRMED')):
         duty_start, duty_end = booking_duty_interval(db, booking)
         if overlaps(duty_start, duty_end, data.starts_at, data.ends_at):
-            raise HTTPException(409, 'Cancel or reassign the confirmed booking before recording leave that overlaps service or travel.')
+            raise HTTPException(409, "Servis veya yol süresiyle çakışan izni kaydetmeden önce onaylı rezervasyonu iptal edin veya güvenli biçimde yeniden atayın.")
     return save(db, user, m.TechnicianLeave(technician_id=id), data.model_dump(), 'LEAVE_ADDED')
 
 @router.delete('/availability/{id}', status_code=204)
 def delete_availability(id: int, user=Depends(staff), db: Session = Depends(get_db)):
     scheduling_lock(db); record = exists(db, m.Availability, id)
     if db.scalar(select(m.Booking.id).where(m.Booking.technician_id == record.technician_id, m.Booking.status == 'CONFIRMED', m.Booking.starts_at < record.ends_at, m.Booking.ends_at > record.starts_at)):
-        raise HTTPException(409, 'This interval supports a confirmed booking. Cancel or reassign it first.')
+        raise HTTPException(409, "Bu aralık onaylı bir rezervasyonda kullanılıyor. Önce rezervasyonu iptal edin veya yeniden atayın.")
     audit(db, user, record, 'AVAILABILITY_REMOVED', {}); db.delete(record); db.commit()
 
 @router.delete('/leave/{id}', status_code=204)
@@ -199,18 +199,18 @@ def plan(id: int, data: s.PlanningInput, user=Depends(staff), db: Session = Depe
     order = exists(db, m.WorkOrder, id)
     check_version(order, if_match)
     if order.status not in ('OPEN', 'FOLLOW_UP_REQUIRED'):
-        raise HTTPException(409, 'Only open or follow-up orders may be planned.')
+        raise HTTPException(409, "Yalnızca açık veya takip gereken iş emirleri planlanabilir.")
     req, _, _ = order_context(db, order)
     for required in data.requirements:
         skill = exists(db, m.Skill, required.skill_id)
         if skill.model_id != req.model_id:
-            raise HTTPException(422, 'Required skills must match the machine model.')
+            raise HTTPException(422, "Zorunlu beceriler makine modeliyle eşleşmelidir.")
     if db.scalar(select(m.Booking.id).where(m.Booking.work_order_id == id)) and data.checklist != order.checklist:
-        raise HTTPException(422, 'Follow-up must retain the original work order checklist.')
+        raise HTTPException(422, "Takipte özgün iş emri kontrol listesi korunmalıdır.")
     mandatory = list(db.scalars(select(m.SkillRequirement).where(m.SkillRequirement.work_order_id == id)))
     proposed = {r.skill_id: r for r in data.requirements}
     if any(r.skill_id not in proposed or proposed[r.skill_id].min_level < r.min_level or (r.requires_certificate and not proposed[r.skill_id].requires_certificate) for r in mandatory):
-        raise HTTPException(422, 'Planning cannot weaken or remove mandatory work order requirements.')
+        raise HTTPException(422, "Planlama, zorunlu iş emri gereksinimlerini azaltamaz veya kaldıramaz.")
     db.execute(delete(m.SkillRequirement).where(m.SkillRequirement.work_order_id == id))
     for required in data.requirements:
         db.add(m.SkillRequirement(work_order_id=id, **required.model_dump()))
@@ -245,7 +245,7 @@ def override(id: int, data: s.ReasonInput, user=Depends(staff), db: Session = De
     bookings = BookingValidator(db).book(run, [candidate], user, data.note)
     db.commit()
     if not bookings:
-        raise HTTPException(409, {'reason': candidate.booking_reason, 'message': 'Override rejected by the independent booking validator.'})
+        raise HTTPException(409, {'reason': candidate.booking_reason, 'message': 'Yönetici seçimi bağımsız rezervasyon doğrulamasından geçemedi.'})
     return plain(bookings[0])
 
 @router.get('/visits')

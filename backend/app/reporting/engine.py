@@ -118,7 +118,7 @@ def documentation(pack):
 
 def calculate(technician_id, start, end, version, evidence):
     if version not in FORMULAS:
-        raise HTTPException(422, 'Unsupported formula version. Historical formula definitions cannot be silently replaced.')
+        raise HTTPException(422, "Formül sürümü desteklenmiyor. Geçmiş formül tanımları değiştirilemez.")
     definition = FORMULAS[version]
     visits, feedback = evidence['qualified_visits'], evidence['customer_feedback']
     period = {'start':start.isoformat(),'end_exclusive':end.isoformat(),'basis':'manager verification timestamp in UTC'}
@@ -200,7 +200,7 @@ def calculate(technician_id, start, end, version, evidence):
 
 def generate(db, actor, technician_id, start, end, version):
     if version not in FORMULAS:
-        raise HTTPException(422, 'Unsupported formula version.')
+        raise HTTPException(422, "Formül sürümü desteklenmiyor.")
     scheduling_lock(db)
     evidence = collect_evidence(db, technician_id, start, end)
     report = calculate(technician_id,start,end,version,evidence)

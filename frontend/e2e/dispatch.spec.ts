@@ -2,27 +2,27 @@ import { test, expect, type Page } from "@playwright/test";
 const password = "Synthetic-Testing-2026!";
 async function login(page: Page, email: string) {
   await page.goto("/");
-  await page.getByLabel("Email address").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByLabel("E-posta adresi").fill(email);
+  await page.getByLabel("Parola", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Giriş yap", exact: true }).click();
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: /overview|My service schedule/,
+      name: /özet|Servis takvimim/,
     }),
   ).toBeVisible();
 }
 async function signout(page: Page) {
-  if (await page.getByRole("button", { name: "Toggle navigation" }).isVisible())
-    await page.getByRole("button", { name: "Toggle navigation" }).click();
-  await page.getByRole("button", { name: "Sign out" }).click();
+  if (await page.getByRole("button", { name: "Menüyü aç veya kapat" }).isVisible())
+    await page.getByRole("button", { name: "Menüyü aç veya kapat" }).click();
+  await page.getByRole("button", { name: "Çıkış yap" }).click();
   await expect(
-    page.getByRole("heading", { name: "Welcome back" }),
+    page.getByRole("heading", { name: "Hoş geldiniz" }),
   ).toBeVisible();
 }
 async function nav(page: Page, name: string) {
-  if (await page.getByRole("button", { name: "Toggle navigation" }).isVisible())
-    await page.getByRole("button", { name: "Toggle navigation" }).click();
+  if (await page.getByRole("button", { name: "Menüyü aç veya kapat" }).isVisible())
+    await page.getByRole("button", { name: "Menüyü aç veya kapat" }).click();
   await page.locator("nav").getByRole("button", { name, exact: true }).click();
 }
 async function post(page: Page, path: string, data: unknown) {
@@ -62,61 +62,61 @@ async function service(
   const row = page
     .getByRole("row")
     .filter({ hasText: reference })
-    .filter({ has: page.getByText("Scheduled", { exact: true }) })
+    .filter({ has: page.getByText("Planlandı", { exact: true }) })
     .first();
-  await row.getByRole("button", { name: "Open visit", exact: true }).click();
+  await row.getByRole("button", { name: "Ziyareti aç", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog
-    .getByRole("button", { name: "Start travel", exact: true })
+    .getByRole("button", { name: "Yola çık", exact: true })
     .click();
   await dialog
-    .getByRole("button", { name: "Arrive on site", exact: true })
+    .getByRole("button", { name: "Tesise vardım", exact: true })
     .click();
   await dialog
-    .getByLabel("Service notes")
+    .getByLabel("Servis notları")
     .fill("Sentetik bakım incelemesi tamamlandı; tanısal ölçümler kaydedildi.");
   await dialog
-    .getByLabel("Safety isolation confirmed", { exact: true })
+    .getByLabel("Güvenli izolasyon doğrulandı", { exact: true })
     .selectOption("true");
   await dialog
-    .getByLabel("Service checks completed", { exact: true })
+    .getByLabel("Servis kontrolleri tamamlandı", { exact: true })
     .selectOption("true");
-  await dialog.getByLabel("Service outcome").selectOption(outcome);
+  await dialog.getByLabel("Servis sonucu").selectOption(outcome);
   if (outcome === "UNRESOLVED") {
     await dialog
-      .getByLabel("Unresolved reason", { exact: true })
+      .getByLabel("Çözülememe nedeni", { exact: true })
       .selectOption("PARTS_REQUIRED");
     await dialog
-      .getByLabel("Evidence (required for unresolved work)")
+      .getByLabel("Kanıt (çözülemeyen işler için zorunlu)")
       .fill(
         "Sentetik tanı bulgusu: iş mili yatağının değiştirilmesi gerekiyor.",
       );
   }
   await dialog
-    .getByRole("button", { name: "Submit for manager verification" })
+    .getByRole("button", { name: "Yönetici doğrulamasına gönder" })
     .click();
   await expect(
-    dialog.getByText("Submitted", { exact: true }).first(),
+    dialog.getByText("Gönderildi", { exact: true }).first(),
   ).toBeVisible();
-  await dialog.getByRole("button", { name: "Close dialog" }).click();
+  await dialog.getByRole("button", { name: "Pencereyi kapat" }).click();
 }
 async function verify(page: Page, reference: string) {
-  await nav(page, "Visit verification");
+  await nav(page, "Ziyaret doğrulama");
   const row = page
     .getByRole("row")
     .filter({ hasText: reference })
-    .filter({ has: page.getByText("Submitted", { exact: true }) })
+    .filter({ has: page.getByText("Gönderildi", { exact: true }) })
     .first();
-  await row.getByRole("button", { name: "Review visit", exact: true }).click();
+  await row.getByRole("button", { name: "Ziyareti incele", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog
-    .getByLabel("Verification reason")
+    .getByLabel("Doğrulama gerekçesi")
     .fill(
       "Sentetik servis bulguları zorunlu kontrol listesine göre incelendi.",
     );
-  await dialog.getByRole("button", { name: "Record verification" }).click();
+  await dialog.getByRole("button", { name: "Doğrulamayı kaydet" }).click();
   await expect(
-    dialog.getByText("Verified", { exact: true }).first(),
+    dialog.getByText("Doğrulandı", { exact: true }).first(),
   ).toBeVisible();
   return dialog;
 }
@@ -149,48 +149,48 @@ test("CP-SAT automatically books, technician executes, manager verifies and pres
     note: "Confirmed machine requirements for browser dispatch verification.",
   });
   const reference = reviewed.work_order.reference;
-  await nav(page, "Skills & certifications");
+  await nav(page, "Beceriler ve sertifikalar");
   await expect(
-    page.getByRole("heading", { name: "Technician skills & certifications" }),
+    page.getByRole("heading", { name: "Teknisyen becerileri ve sertifikaları" }),
   ).toBeVisible();
   await expect(page.getByText("Büşra Kaya", { exact: true })).toBeVisible();
-  await nav(page, "Availability");
+  await nav(page, "Uygunluk");
   await expect(
     page.getByRole("heading", {
-      name: "Technician availability",
+      name: "Teknisyen uygunluğu",
       exact: true,
       level: 1,
     }),
   ).toBeVisible();
   await expect(
-    page.getByText("Bookable intervals", { exact: true }).first(),
+    page.getByText("Rezervasyona uygun aralıklar", { exact: true }).first(),
   ).toBeVisible();
   const orders = await (
     await page.request.get("/api/scheduling/orders")
   ).json();
   const seeded = orders.find((o: any) => o.reference === "WO-2026-0118");
   const base = Date.parse(seeded.appointment_start);
-  await nav(page, "Intelligent dispatch");
+  await nav(page, "Akıllı atama");
   const row = page.getByRole("row").filter({ hasText: reference });
-  await row.getByRole("button", { name: "Plan & auto-dispatch" }).click();
+  await row.getByRole("button", { name: "Planla ve otomatik ata" }).click();
   let dialog = page.getByRole("dialog");
   await dialog
-    .getByLabel("Appointment start")
+    .getByLabel("Randevu başlangıcı")
     .fill(wallTime(base + 2 * 3600000));
-  await dialog.getByLabel("Appointment end").fill(wallTime(base + 7 * 3600000));
+  await dialog.getByLabel("Randevu bitişi").fill(wallTime(base + 7 * 3600000));
   await dialog
-    .getByRole("button", { name: "Confirm & automatically dispatch" })
+    .getByRole("button", { name: "Onayla ve otomatik ata" })
     .click();
   await expect(
-    page.getByRole("dialog", { name: /Dispatch run/ }),
+    page.getByRole("dialog", { name: /Atama çalıştırması/ }),
   ).toBeVisible();
   dialog = page.getByRole("dialog");
   await expect(
-    dialog.getByRole("heading", { name: "Committed booking results" }),
+    dialog.getByRole("heading", { name: "Kaydedilen rezervasyon sonuçları" }),
   ).toBeVisible();
-  await expect(dialog.getByText(/Booking #/).last()).toBeVisible();
-  await dialog.getByRole("button", { name: "Close dialog" }).click();
-  await nav(page, "Booking results");
+  await expect(dialog.getByText(/Rezervasyon #/).last()).toBeVisible();
+  await dialog.getByRole("button", { name: "Pencereyi kapat" }).click();
+  await nav(page, "Rezervasyon sonuçları");
   await expect(
     page.getByText(reference, { exact: false }).first(),
   ).toBeVisible();
@@ -206,19 +206,19 @@ test("CP-SAT automatically books, technician executes, manager verifies and pres
   dialog = await verify(page, reference);
   if (info.project.name === "desktop") {
     await expect(
-      dialog.getByText("Follow up required", { exact: true }),
+      dialog.getByText("Takip gerekiyor", { exact: true }),
     ).toBeVisible();
     await dialog
-      .getByRole("button", { name: "Plan follow-up under this work order" })
+      .getByRole("button", { name: "Bu iş emri altında takip planla" })
       .click();
     dialog = page.getByRole("dialog");
     await dialog
-      .getByRole("button", { name: "Confirm & automatically dispatch" })
+      .getByRole("button", { name: "Onayla ve otomatik ata" })
       .click();
     await expect(
-      page.getByRole("dialog", { name: /Dispatch run/ }),
+      page.getByRole("dialog", { name: /Atama çalıştırması/ }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Close dialog" }).click();
+    await page.getByRole("button", { name: "Pencereyi kapat" }).click();
     await signout(page);
     await login(page, "technician@workbalance.test");
     await service(page, reference, "RESOLVED");
@@ -226,8 +226,8 @@ test("CP-SAT automatically books, technician executes, manager verifies and pres
     await login(page, "manager@workbalance.test");
     dialog = await verify(page, reference);
   }
-  await expect(dialog.getByText("Closed", { exact: true })).toBeVisible();
-  await dialog.getByRole("button", { name: "Close dialog" }).click();
+  await expect(dialog.getByText("Kapandı", { exact: true })).toBeVisible();
+  await dialog.getByRole("button", { name: "Pencereyi kapat" }).click();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,

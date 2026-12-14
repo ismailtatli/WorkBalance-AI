@@ -1,21 +1,21 @@
 import { test, expect, type Page, type Locator } from "@playwright/test";
 async function login(page: Page, email: string) {
   await page.goto("/");
-  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("E-posta adresi").fill(email);
   await page
-    .getByLabel("Password", { exact: true })
+    .getByLabel("Parola", { exact: true })
     .fill("Synthetic-Testing-2026!");
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("button", { name: "Giriş yap", exact: true }).click();
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: /overview|My service schedule/,
+      name: /özet|Servis takvimim/,
     }),
   ).toBeVisible();
 }
 async function nav(page: Page, name: string) {
-  if (await page.getByRole("button", { name: "Toggle navigation" }).isVisible())
-    await page.getByRole("button", { name: "Toggle navigation" }).click();
+  if (await page.getByRole("button", { name: "Menüyü aç veya kapat" }).isVisible())
+    await page.getByRole("button", { name: "Menüyü aç veya kapat" }).click();
   await page.locator("nav").getByRole("button", { name, exact: true }).click();
 }
 async function contained(locator: Locator) {
@@ -53,9 +53,9 @@ test("service request dialog preserves complete fields, keyboard scroll and focu
   await dialog
     .getByLabel("Açıklama", { exact: true })
     .fill("Machine-specific form layout validation with existing API data.");
-  await dialog.getByLabel("Fault code *", { exact: true }).fill("E204");
-  await dialog.getByLabel("Machine is stopped *").selectOption("true");
-  await dialog.getByLabel("Operating hours").fill("3240");
+  await dialog.getByLabel("Arıza kodu *", { exact: true }).fill("E204");
+  await dialog.getByLabel("Makine durmuş durumda *").selectOption("true");
+  await dialog.getByLabel("Çalışma saati").fill("3240");
   expect(await region.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );
@@ -83,52 +83,52 @@ test("report metric and frozen evidence remain readable and scrollable", async (
   page,
 }, info) => {
   await login(page, "manager@workbalance.test");
-  await nav(page, "Technician analytics");
+  await nav(page, "Teknisyen analizi");
   await page
-    .getByLabel("Technician", { exact: true })
+    .getByLabel("Teknisyen", { exact: true })
     .selectOption({ label: "Zeynep Şahin" });
-  await page.getByLabel("Period start (UTC)").fill("2026-10-01");
-  await page.getByLabel("Period end, exclusive (UTC)").fill("2026-11-01");
+  await page.getByLabel("Dönem başlangıcı (UTC)").fill("2026-10-01");
+  await page.getByLabel("Dönem bitişi, dahil değil (UTC)").fill("2026-11-01");
   await page
-    .getByRole("button", { name: "Generate snapshot", exact: true })
+    .getByRole("button", { name: "Rapor anlık görüntüsü oluştur", exact: true })
     .click();
-  const visits = page.getByRole("button", { name: /Verified service visits/ });
-  await expect(visits).toContainText("6 manager-verified visits");
+  const visits = page.getByRole("button", { name: /Doğrulanmış servis ziyaretleri/ });
+  await expect(visits).toContainText("6 yönetici tarafından doğrulanmış ziyaret");
   await expect(visits).not.toContainText("6 / 1");
   const feedback = page.getByRole("button", {
-    name: /Authenticated customer feedback/,
+    name: /Kimliği doğrulanmış müşteri geri bildirimi/,
   });
   await expect(feedback).toContainText("3 authenticated customer responses");
   await expect(feedback).not.toContainText("13 / 3");
-  await page.getByRole("button", { name: /Supported resolution rate/ }).click();
+  await page.getByRole("button", { name: /Kanıtla desteklenen çözüm oranı/ }).click();
   let dialog = page.getByRole("dialog");
   let region = dialog.getByRole("region");
   expect(await region.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );
   if (info.project.name === "desktop") {
-    await contained(dialog.getByText("Calculation formula", { exact: true }));
+    await contained(dialog.getByText("Hesaplama formülü", { exact: true }));
     await contained(
-      dialog.getByText("Excluded records & reasons", { exact: true }),
+      dialog.getByText("Kapsam dışı kayıtlar ve nedenleri", { exact: true }),
     );
   }
   await dialog
-    .getByRole("button", { name: /Visit #/ })
+    .getByRole("button", { name: /Ziyaret #/ })
     .first()
     .click();
-  dialog = page.getByRole("dialog", { name: /Frozen evidence/ });
+  dialog = page.getByRole("dialog", { name: /Dondurulmuş kanıt/ });
   region = dialog.getByRole("region");
   await expect(
-    dialog.getByText("Verification event", { exact: true }),
+    dialog.getByText("Doğrulama olayı", { exact: true }),
   ).toBeVisible();
   expect(await region.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );
-  const proof = dialog.getByText(/Immutable report snapshot #/);
+  const proof = dialog.getByText(/Değiştirilemez rapor anlık görüntüsü #/);
   await proof.scrollIntoViewIfNeeded();
   await contained(proof);
   await expect(
-    dialog.getByRole("button", { name: "Close dialog" }),
+    dialog.getByRole("button", { name: "Pencereyi kapat" }),
   ).toBeInViewport();
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);

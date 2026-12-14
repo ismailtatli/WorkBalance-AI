@@ -20,14 +20,14 @@ def scheduling_lock(db):
 
 def utc(value):
     if value is None or value.tzinfo is None or value.utcoffset() is None:
-        raise HTTPException(422, 'A timezone-aware timestamp is required.')
+        raise HTTPException(422, "Saat dilimi bilgisi içeren bir zaman girin.")
     return value.astimezone(timezone.utc)
 
 def zone(name):
     try:
         return ZoneInfo(name)
     except (ZoneInfoNotFoundError, TypeError, ValueError):
-        raise HTTPException(422, 'Invalid IANA timezone.')
+        raise HTTPException(422, "Geçerli bir IANA saat dilimi girin.")
 
 def business_dates(reference, timezone_name, holidays=()):
     day = utc(reference).astimezone(zone(timezone_name)).date()

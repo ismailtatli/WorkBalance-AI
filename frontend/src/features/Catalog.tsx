@@ -1,3 +1,4 @@
+import {text} from '../locale';
 import { useEffect, useState, type FormEvent } from "react";
 import { api, send, sendVersioned, label, type Row, type TemplateField } from "../api";
 import { Badge, ErrorMessage, Field, Modal, priorities } from "../components";
@@ -16,7 +17,7 @@ export default function Catalog({
   const [fields, setFields] = useState<TemplateField[]>([
     {
       key: "fault_code",
-      label: "Fault code",
+      label: "Arıza kodu",
       type: "text",
       required: true,
       options: [],
@@ -41,7 +42,7 @@ export default function Catalog({
           : send(editing?.id && tab !== "templates" ? "PATCH" : "POST", values),
       );
       setEditing(null);
-      refresh("Catalog change saved and audited.");
+      refresh("Katalog değişikliği kaydedildi ve denetim geçmişine işlendi.");
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -56,7 +57,7 @@ export default function Catalog({
       row.fields || [
         {
           key: "fault_code",
-          label: "Fault code",
+          label: "Arıza kodu",
           type: "text",
           required: true,
           options: [],
@@ -68,24 +69,14 @@ export default function Catalog({
     <section className="panel">
       <div className="panel-heading">
         <div>
-          <h2>Operational catalog</h2>
+          <h2>Operasyon kataloğu</h2>
           <p>
-            Manage customer equipment and publish immutable service template
-            versions.
+            Müşteri ekipmanlarını yönetin ve değiştirilemez servis form sürümleri yayımlayın.
           </p>
         </div>
         <button className="primary" onClick={() => start()}>
           <Plus size={16} />
-          Add{" "}
-          {tab === "templates"
-            ? "template version"
-            : tab === "customers"
-              ? "customer"
-              : tab === "sites"
-                ? "site"
-                : tab === "models"
-                  ? "model"
-                  : "machine"}
+          {{customers: 'Müşteri ekle', sites: 'Tesis ekle', models: 'Model ekle', machines: 'Makine ekle', templates: 'Şablon sürümü ekle'}[tab]}
         </button>
       </div>
       <div className="tabs catalog-tabs">
@@ -108,40 +99,40 @@ export default function Catalog({
         <table>
           <thead>
             <tr>
-              <th>RECORD</th>
-              <th>DETAILS</th>
-              <th>STATUS</th>
-              <th>ACTION</th>
+              <th>KAYIT</th>
+              <th>AYRINTILAR</th>
+              <th>DURUM</th>
+              <th>İŞLEM</th>
             </tr>
           </thead>
           <tbody>
             {data[tab]?.map((r: Row) => (
               <tr key={r.id}>
                 <td>
-                  <strong>{r.name || r.asset_tag}</strong>
+                  <strong>{tab === 'templates' ? text(r.name) : r.name || r.asset_tag}</strong>
                   <span className="cell-secondary">ID {r.id}</span>
                 </td>
                 <td>
                   {tab === "templates"
-                    ? `${data.models?.find((m: Row) => m.id === r.model_id)?.name} · Version ${r.version}`
+                    ? `${data.models?.find((m: Row) => m.id === r.model_id)?.name} · Sürüm ${r.version}`
                     : r.address ||
                       r.manufacturer ||
                       r.serial_number ||
                       (r.synthetic
-                        ? "Synthetic development customer"
-                        : "Customer account")}
+                        ? "Sentetik geliştirme müşterisi"
+                        : "Müşteri hesabı")}
                 </td>
                 <td>
                   {tab === "templates" || tab === "machines" ? (
                     <Badge value={r.active ? "ACTIVE" : "INACTIVE"} />
                   ) : (
-                    "Registered"
+                    "Kayıtlı"
                   )}
                 </td>
                 <td>
                   {
                     <button className="text-button" onClick={() => start(r)}>
-                      {tab === "templates" ? "New version" : "Edit"}
+                      {tab === "templates" ? "Yeni sürüm" : "Düzenle"}
                       <ChevronRight size={15} />
                     </button>
                   }
@@ -155,7 +146,7 @@ export default function Catalog({
                           await api(`/admin/templates/${r.id}/retire`, {
                             method: "POST",
                           });
-                          refresh("Template retired.");
+                          refresh("Şablon kullanımdan kaldırıldı.");
                         } catch (e) {
                           setError((e as Error).message);
                         } finally {
@@ -163,7 +154,7 @@ export default function Catalog({
                         }
                       }}
                     >
-                      Retire
+                      Kullanımdan kaldır
                     </button>
                   )}
                 </td>
@@ -174,12 +165,12 @@ export default function Catalog({
       </div>
       {editing && (
         <Modal
-          title={`${editing.id && tab !== "templates" ? "Edit" : "Create"} ${tab === "templates" ? "template version" : tab.slice(0, -1)}`}
+          title={`${({customers: 'Müşteri', sites: 'Tesis', models: 'Model', machines: 'Makine', templates: 'Şablon sürümü'} as Record<string, string>)[tab]} ${editing.id && tab !== 'templates' ? 'düzenle' : 'oluştur'}`}
           close={() => setEditing(null)}
         >
           <form className="modal-body form-stack" onSubmit={submit}>
             {["customers", "sites", "models", "templates"].includes(tab) && (
-              <Field name="Name">
+              <Field name="Ad">
                 <input
                   name="name"
                   required
@@ -190,7 +181,7 @@ export default function Catalog({
               </Field>
             )}
             {tab === "models" && (
-              <Field name="Manufacturer">
+              <Field name="Üretici">
                 <input
                   name="manufacturer"
                   required
@@ -202,14 +193,14 @@ export default function Catalog({
             )}
             {((tab === "sites" && !editing.id) ||
               (tab === "machines" && !editing.id)) && (
-              <Field name="Customer">
+              <Field name="Müşteri">
                 <select
                   name="customer_id"
                   required
                   value={customerId}
                   onChange={(e) => setCustomerId(e.target.value)}
                 >
-                  <option value="">Select customer</option>
+                  <option value="">Müşteri seçin</option>
                   {data.customers.map((c: Row) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
@@ -219,7 +210,7 @@ export default function Catalog({
               </Field>
             )}
             {tab === "sites" && (
-              <Field name="Address">
+              <Field name="Adres">
                 <input
                   name="address"
                   required
@@ -230,9 +221,9 @@ export default function Catalog({
               </Field>
             )}
             {tab === "machines" && !editing.id && (
-              <Field name="Site">
+              <Field name="Tesis">
                 <select name="site_id" required key={customerId}>
-                  <option value="">Select site</option>
+                  <option value="">Tesis seçin</option>
                   {data.sites
                     .filter((s: Row) => s.customer_id === Number(customerId))
                     .map((s: Row) => (
@@ -244,13 +235,13 @@ export default function Catalog({
               </Field>
             )}
             {(tab === "templates" || (tab === "machines" && !editing.id)) && (
-              <Field name="Machine model">
+              <Field name="Makine modeli">
                 <select
                   name="model_id"
                   required
                   defaultValue={editing.model_id || ""}
                 >
-                  <option value="">Select model</option>
+                  <option value="">Model seçin</option>
                   {data.models.map((m: Row) => (
                     <option key={m.id} value={m.id}>
                       {m.name}
@@ -261,7 +252,7 @@ export default function Catalog({
             )}
             {tab === "machines" && (
               <>
-                <Field name="Asset tag">
+                <Field name="Varlık etiketi">
                   <input
                     name="asset_tag"
                     required
@@ -270,7 +261,7 @@ export default function Catalog({
                     defaultValue={editing.asset_tag || ""}
                   />
                 </Field>
-                <Field name="Serial number">
+                <Field name="Seri numarası">
                   <input
                     name="serial_number"
                     required
@@ -280,10 +271,10 @@ export default function Catalog({
                   />
                 </Field>
                 {editing.id && (
-                  <Field name="Active">
+                  <Field name="Etkin">
                     <select name="active" defaultValue={String(editing.active)}>
-                      <option value="true">Active</option>
-                      <option value="false">Inactive</option>
+                      <option value="true">Etkin</option>
+                      <option value="false">Devre dışı</option>
                     </select>
                   </Field>
                 )}
@@ -292,15 +283,13 @@ export default function Catalog({
             {tab === "templates" && (
               <>
                 <p className="help">
-                  Publishing creates the next model-specific version and retires
-                  the previous version. Existing requests retain their submitted
-                  assessment.
+                  Yayımlama, makine modeline özel yeni sürümü oluşturur ve önceki sürümü kullanımdan kaldırır. Mevcut talepler, gönderildikleri değerlendirmeyi korur.
                 </p>
                 {fields.map((f, i) => (
                   <fieldset key={i}>
-                    <legend>Assessment field {i + 1}</legend>
+                    <legend>Değerlendirme alanı {i + 1}</legend>
                     <div className="form-row">
-                      <Field name="Key">
+                      <Field name="Anahtar">
                         <input
                           required
                           pattern="[a-z][a-z0-9_]{0,49}"
@@ -314,7 +303,7 @@ export default function Catalog({
                           }
                         />
                       </Field>
-                      <Field name="Label">
+                      <Field name="Alan etiketi">
                         <input
                           required
                           maxLength={100}
@@ -330,7 +319,7 @@ export default function Catalog({
                       </Field>
                     </div>
                     <div className="form-row">
-                      <Field name="Type">
+                      <Field name="Tür">
                         <select
                           value={f.type}
                           onChange={(e) =>
@@ -349,11 +338,11 @@ export default function Catalog({
                           }
                         >
                           {["text", "number", "boolean", "select"].map((t) => (
-                            <option key={t}>{t}</option>
+                            <option key={t} value={t}>{label(t)}</option>
                           ))}
                         </select>
                       </Field>
-                      <Field name="Required">
+                      <Field name="Zorunlu">
                         <select
                           value={String(f.required)}
                           onChange={(e) =>
@@ -369,13 +358,13 @@ export default function Catalog({
                             )
                           }
                         >
-                          <option value="true">Yes</option>
-                          <option value="false">No</option>
+                          <option value="true">Evet</option>
+                          <option value="false">Hayır</option>
                         </select>
                       </Field>
                     </div>
                     {f.type === "select" && (
-                      <Field name="Options (comma separated)">
+                      <Field name="Seçenekler (virgülle ayrılmış)">
                         <input
                           required
                           value={f.options.join(",")}
@@ -399,7 +388,7 @@ export default function Catalog({
                           setFields(fields.filter((_, n) => n !== i))
                         }
                       >
-                        Remove field
+                        Alanı kaldır
                       </button>
                     )}
                   </fieldset>
@@ -422,17 +411,17 @@ export default function Catalog({
                   }
                 >
                   <Plus size={16} />
-                  Add assessment field
+                  Değerlendirme alanı ekle
                 </button>
               </>
             )}
             <ErrorMessage message={error} />
             <button className="primary full" disabled={busy}>
               {busy
-                ? "Saving…"
+                ? "Kaydediliyor…"
                 : tab === "templates"
-                  ? "Publish template version"
-                  : "Save record"}
+                  ? "Şablon sürümünü yayımla"
+                  : "Kaydı kaydet"}
               <Check size={16} />
             </button>
           </form>

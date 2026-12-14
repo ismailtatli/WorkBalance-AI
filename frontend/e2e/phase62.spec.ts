@@ -5,13 +5,13 @@ test.setTimeout(90_000);
 const password = 'Synthetic-Testing-2026!';
 async function login(page: Page, email: string) {
   await page.goto('/');
-  await page.getByLabel('Email address').fill(email);
-  await page.getByLabel('Password', {exact: true}).fill(password);
-  await page.getByRole('button', {name: 'Sign in', exact: true}).click();
+  await page.getByLabel("E-posta adresi").fill(email);
+  await page.getByLabel("Parola", {exact: true}).fill(password);
+  await page.getByRole('button', {name: "Giriş yap", exact: true}).click();
   await expect(page.locator('nav button[aria-current=page]')).toHaveCount(1);
 }
 async function nav(page: Page, name: string) {
-  const toggle = page.getByRole('button', {name: 'Toggle navigation'});
+  const toggle = page.getByRole('button', {name: "Menüyü aç veya kapat"});
   if (await toggle.isVisible()) await toggle.click();
   await page.locator('nav').getByRole('button', {name: new RegExp(`^${name}(?: \\d+)?$`)}).click();
 }
@@ -50,7 +50,7 @@ test('administrator manages identity roles and activation; stale edits and revok
     await expect(page.getByLabel('Rol', {exact: true})).toHaveValue('TECHNICIAN');
     const created = await response(page, 'POST', '/api/admin/users', () => page.getByRole('button', {name: 'Kaydet', exact: true}).click(), 201);
     await login(target, email);
-    await expect(target.locator('nav')).toContainText('My schedule');
+    await expect(target.locator('nav')).toContainText("Takvimim");
     expect((await target.request.get('/api/admin/users')).status()).toBe(403);
     await page.getByRole('button', {name: `${name} hesabını düzenle`}).click();
     await page.getByLabel('Rol', {exact: true}).selectOption('SERVICE_MANAGER');
@@ -58,7 +58,7 @@ test('administrator manages identity roles and activation; stale edits and revok
     expect(promoted.sessions_revoked).toBeGreaterThan(0);
     expect((await target.request.get('/api/auth/me')).status()).toBe(401);
     await login(target, email);
-    await expect(target.locator('nav')).toContainText('Visit verification');
+    await expect(target.locator('nav')).toContainText("Ziyaret doğrulama");
     await expect(target.locator('nav').getByRole('button', {name: 'Kullanıcı yönetimi', exact: true})).toHaveCount(0);
     expect((await target.request.get('/api/admin/users')).status()).toBe(403);
     // Two genuine administrator pages hold different displayed versions.
@@ -80,9 +80,9 @@ test('administrator manages identity roles and activation; stale edits and revok
     await expect(page.getByRole('row').filter({hasText: email})).toContainText('Devre dışı');
     expect((await target.request.get('/api/auth/me')).status()).toBe(401);
     await target.goto('/');
-    await target.getByLabel('Email address').fill(email);
-    await target.getByLabel('Password', {exact: true}).fill(password);
-    await response(target, 'POST', '/api/auth/login', () => target.getByRole('button', {name: 'Sign in', exact: true}).click(), 401);
+    await target.getByLabel("E-posta adresi").fill(email);
+    await target.getByLabel("Parola", {exact: true}).fill(password);
+    await response(target, 'POST', '/api/auth/login', () => target.getByRole('button', {name: "Giriş yap", exact: true}).click(), 401);
     await expect(target.getByRole('alert')).toBeVisible();
     await page.getByRole('button', {name: `${updatedName} hesabını düzenle`}).click();
     await page.getByLabel('Hesap durumu').selectOption('true');
@@ -117,8 +117,8 @@ test('customer draft and information round trip rejects stale review and creates
     await dialog.getByLabel('Servis türü').selectOption('REPAIR');
     await dialog.getByLabel('İletişim kişisi').fill('Sentetik Müşteri');
     await dialog.getByLabel('İletişim e-postası').fill('customer@example.test');
-    await dialog.getByLabel('Fault code *', {exact: true}).fill('E204');
-    await dialog.getByLabel('Machine is stopped *').selectOption('false');
+    await dialog.getByLabel('Arıza kodu *', {exact: true}).fill('E204');
+    await dialog.getByLabel('Makine durmuş durumda *').selectOption('false');
     const submitted = await response(customer, 'POST', `/api/requests/${draft.id}/submit`, () => dialog.getByRole('button', {name: 'Talebi gönder', exact: true}).click());
     expect(submitted.status).toBe('SUBMITTED');
     await expect(dialog.getByText('İnceleme bekliyor', {exact: true})).toBeVisible();
@@ -135,7 +135,7 @@ test('customer draft and information round trip rejects stale review and creates
     await customer.getByRole('button', {name: 'Güncel kaydı yükle'}).click();
     await expect(dialog.getByText('Ek bilgi bekleniyor', {exact: true})).toBeVisible();
     await dialog.getByRole('button', {name: 'Talebi düzenle', exact: true}).click();
-    await dialog.getByLabel('Fault code *', {exact: true}).fill('E204; titreşim ölçümü 4 mm/s.');
+    await dialog.getByLabel('Arıza kodu *', {exact: true}).fill('E204; titreşim ölçümü 4 mm/s.');
     const resubmitted = await response(customer, 'POST', `/api/requests/${draft.id}/submit`, () => dialog.getByRole('button', {name: 'Yeniden gönder', exact: true}).click());
     expect(resubmitted.status).toBe('SUBMITTED');
     await stale.getByRole('button', {name: 'Güncel kaydı yükle'}).click();

@@ -51,7 +51,7 @@ def machine_template(machine_id: int, user=Depends(portal), db: DBSession = Depe
     machine = services.owned(db.get(m.InstalledMachine, machine_id), user)
     template = db.scalar(select(m.ServiceTemplate).where(m.ServiceTemplate.model_id == machine.model_id).order_by(m.ServiceTemplate.version.desc()).limit(1))
     if not template or not template.active or not machine.active:
-        raise HTTPException(404, 'No active service template is available for this machine.')
+        raise HTTPException(404, "Bu makine için etkin bir servis formu yok.")
     return plain(template)
 
 # Administrator catalog operations. Ownership/model linkage is immutable after creation.
@@ -62,7 +62,7 @@ def save_catalog(db, user, cls, data, entity_id=None, precondition=INTERNAL):
     else:
         entity = db.get(cls, entity_id) if entity_id else cls()
     if not entity:
-        raise HTTPException(404, 'Record not found.')
+        raise HTTPException(404, "Kayıt bulunamadı veya bu kayda erişiminiz yok.")
     if entity_id and cls in (m.Site, m.InstalledMachine):
         check_version(entity, precondition)
     before = plain(entity) if entity_id else None
@@ -113,7 +113,7 @@ def templates(user=Depends(admin), db: DBSession = Depends(get_db)):
 def add_template(data: s.TemplateInput, user=Depends(admin), db: DBSession = Depends(get_db)):
     model = db.scalar(select(m.MachineModel).where(m.MachineModel.id == data.model_id).with_for_update())
     if not model:
-        raise HTTPException(404, 'Machine model not found.')
+        raise HTTPException(404, "Makine modeli bulunamadı.")
     version = (db.scalar(select(func.max(m.ServiceTemplate.version)).where(m.ServiceTemplate.model_id == model.id)) or 0) + 1
     for old in db.scalars(select(m.ServiceTemplate).where(m.ServiceTemplate.model_id == model.id, m.ServiceTemplate.active == True)):
         old.active = False
@@ -127,7 +127,7 @@ def add_template(data: s.TemplateInput, user=Depends(admin), db: DBSession = Dep
 def retire_template(template_id: int, user=Depends(admin), db: DBSession = Depends(get_db)):
     entity = db.get(m.ServiceTemplate, template_id)
     if not entity:
-        raise HTTPException(404, 'Template not found.')
+        raise HTTPException(404, "Şablon bulunamadı.")
     db.scalar(select(m.MachineModel).where(m.MachineModel.id == entity.model_id).with_for_update())
     db.refresh(entity)
     if entity.active:

@@ -2,6 +2,11 @@ from fastapi import FastAPI, Depends, Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exception_handlers import http_exception_handler
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from . import turkish
+import json
+import logging
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
@@ -10,7 +15,12 @@ from .db import get_db
 from .security import ALLOWED_ORIGINS
 from .routers import auth, catalog, operations, scheduling, reporting, users, attachments
 
-app = FastAPI(title='WorkBalance AI', version='3.0.0', description='Field service dispatch, safe booking, and verified service visits.')
+app = FastAPI(title='WorkBalance AI', version='3.0.0', description='Saha servis atamaları, güvenli rezervasyonlar ve doğrulanmış servis ziyaretleri.')
+
+@app.exception_handler(Exception)
+async def unexpected_error(request, exc):
+    logging.getLogger(__name__).error('Beklenmeyen API hatası', exc_info=exc)
+    return JSONResponse(status_code=500, content={'detail': 'Beklenmeyen bir hata oluştu. Daha sonra yeniden deneyin.'})
 
 @app.exception_handler(RequestValidationError)
 async def identity_validation(request, exc):
@@ -29,11 +39,25 @@ async def identity_validation(request, exc):
         messages = []
         for error in exc.errors():
             label = labels.get(error['loc'][-1], 'Bilgiler')
-            message = error['msg'].removeprefix('Value error, ') if error['type'] == 'value_error' else 'Geçerli bir değer girin.'
+            message = turkish.validation_message(error)
             messages.append(label + ': ' + message)
         # Validation responses must never echo a password or an entire request body.
         return JSONResponse(status_code=422, content={'detail': ' '.join(messages)})
-    return await request_validation_exception_handler(request, exc)
+    response = await request_validation_exception_handler(request, exc)
+    payload = json.loads(response.body)
+    for original, error in zip(exc.errors(), payload['detail']):
+        error['msg'] = turkish.FIELD_LABELS.get(original['loc'][-1], 'Bilgiler') + ': ' + turkish.validation_message(original)
+        if request.url.path == '/api/auth/login': error.pop('input', None)
+    return JSONResponse(status_code=response.status_code, content=payload)
+
+
+@app.exception_handler(StarletteHTTPException)
+async def translated_http_error(request, exc):
+    detail = exc.detail
+    if isinstance(detail, str): detail = turkish.text(detail)
+    elif isinstance(detail, dict) and isinstance(detail.get('message'), str):
+        detail = {**detail, 'message': turkish.text(detail['message'])}
+    return await http_exception_handler(request, StarletteHTTPException(exc.status_code, detail, headers=exc.headers))
 
 @app.exception_handler(StaleDataError)
 async def stale_record(request, exc):
@@ -45,9 +69,9 @@ async def security_headers(request: Request, call_next):
     if request.method not in ('GET', 'HEAD', 'OPTIONS'):
         origin = request.headers.get('origin')
         if origin and origin not in ALLOWED_ORIGINS:
-            return JSONResponse({'detail': 'Origin is not allowed.'}, status_code=403)
+            return JSONResponse({'detail': "Bu kaynaktan gelen isteğe izin verilmiyor."}, status_code=403)
         if request.url.path == '/api/auth/login' and request.headers.get('content-type', '').split(';')[0] != 'application/json':
-            return JSONResponse({'detail': 'JSON is required.'}, status_code=415)
+            return JSONResponse({'detail': "İstek JSON biçiminde olmalıdır."}, status_code=415)
     response = await call_next(request)
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['X-Frame-Options'] = 'DENY'
@@ -57,7 +81,7 @@ async def security_headers(request: Request, call_next):
 
 @app.exception_handler(IntegrityError)
 async def integrity_error(request, exc):
-    return JSONResponse({'detail': 'This change conflicts with an existing record or relationship.'}, status_code=409)
+    return JSONResponse({'detail': "Bu değişiklik mevcut kayıt veya ilişkiyle çakışıyor."}, status_code=409)
 
 @app.get('/api/health')
 def health(db: DBSession = Depends(get_db)):

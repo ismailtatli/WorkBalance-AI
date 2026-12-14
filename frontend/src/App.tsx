@@ -48,8 +48,10 @@ import Scheduling from "./features/Scheduling";
 import Analytics from "./features/Analytics";
 import ReportAccess from "./features/ReportAccess";
 import CustomerFeedback from "./features/CustomerFeedback";
+import {installValidation, number} from './locale';
+import {ApiError} from './api';
 
-function Login({ onLogin }: { onLogin: (user: User) => void }) {
+function Login({ onLogin, message }: { onLogin: (user: User) => void; message?: string }) {
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -78,54 +80,53 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
             WorkBalance<span className="brand-ai">AI</span>
           </span>
         </div>
-        <span className="eyebrow">FIELD SERVICE, CONNECTED.</span>
+        <span className="eyebrow">BAĞLANTILI SAHA SERVİSİ.</span>
         <h1>
-          Clarity for every
+          Her servis kararında
           <br />
-          service decision.
+          netlik.
         </h1>
         <p>
-          From the first fault report to a reviewed work order. One shared view
-          of your machines, customers, and service operations.
+          İlk arıza bildiriminden incelenmiş iş emrine kadar makinelerinizi, müşterilerinizi ve servis operasyonlarınızı tek yerde izleyin.
         </p>
         <div className="login-flow">
           <span>
             <Factory />
-            Machine
+            Makine
           </span>
           <ChevronRight />
           <span>
             <ClipboardList />
-            Request
+            Talep
           </span>
           <ChevronRight />
           <span>
             <Wrench />
-            Work order
+            İş emri
           </span>
         </div>
         <div className="login-footer">
-          <ShieldCheck size={18} /> Role-based access · Customer isolation ·
-          Auditable decisions
+          <ShieldCheck size={18} /> Rol tabanlı erişim · Müşteri verilerinin ayrılığı · Denetlenebilir kararlar
         </div>
       </div>
       <div className="login-form">
         <div className="login-box">
-          <span className="eyebrow">YOUR OPERATIONS WORKSPACE</span>
-          <h2>Welcome back</h2>
-          <p>Sign in to continue to WorkBalance AI.</p>
+          <span className="eyebrow">OPERASYON ÇALIŞMA ALANINIZ</span>
+          <h2>Hoş geldiniz</h2>
+          <p>WorkBalance AI uygulamasına devam etmek için giriş yapın.</p>
+          {message && <p role="status">{message}</p>}
           <form onSubmit={submit}>
-            <Field name="Email address">
+            <Field name="E-posta adresi">
               <input
                 autoFocus
                 required
                 type="email"
                 name="email"
                 autoComplete="username"
-                placeholder="you@company.com"
+                placeholder="kullanici@kurum.com"
               />
             </Field>
-            <Field name="Password">
+            <Field name="Parola">
               <input
                 required
                 type="password"
@@ -135,20 +136,19 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
             </Field>
             <ErrorMessage message={error} />
             <button className="primary full" disabled={busy}>
-              {busy ? "Signing in…" : "Sign in"}
+              {busy ? "Giriş yapılıyor…" : "Giriş yap"}
               <ArrowRight size={17} />
             </button>
           </form>
           <div className="demo-note">
             <span className="tiny-dot" />
-            Development environment
+            Geliştirme ortamı
             <p>
-              Demo accounts contain explicitly synthetic data. Credentials are
-              documented in the project README.
+              Demo hesaplarında sentetik veriler kullanılır. Giriş bilgileri projenin README dosyasındadır.
             </p>
           </div>
         </div>
-        <small>WorkBalance AI · Phase 3 field service</small>
+        <small>WorkBalance AI · Saha servisi</small>
       </div>
     </main>
   );
@@ -157,6 +157,17 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
 export default function App() {
   const [user, setUser] = useState<User | null>(null),
     [initializing, setInitializing] = useState(true);
+  const [sessionMessage, setSessionMessage] = useState('');
+  useEffect(() => installValidation(document), []);
+  useEffect(() => {
+    const expired = () => {
+      setUser(null); setData({}); setSelected(null); setCreate(false); setMobile(false); setPage('overview'); setError(''); setNotice('');
+      setFocusOrder(null); setQuery(''); setFilter('ALL'); setRequestMachineId(null);
+      setSessionMessage('Oturumunuz sona erdi. Yeniden giriş yapın.');
+    };
+    window.addEventListener('wb-session-expired', expired);
+    return () => window.removeEventListener('wb-session-expired', expired);
+  }, []);
   const [focusOrder, setFocusOrder] = useState<number | null>(null);
   const [page, setPage] = useState("overview"),
     [mobile, setMobile] = useState(false);
@@ -179,7 +190,7 @@ export default function App() {
         setUser(u);
         if (u.role === "TECHNICIAN") setPage("schedule");
       })
-      .catch(() => {})
+      .catch((e) => {if (!(e instanceof ApiError && e.status === 401)) setSessionMessage(e.message);})
       .finally(() => setInitializing(false));
   }, []);
   useEffect(() => {
@@ -243,11 +254,13 @@ export default function App() {
     setNotice("");
   };
   if (initializing)
-    return <div className="loading-screen">Connecting to your workspace…</div>;
+    return <div className="loading-screen">Çalışma alanınıza bağlanılıyor…</div>;
   if (!user)
     return (
       <Login
+        message={sessionMessage}
         onLogin={(u) => {
+          setSessionMessage('');
           setUser(u);
           if (u.role === "TECHNICIAN") setPage("schedule");
         }}
@@ -256,63 +269,63 @@ export default function App() {
   const requests: Row[] = (data.requests || []).filter(
     (r: Row) =>
       `${r.reference} ${r.summary} ${r.customer} ${r.machine}`
-        .toLowerCase()
-        .includes(query.toLowerCase()) &&
+        .toLocaleLowerCase("tr-TR")
+        .includes(query.toLocaleLowerCase("tr-TR")) &&
       (filter === "ALL" || r.status === filter),
   );
   const titles: Record<string, string> = {
-    overview: customer ? "Service overview" : "Operations overview",
+    overview: customer ? "Servis özeti" : "Operasyon özeti",
     requests: "Servis talepleri",
-    machines: "Machine registry",
-    orders: "Work orders",
-    catalog: "Administration",
+    machines: "Makine kayıtları",
+    orders: "İş emirleri",
+    catalog: "Yönetim",
     users: "Kullanıcı yönetimi",
-    dispatch: "Intelligent dispatch",
-    results: "Automatic booking results",
-    exceptions: "Scheduling exceptions",
-    technicians: "Skills & certifications",
-    availability: "Technician availability",
-    visits: "Visit verification & follow-up",
-    schedule: "My service schedule",
-    analytics: "Technician analytics",
-    "report-access": "Report access management",
+    dispatch: "Akıllı atama",
+    results: "Otomatik rezervasyon sonuçları",
+    exceptions: "Planlama istisnaları",
+    technicians: "Beceriler ve sertifikalar",
+    availability: "Teknisyen uygunluğu",
+    visits: "Ziyaret doğrulama ve takip",
+    schedule: "Servis takvimim",
+    analytics: "Teknisyen analizi",
+    "report-access": "Rapor erişim yönetimi",
   };
   const descriptions: Record<string, string> = {
     overview: customer
-      ? "Track equipment, request service and follow your team's progress."
-      : "Prioritize incoming work and keep service delivery moving.",
+      ? "Ekipmanınızı izleyin, servis talep edin ve ekibinizin ilerlemesini takip edin."
+      : "Gelen işleri önceliklendirin ve servis operasyonlarını yönetin.",
     requests:
       "Makineye özel servis taleplerini, ek bilgi yanıtlarını ve inceleme durumunu izleyin.",
     machines:
-      "Installed equipment, facility context and machine-specific service forms.",
-    orders: "One traceable record from acceptance to verified resolution.",
+      "Kurulu ekipmanlar, tesis bilgileri ve makineye özel servis formları.",
+    orders: "Kabulden doğrulanmış çözüme kadar izlenebilir tek kayıt.",
     dispatch:
-      "Match verified capability, availability and estimated travel before booking.",
+      "Rezervasyondan önce doğrulanmış yetkinliği, uygunluğu ve tahmini yol sürelerini eşleştirin.",
     results:
-      "Confirmed appointments committed through the independent booking validator.",
+      "Bağımsız rezervasyon doğrulamasından geçerek kaydedilen onaylı randevular.",
     exceptions:
-      "Review the work that needs planning input or an eligible resource.",
+      "Planlama bilgisi veya uygun kaynak bekleyen işleri inceleyin.",
     technicians:
-      "Verified capabilities, certificates and the people behind each assignment.",
-    availability: "Working calendars, bookable intervals and approved leave.",
+      "Her atamanın arkasındaki teknisyenler, doğrulanmış yetkinlikler ve sertifikalar.",
+    availability: "Çalışma takvimleri, rezervasyona uygun aralıklar ve onaylı izinler.",
     visits:
-      "Review service evidence, return corrections and confirm the next step.",
+      "Servis kanıtlarını inceleyin, düzeltme isteyin ve sonraki adımı doğrulayın.",
     schedule:
-      "Your assignments, site context and service reporting in one workspace.",
+      "Atamalarınız, tesis bilgileri ve servis raporlaması tek çalışma alanında.",
     analytics:
-      "Descriptive indicators with published formulas and traceable source evidence.",
+      "Açık formüller ve izlenebilir kaynak kanıtlarıyla betimleyici göstergeler.",
     catalog:
-      "Manage customer accounts, facilities, equipment and service templates.",
+      "Müşteri hesaplarını, tesisleri, ekipmanları ve servis form şablonlarını yönetin.",
     users: "Kullanıcı hesaplarını, rolleri ve erişim durumunu yönetin.",
     "report-access":
-      "Assign explicit reporting permissions and maintain subject privacy.",
+      "Raporlama izinlerini açıkça tanımlayın ve teknisyen gizliliğini koruyun.",
   };
   const visibleOrders = (data.orders || []).filter(
     (o: Row) =>
       (filter === "ALL" || o.status === filter) &&
       `${o.reference} ${o.request.reference} ${o.request.machine} ${o.request.summary}`
-        .toLowerCase()
-        .includes(query.toLowerCase()),
+        .toLocaleLowerCase("tr-TR")
+        .includes(query.toLocaleLowerCase("tr-TR")),
   );
   const stats = data.stats;
   return (
@@ -329,7 +342,7 @@ export default function App() {
         <div className="workspace">
           <span className="workspace-icon">
             {customer
-              ? (data.customers?.[0]?.name || "Customer")
+              ? (data.customers?.[0]?.name || "Müşteri")
                   .slice(0, 2)
                   .toLocaleUpperCase("tr-TR")
               : "WB"}
@@ -337,42 +350,42 @@ export default function App() {
           <div>
             <strong>
               {customer
-                ? data.customers?.[0]?.name || "Customer workspace"
-                : "Service operations"}
+                ? data.customers?.[0]?.name || "Müşteri çalışma alanı"
+                : "Servis operasyonları"}
             </strong>
-            <small>{label(user.role)} workspace</small>
+            <small>{label(user.role)} çalışma alanı</small>
           </div>
         </div>
-        <span className="nav-label">WORKSPACE</span>
-        <nav id="workspace-navigation" aria-label="Workspace navigation">
+        <span className="nav-label">ÇALIŞMA ALANI</span>
+        <nav id="workspace-navigation" aria-label="Çalışma alanı menüsü">
           {(technician
             ? [
-                ["schedule", Clock3, "My schedule"],
-                ["technicians", ShieldCheck, "My skills"],
-                ["availability", Clock3, "My availability"],
-                ["analytics", Activity, "My analytics"],
+                ["schedule", Clock3, "Takvimim"],
+                ["technicians", ShieldCheck, "Becerilerim"],
+                ["availability", Clock3, "Uygunluğum"],
+                ["analytics", Activity, "Analizlerim"],
               ]
             : [
-                ["overview", LayoutDashboard, "Overview"],
+                ["overview", LayoutDashboard, "Genel bakış"],
                 ["requests", ClipboardList, "Servis talepleri"],
-                ["machines", Factory, customer ? "My machines" : "Machines"],
-                ["orders", Wrench, "Work orders"],
+                ["machines", Factory, customer ? "Makinelerim" : "Makineler"],
+                ["orders", Wrench, "İş emirleri"],
                 ...(!customer
                   ? [
-                      ["dispatch", Command, "Intelligent dispatch"],
-                      ["results", Check, "Booking results"],
-                      ["exceptions", ClipboardList, "Scheduling exceptions"],
-                      ["technicians", ShieldCheck, "Skills & certifications"],
-                      ["availability", Clock3, "Availability"],
-                      ["visits", Wrench, "Visit verification"],
-                      ["analytics", Activity, "Technician analytics"],
+                      ["dispatch", Command, "Akıllı atama"],
+                      ["results", Check, "Rezervasyon sonuçları"],
+                      ["exceptions", ClipboardList, "Planlama istisnaları"],
+                      ["technicians", ShieldCheck, "Beceriler ve sertifikalar"],
+                      ["availability", Clock3, "Uygunluk"],
+                      ["visits", Wrench, "Ziyaret doğrulama"],
+                      ["analytics", Activity, "Teknisyen analizi"],
                     ]
                   : []),
                 ...(administrator
                   ? [
-                      ["catalog", Settings2, "Administration"],
+                      ["catalog", Settings2, "Yönetim"],
                       ["users", ShieldCheck, "Kullanıcı yönetimi"],
-                      ["report-access", ShieldCheck, "Report access"],
+                      ["report-access", ShieldCheck, "Rapor erişimi"],
                     ]
                   : []),
               ]
@@ -388,7 +401,7 @@ export default function App() {
                 <NavIcon size={18} />
                 {title as string}
                 {key === "requests" && stats?.submitted > 0 && (
-                  <span className="nav-count">{stats.submitted}</span>
+                  <span className="nav-count">{number(stats.submitted)}</span>
                 )}
               </button>
             );
@@ -407,7 +420,7 @@ export default function App() {
           </div>
           <button
             className="icon-button"
-            aria-label="Sign out"
+            aria-label="Çıkış yap"
             onClick={async () => {
               try {
                 await api("/auth/logout", { method: "POST" });
@@ -430,7 +443,7 @@ export default function App() {
         <header className="topbar">
           <button
             className="icon-button mobile-toggle"
-            aria-label="Toggle navigation"
+            aria-label="Menüyü aç veya kapat"
             aria-expanded={mobile}
             aria-controls="workspace-navigation"
             onClick={() => setMobile(!mobile)}
@@ -438,14 +451,14 @@ export default function App() {
             <Menu />
           </button>
           <div className="breadcrumb">
-            Workspace
+            Çalışma alanı
             <ChevronRight size={14} />
             <strong>{titles[page]}</strong>
           </div>
           <div className="environment">
             <span className="tiny-dot" />
-            Demo environment <span className="separator">/</span>{" "}
-            <span>Synthetic business data</span>
+            Demo ortamı <span className="separator">/</span>{" "}
+            <span>Sentetik işletme verileri</span>
           </div>
         </header>
         <div className="content">
@@ -453,10 +466,10 @@ export default function App() {
             <div>
               <span className="eyebrow">
                 {customer
-                  ? "CUSTOMER PORTAL"
+                  ? "MÜŞTERİ PORTALI"
                   : technician
-                    ? "TECHNICIAN WORKSPACE"
-                    : "SERVICE OPERATIONS"}
+                    ? "TEKNİSYEN ÇALIŞMA ALANI"
+                    : "SERVİS OPERASYONLARI"}
               </span>
               <h1>{titles[page]}</h1>
               <p>{descriptions[page]}</p>
@@ -476,9 +489,7 @@ export default function App() {
               )}
           </div>
           <p className="demo-disclosure">
-            <ShieldCheck size={14} /> Synthetic demonstration. Company names are
-            used for context; all facilities, addresses, people and service
-            records are fictional.
+            <ShieldCheck size={14} /> Sentetik gösterim. Şirket adları bağlam için kullanılır; tüm tesisler, adresler, kişiler ve servis kayıtları kurgusaldır.
           </p>
           <ErrorMessage message={error} />
           {notice && (
@@ -486,7 +497,7 @@ export default function App() {
               <Check size={16} />
               {notice}
               <button
-                aria-label="Dismiss notification"
+                aria-label="Bildirimi kapat"
                 className="icon-button"
                 onClick={() => setNotice("")}
               >
@@ -520,7 +531,7 @@ export default function App() {
             />
           ) : loading && !stats ? (
             <div className="panel empty" role="status">
-              Loading live workspace data…
+              Güncel çalışma alanı verileri yükleniyor…
             </div>
           ) : (
             <>
@@ -528,26 +539,26 @@ export default function App() {
                 <>
                   <div className="stats">
                     <Stat
-                      title="Awaiting review"
+                      title="İnceleme bekliyor"
                       value={stats?.submitted}
                       icon={<ClipboardList size={20} />}
-                      description="Submitted service requests"
+                      description="Gönderilmiş servis talepleri"
                       accent
                     />
                     <Stat
-                      title="Active work orders"
+                      title="Etkin iş emirleri"
                       value={stats?.open_work_orders}
                       icon={<Wrench size={20} />}
-                      description="Orders awaiting service or verification"
+                      description="Servis veya doğrulama bekleyen iş emirleri"
                     />
                     <Stat
-                      title="Registered machines"
+                      title="Kayıtlı makineler"
                       value={stats?.machines}
                       icon={<Factory size={20} />}
                       description={
                         customer
-                          ? "Equipment in your account"
-                          : "Across customer facilities"
+                          ? "Hesabınızdaki ekipmanlar"
+                          : "Müşteri tesislerindeki ekipmanlar"
                       }
                     />
                   </div>
@@ -557,17 +568,17 @@ export default function App() {
                         <ShieldCheck size={18} />
                         <span>
                           <strong>
-                            {stats.visit_status_counts?.SUBMITTED || 0} visits
+                            {number(stats.visit_status_counts?.SUBMITTED || 0)} ziyaret
                           </strong>
-                          <small>Awaiting verification</small>
+                          <small>Doğrulama bekliyor</small>
                         </span>
                         <ChevronRight size={15} />
                       </button>
                       <button onClick={() => navigate("exceptions")}>
                         <Clock3 size={18} />
                         <span>
-                          <strong>{stats.scheduling_exceptions} orders</strong>
-                          <small>Scheduling exceptions</small>
+                          <strong>{number(stats.scheduling_exceptions)} iş emri</strong>
+                          <small>Planlama istisnaları</small>
                         </span>
                         <ChevronRight size={15} />
                       </button>
@@ -584,7 +595,7 @@ export default function App() {
                           ? "Son servis talepleri"
                           : "Talep listesi"}{" "}
                         <span className="count">
-                          {data.requests?.length || 0}
+                          {number(data.requests?.length || 0)}
                         </span>
                       </h2>
                       <p>
@@ -702,7 +713,7 @@ export default function App() {
                   </div>
                   <footer className="table-footer">
                     <span>
-                      {requests.length} eşleşen talep
+                      {number(requests.length)} eşleşen talep
                       {page === "overview" && requests.length > 6
                         ? " · Son 6 kayıt gösteriliyor"
                         : ""}
@@ -720,11 +731,11 @@ export default function App() {
                     <div>
                       <h2>
                         {customer
-                          ? "Your installed equipment"
-                          : "Installed equipment"}
+                          ? "Kurulu ekipmanlarınız"
+                          : "Kurulu ekipmanlar"}
                       </h2>
                       <p>
-                        Machines are linked to a customer, facility, and model.
+                        Makineler müşteri, tesis ve model kayıtlarıyla ilişkilidir.
                       </p>
                     </div>
                     <Factory size={22} />
@@ -733,8 +744,8 @@ export default function App() {
                     <label className="search registry-search">
                       <Search size={16} />
                       <input
-                        aria-label="Search machines"
-                        placeholder="Search equipment, model or facility…"
+                        aria-label="Makine ara"
+                        placeholder="Ekipman, model veya tesis ara…"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                       />
@@ -744,8 +755,8 @@ export default function App() {
                     {data.machines
                       ?.filter((m: Row) =>
                         `${m.asset_tag} ${m.model} ${m.site} ${m.serial_number}`
-                          .toLowerCase()
-                          .includes(query.toLowerCase()),
+                          .toLocaleLowerCase("tr-TR")
+                          .includes(query.toLocaleLowerCase("tr-TR")),
                       )
                       .map((m: Row) => (
                         <article className="machine-card" key={m.id}>
@@ -756,11 +767,11 @@ export default function App() {
                           <h2>{m.asset_tag}</h2>
                           <p>{m.model}</p>
                           <dl>
-                            <dt>Customer</dt>
+                            <dt>Müşteri</dt>
                             <dd>{m.customer}</dd>
-                            <dt>Facility</dt>
+                            <dt>Tesis</dt>
                             <dd>{m.site}</dd>
-                            <dt>Serial number</dt>
+                            <dt>Seri numarası</dt>
                             <dd>{m.serial_number}</dd>
                           </dl>
                           {m.active && (
@@ -771,7 +782,7 @@ export default function App() {
                                 setCreate(true);
                               }}
                             >
-                              Report a service issue
+                              Servis talebi oluştur
                               <ArrowRight size={16} />
                             </button>
                           )}
@@ -779,7 +790,7 @@ export default function App() {
                       ))}
                   </div>
                   {!data.machines?.length && (
-                    <div className="empty">No machines registered.</div>
+                    <div className="empty">Kayıtlı makine yok.</div>
                   )}
                 </section>
               )}
@@ -787,16 +798,15 @@ export default function App() {
                 <section className="panel">
                   <div className="panel-heading">
                     <div>
-                      <h2>Work order register</h2>
+                      <h2>İş emri kayıtları</h2>
                       <p>
-                        Accepted service requests, validated appointments, and
-                        verified service outcomes.
+                        Kabul edilen servis talepleri, doğrulanmış randevular ve servis sonuçları.
                       </p>
                     </div>
                     <Wrench size={22} />
                   </div>
                   <div className="table-toolbar">
-                    <Field name="Work order state">
+                    <Field name="İş emri durumu">
                       <select
                         value={filter}
                         onChange={(e) => setFilter(e.target.value)}
@@ -821,8 +831,8 @@ export default function App() {
                     <label className="search">
                       <Search size={16} />
                       <input
-                        aria-label="Search work orders"
-                        placeholder="Search order, machine or issue…"
+                        aria-label="İş emri ara"
+                        placeholder="İş emri, makine veya sorun ara…"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                       />
@@ -832,11 +842,11 @@ export default function App() {
                     <table>
                       <thead>
                         <tr>
-                          <th>WORK ORDER</th>
-                          <th>REQUEST</th>
-                          <th>MACHINE</th>
-                          <th>PRIORITY</th>
-                          <th>STATUS</th>
+                          <th>İŞ EMRİ</th>
+                          <th>TALEP</th>
+                          <th>MAKİNE</th>
+                          <th>ÖNCELİK</th>
+                          <th>DURUM</th>
                           <th />
                         </tr>
                       </thead>
@@ -867,7 +877,7 @@ export default function App() {
                                 className="text-button"
                                 onClick={() => setSelected(o.request_id)}
                               >
-                                Details
+                                Ayrıntılar
                                 <ChevronRight size={15} />
                               </button>
                             </td>
@@ -878,10 +888,9 @@ export default function App() {
                     {!data.orders?.length && (
                       <div className="empty">
                         <Wrench />
-                        <h3>No work orders yet</h3>
+                        <h3>Henüz iş emri yok</h3>
                         <p>
-                          An accepted service request creates its linked work
-                          order.
+                          Kabul edilen servis talebi için ilişkili iş emri oluşturulur.
                         </p>
                       </div>
                     )}
@@ -902,10 +911,9 @@ export default function App() {
           )}
           <footer className="page-footer">
             <span>
-              WorkBalance AI <span> / </span> Intelligent field service
-              management
+              WorkBalance AI <span> / </span> Akıllı saha servis yönetimi
             </span>
-            <span>Phase 3 · Dispatch & service execution</span>
+            <span>Atama ve servis yürütme</span>
           </footer>
         </div>
       </main>
@@ -973,7 +981,7 @@ function Stat({
         <span>{title}</span>
         {icon}
       </div>
-      <strong>{value ?? "—"}</strong>
+      <strong>{value === undefined ? '—' : number(value)}</strong>
       <p>{description}</p>
     </section>
   );

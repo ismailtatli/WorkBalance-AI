@@ -9,8 +9,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 it("renders N/A rather than inventing a score when evidence is insufficient", () => {
-  expect(displayMetric({ value: null, unit: "percent" })).toBe("N/A");
-  expect(displayMetric({ value: 66.67, unit: "percent" })).toBe("66.67%");
+  expect(displayMetric({ value: null, unit: "percent" })).toBe("Hesaplanamadı");
+  expect(displayMetric({ value: 66.67, unit: "percent" })).toBe("%66,67");
 });
 it("opens formula evidence and respects backend export/evidence permissions", async () => {
   const today = new Date(),
@@ -106,21 +106,21 @@ it("opens formula evidence and respects backend export/evidence permissions", as
     />,
   );
   expect(
-    await screen.findByRole("button", { name: "Export CSV" }),
+    await screen.findByRole("button", { name: "CSV dışa aktar" }),
   ).toBeDisabled();
   const user = userEvent.setup();
   await user.click(
-    screen.getByRole("button", { name: /Supported resolution rate/ }),
+    screen.getByRole("button", { name: /Kanıtla desteklenen çözüm oranı/ }),
   );
   const dialog = await screen.findByRole("dialog", {
-    name: "Supported resolution rate",
+    name: "Kanıtla desteklenen çözüm oranı",
   });
-  expect(within(dialog).getByText("Calculation formula")).toBeInTheDocument();
+  expect(within(dialog).getByText("Hesaplama formülü")).toBeInTheDocument();
   expect(
-    within(dialog).getByRole("button", { name: "Visit #1" }),
+    within(dialog).getByRole("button", { name: "Ziyaret #1" }),
   ).toBeDisabled();
   expect(
-    within(dialog).getByText(/No unsupported score is substituted/),
+    within(dialog).getByText(/Kanıtla desteklenmeyen puan kullanılmaz/),
   ).toBeInTheDocument();
 });
 it("shows a permission error without private report contents", async () => {
@@ -139,7 +139,7 @@ it("shows a permission error without private report contents", async () => {
       user={{
         id: 1,
         email: "admin@test.example",
-        name: "Administrator",
+        name: "Sistem yöneticisi",
         role: "ADMINISTRATOR",
         customer_id: null,
       }}
@@ -189,17 +189,17 @@ it("keeps generation disabled until the selected reporting scope is loaded", asy
   );
   await screen.findByRole("option", { name: "Jordan Vale" });
   expect(
-    screen.getByRole("button", { name: "Generate snapshot" }),
+    screen.getByRole("button", { name: "Rapor anlık görüntüsü oluştur" }),
   ).toBeDisabled();
   const { act } = await import("@testing-library/react");
   await act(async () => {
     finishHistory([]);
   });
   expect(
-    await screen.findByRole("heading", { name: "No snapshot for this period" }),
+    await screen.findByRole("heading", { name: "Bu dönem için rapor anlık görüntüsü yok" }),
   ).toBeInTheDocument();
   expect(
-    screen.getByRole("button", { name: "Generate snapshot" }),
+    screen.getByRole("button", { name: "Rapor anlık görüntüsü oluştur" }),
   ).toBeEnabled();
 });
 
@@ -207,31 +207,31 @@ it("describes counts, averages and percentage denominators without misleading ra
   const { metricBasis, metricSupport } = await import("./Analytics");
   expect(
     metricBasis({ key: "verified_visits", numerator: 6, denominator: 1 }),
-  ).toBe("6 manager-verified visits");
+  ).toBe("6 yönetici tarafından doğrulanmış ziyaret");
   expect(
     metricBasis({ key: "customer_feedback", numerator: 13, denominator: 3 }),
-  ).toBe("3 authenticated customer responses · 13 total rating points");
+  ).toBe("3 kimliği doğrulanmış müşteri yanıtı · 13 toplam değerlendirme puanı");
   expect(
     metricSupport({
       key: "customer_feedback",
       supporting_visit_count: 3,
       minimum_evidence: 3,
     }),
-  ).toBe("Evidence: 3 responses · Minimum 3");
+  ).toBe("Kanıt: 3 yanıt · Asgari 3");
   expect(
     metricBasis({ key: "resolution_rate", numerator: 4, denominator: 6 }),
-  ).toBe("4 supported resolutions from 6 documented outcomes");
+  ).toBe("6 belgelenmiş sonuçta 4 kanıtla desteklenen çözüm");
   expect(
     metricBasis({ key: "appointment_adherence", numerator: 4, denominator: 5 }),
-  ).toBe("4 within-window arrivals from 5 evidenced visits");
+  ).toBe("5 kanıtlı ziyarette 4 randevu aralığında varış");
   expect(
     metricBasis({ key: "documentation", numerator: 6, denominator: 6 }),
-  ).toBe("6 complete reports from 6 verified visits");
+  ).toBe("6 doğrulanmış ziyarette 6 eksiksiz rapor");
   expect(
     metricBasis({
       key: "procedure_compliance",
       numerator: 10,
       denominator: 12,
     }),
-  ).toBe("10 passed items from 12 recorded checklist items");
+  ).toBe("12 kayıtlı kontrol maddesinde 10 başarılı madde");
 });

@@ -51,11 +51,11 @@ class TemplateField(Input):
     @model_validator(mode='after')
     def valid_options(self):
         if self.type == 'select' and (not self.options or len(set(self.options)) != len(self.options)):
-            raise ValueError('Select fields require unique options.')
+            raise ValueError("Seçim alanlarının seçenekleri benzersiz olmalıdır.")
         if any(not x.strip() or len(x) > 100 for x in self.options):
-            raise ValueError('Options must be 1 to 100 characters.')
+            raise ValueError("Seçenekler 1–100 karakter olmalıdır.")
         if self.type != 'select' and self.options:
-            raise ValueError('Only select fields accept options.')
+            raise ValueError("Yalnızca seçim alanları seçenek içerebilir.")
         return self
 
 class TemplateInput(Input):
@@ -67,7 +67,7 @@ class TemplateInput(Input):
     @classmethod
     def unique_keys(cls, fields):
         if len(set(f.key for f in fields)) != len(fields):
-            raise ValueError('Field keys must be unique.')
+            raise ValueError("Alan anahtarları benzersiz olmalıdır.")
         return fields
 
 class RequestContent(Input):

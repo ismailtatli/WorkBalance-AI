@@ -1,3 +1,5 @@
+import {text, number, percentage, date} from '../locale';
+import {responseError} from '../api';
 import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowDownToLine,
@@ -26,9 +28,7 @@ function defaultPeriod() {
   };
 }
 export function displayMetric(metric: Row) {
-  return metric.value === null
-    ? "N/A"
-    : `${Number.isInteger(metric.value) ? metric.value : metric.value.toFixed(2)}${metric.unit === "percent" ? "%" : metric.unit === "rating / 5" ? " / 5" : ""}`;
+  return metric.value === null ? 'Hesaplanamadı' : metric.unit === 'percent' ? percentage(metric.value) : `${number(metric.value)}${metric.unit === 'rating / 5' ? ' / 5' : ''}`;
 }
 // Presentation only: calculations and immutable backend snapshots are unchanged.
 export function metricBasis(metric: Row) {
@@ -36,24 +36,24 @@ export function metricBasis(metric: Row) {
     d = metric.denominator;
   switch (metric.key) {
     case "verified_visits":
-      return `${n} manager-verified visit${n === 1 ? "" : "s"}`;
+      return `${number(n)} yönetici tarafından doğrulanmış ziyaret`;
     case "customer_feedback":
-      return `${d} authenticated customer response${d === 1 ? "" : "s"} · ${n} total rating points`;
+      return `${number(d)} kimliği doğrulanmış müşteri yanıtı · ${number(n)} toplam değerlendirme puanı`;
     case "resolution_rate":
-      return `${n} supported resolutions from ${d} documented outcomes`;
+      return `${number(d)} belgelenmiş sonuçta ${number(n)} kanıtla desteklenen çözüm`;
     case "appointment_adherence":
-      return `${n} within-window arrivals from ${d} evidenced visits`;
+      return `${number(d)} kanıtlı ziyarette ${number(n)} randevu aralığında varış`;
     case "documentation":
-      return `${n} complete reports from ${d} verified visits`;
+      return `${number(d)} doğrulanmış ziyarette ${number(n)} eksiksiz rapor`;
     case "procedure_compliance":
-      return `${n} passed items from ${d} recorded checklist items`;
+      return `${number(d)} kayıtlı kontrol maddesinde ${number(n)} başarılı madde`;
     default:
-      return `${n} of ${d} eligible records`;
+      return `${number(d)} uygun kayıtta ${number(n)} kayıt`;
   }
 }
 export function metricSupport(metric: Row) {
-  const unit = metric.key === "customer_feedback" ? "responses" : "visits";
-  return `Evidence: ${metric.supporting_visit_count} ${unit} · Minimum ${metric.minimum_evidence}`;
+  const unit = metric.key === "customer_feedback" ? "yanıt" : "ziyaret";
+  return `Kanıt: ${number(metric.supporting_visit_count)} ${unit} · Asgari ${number(metric.minimum_evidence)}`;
 }
 export default function Analytics({ user }: { user: User }) {
   const [subjects, setSubjects] = useState<Row[]>([]),
@@ -78,7 +78,7 @@ export default function Analytics({ user }: { user: User }) {
     Promise.all([api<Row[]>("/reports/subjects"), api("/reports/capabilities")])
       .then(([list, cap]) => {
         if (active) {
-          const sorted = list.sort((a, b) => a.name.localeCompare(b.name));
+          const sorted = list.sort((a, b) => a.name.localeCompare(b.name, "tr-TR"));
           setSubjects(sorted);
           setSelected(String(sorted[0]?.id || ""));
           setVersions(cap.formula_versions);
@@ -146,8 +146,8 @@ export default function Analytics({ user }: { user: User }) {
       setSnapshot(value);
       setNotice(
         value.reused
-          ? "The existing snapshot was reused: evidence and formula are unchanged."
-          : `Immutable report revision ${value.revision} created from verified evidence.`,
+          ? "Kanıt ve formül değişmediği için mevcut rapor anlık görüntüsü kullanıldı."
+          : `Doğrulanmış kanıtlardan değiştirilemez rapor revizyonu ${number(value.revision)} oluşturuldu.`,
       );
       setSnapshots(
         await api<Row[]>(`/reports/technicians/${selected}/snapshots`),
@@ -164,7 +164,7 @@ export default function Analytics({ user }: { user: User }) {
     try {
       setSnapshot(await api(`/reports/snapshots/${id}`));
       setNotice(
-        "Historical snapshot loaded. Its evidence has not been recomputed.",
+        "Geçmiş rapor anlık görüntüsü yüklendi. Kanıtlar yeniden hesaplanmadı.",
       );
     } catch (e) {
       setError((e as Error).message);
@@ -195,14 +195,13 @@ export default function Analytics({ user }: { user: User }) {
         { credentials: "same-origin" },
       );
       if (!response.ok) {
-        const failure = await response.json();
-        throw new Error(failure.detail || "Export permission denied.");
+        throw await responseError(response);
       }
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = `technician-report-${snapshot!.id}.${format}`;
+      anchor.download = `teknisyen-raporu-${snapshot!.id}.${format}`;
       anchor.click();
       URL.revokeObjectURL(url);
     } catch (e) {
@@ -217,16 +216,15 @@ export default function Analytics({ user }: { user: User }) {
       <section className="privacy-strip">
         <ShieldCheck size={18} />
         <div>
-          <strong>Private, evidence-based reporting</strong>
+          <strong>Özel, kanıta dayalı raporlama</strong>
           <p>
             {user.role === "TECHNICIAN"
-              ? "Only your own report is available."
-              : "Only technicians in your authorized reporting scope are available."}{" "}
-            No overall performance score, pay recommendation, or disciplinary
-            decision is generated.
+              ? "Yalnızca kendi raporunuzu görebilirsiniz."
+              : "Yalnızca yetkili raporlama kapsamınızdaki teknisyenleri görebilirsiniz."}{" "}
+            Genel performans puanı, ücret önerisi veya disiplin kararı üretilmez.
           </p>
         </div>
-        <span>SYNTHETIC DATA</span>
+        <span>SENTETİK VERİ</span>
       </section>
       <ErrorMessage message={error} />
       {notice && (
@@ -237,16 +235,15 @@ export default function Analytics({ user }: { user: User }) {
       <section className="panel">
         <div className="panel-heading">
           <div>
-            <h2>Reporting scope</h2>
+            <h2>Raporlama kapsamı</h2>
             <p>
-              Indicators include only manager-verified visits. Period boundaries
-              use UTC verification timestamps; the end date is exclusive.
+              Göstergeler yalnızca yönetici tarafından doğrulanmış ziyaretleri içerir. Dönem sınırları UTC doğrulama zamanına göredir; bitiş tarihi dahil değildir.
             </p>
           </div>
           <FileCheck2 size={22} />
         </div>
         <form className="report-controls" onSubmit={generate}>
-          <Field name="Technician">
+          <Field name="Teknisyen">
             <select
               value={selected}
               onChange={(e) => setSelected(e.target.value)}
@@ -259,7 +256,7 @@ export default function Analytics({ user }: { user: User }) {
               ))}
             </select>
           </Field>
-          <Field name="Period start (UTC)">
+          <Field name="Dönem başlangıcı (UTC)">
             <input
               type="date"
               required
@@ -267,7 +264,7 @@ export default function Analytics({ user }: { user: User }) {
               onChange={(e) => setPeriod({ ...period, start: e.target.value })}
             />
           </Field>
-          <Field name="Period end, exclusive (UTC)">
+          <Field name="Dönem bitişi, dahil değil (UTC)">
             <input
               type="date"
               required
@@ -275,7 +272,7 @@ export default function Analytics({ user }: { user: User }) {
               onChange={(e) => setPeriod({ ...period, end: e.target.value })}
             />
           </Field>
-          <Field name="Formula version">
+          <Field name="Formül sürümü">
             <select
               value={version}
               onChange={(e) => setVersion(e.target.value)}
@@ -289,34 +286,33 @@ export default function Analytics({ user }: { user: User }) {
             className="primary"
             disabled={busy || loading || !selected || loadedScope !== scopeKey}
           >
-            {busy ? "Preparing…" : "Generate snapshot"}
+            {busy ? "Hazırlanıyor…" : "Rapor anlık görüntüsü oluştur"}
             <RefreshCw size={15} />
           </button>
         </form>
       </section>
       {loading && (
         <section className="panel empty" role="status">
-          Loading your authorized report history…
+          Yetkili olduğunuz rapor geçmişi yükleniyor…
         </section>
       )}
-      {!loading && !subjects.length && (
+      {!loading && !error && !subjects.length && (
         <section className="panel empty">
           <ShieldCheck />
-          <h2>No reporting access assigned</h2>
+          <h2>Rapor erişimi tanımlanmamış</h2>
           <p>
             {user.role === "ADMINISTRATOR"
-              ? "Administrator role does not grant private report access. An explicit subject grant is required."
-              : "No technician team has been assigned to your reporting scope. Contact an authorized access administrator."}
+              ? "Yönetici rolü özel raporlara otomatik erişim sağlamaz. İlgili teknisyen için açık erişim izni gerekir."
+              : "Raporlama kapsamınıza teknisyen ekibi atanmamış. Yetkili erişim yöneticisine başvurun."}
           </p>
         </section>
       )}
-      {!loading && selected && !snapshot && (
+      {!loading && !error && selected && !snapshot && (
         <section className="panel empty">
           <FileCheck2 />
-          <h2>No snapshot for this period</h2>
+          <h2>Bu dönem için rapor anlık görüntüsü yok</h2>
           <p>
-            Generate a deterministic snapshot. Insufficient or missing evidence
-            is displayed as N/A.
+            Tekrarlanabilir bir rapor anlık görüntüsü oluşturun. Yetersiz veya eksik kanıtlar “Hesaplanamadı” olarak gösterilir.
           </p>
         </section>
       )}
@@ -324,12 +320,12 @@ export default function Analytics({ user }: { user: User }) {
         <>
           <section className="report-heading">
             <div>
-              <span className="eyebrow">VERIFIED SERVICE EVIDENCE</span>
-              <h2>{subject?.name} · Technician analytics</h2>
+              <span className="eyebrow">DOĞRULANMIŞ SERVİS KANITLARI</span>
+              <h2>{subject?.name} · Teknisyen analizi</h2>
               <p>
-                {snapshot.period_start.slice(0, 10)} →{" "}
-                {snapshot.period_end.slice(0, 10)} exclusive ·{" "}
-                {snapshot.formula_version} · Revision {snapshot.revision}
+                {date(snapshot.period_start)} →{" "}
+                {date(snapshot.period_end)} dahil değil ·{" "}
+                {snapshot.formula_version} · Revizyon {snapshot.revision}
               </p>
             </div>
             <div className="button-row">
@@ -339,14 +335,14 @@ export default function Analytics({ user }: { user: User }) {
                 onClick={() => download("csv")}
               >
                 <ArrowDownToLine size={15} />
-                Export CSV
+                CSV dışa aktar
               </button>
               <button
                 className="secondary"
                 disabled={busy || !snapshot.permissions.export}
                 onClick={() => download("json")}
               >
-                Export JSON
+                JSON dışa aktar
               </button>
             </div>
           </section>
@@ -358,7 +354,7 @@ export default function Analytics({ user }: { user: User }) {
                 onClick={() => setMetric(m)}
               >
                 <div className="metric-title">
-                  {m.title}
+                  {text(m.title)}
                   <Info size={15} />
                 </div>
                 <strong>{displayMetric(m)}</strong>
@@ -374,10 +370,9 @@ export default function Analytics({ user }: { user: User }) {
             <section className="panel">
               <div className="panel-heading">
                 <div>
-                  <h2>Documented indicators</h2>
+                  <h2>Belgelenmiş göstergeler</h2>
                   <p>
-                    Observed proportions with published denominators. Missing
-                    evidence is never imputed.
+                    Paydaları açıklanmış gözlenen oranlar. Eksik kanıtlar tahmini değerlerle doldurulmaz.
                   </p>
                 </div>
               </div>
@@ -387,7 +382,7 @@ export default function Analytics({ user }: { user: User }) {
                   .map((m) => (
                     <div key={m.key} className="indicator-row">
                       <div>
-                        <span>{m.title}</span>
+                        <span>{text(m.title)}</span>
                         <strong>{displayMetric(m)}</strong>
                       </div>
                       {m.value !== null ? (
@@ -395,7 +390,7 @@ export default function Analytics({ user }: { user: User }) {
                           min={0}
                           max={100}
                           value={m.value}
-                          aria-label={`${m.title}: ${m.numerator} of ${m.denominator}, ${m.value} percent`}
+                          aria-label={`${text(m.title)}: ${number(m.numerator)} / ${number(m.denominator)}, ${percentage(m.value)}`}
                         />
                       ) : (
                         <div className="insufficient-bar">
@@ -409,36 +404,35 @@ export default function Analytics({ user }: { user: User }) {
             <section className="panel">
               <div className="panel-heading">
                 <div>
-                  <h2>Service context</h2>
+                  <h2>Servis bağlamı</h2>
                   <p>
-                    Outcomes are not a causal assessment of technician ability.
+                    Sonuçlar, teknisyen yetkinliğine ilişkin nedensel bir değerlendirme değildir.
                   </p>
                 </div>
               </div>
               <div className="report-context">
                 <p>
-                  Unresolved work can reflect spare parts, access, safety
-                  conditions, and case complexity.
+                  Çözülemeyen işler; yedek parça, erişim, güvenlik koşulları ve işin karmaşıklığından kaynaklanabilir.
                 </p>
-                <h3>Recorded unresolved reasons</h3>
+                <h3>Kaydedilen çözülememe nedenleri</h3>
                 {Object.entries(snapshot.report.context.unresolved_reasons).map(
                   ([reason, count]) => (
                     <div className="context-count" key={reason}>
                       <span>{label(reason)}</span>
-                      <strong>{String(count)}</strong>
+                      <strong>{number(Number(count))}</strong>
                     </div>
                   ),
                 )}
                 {!Object.keys(snapshot.report.context.unresolved_reasons)
                   .length && (
-                  <p>No unresolved reasons in the verified evidence set.</p>
+                  <p>Doğrulanmış kanıt kümesinde çözülememe nedeni yok.</p>
                 )}
-                <h3>Recorded case complexity</h3>
+                <h3>Kaydedilen iş karmaşıklığı</h3>
                 {Object.entries(snapshot.report.context.complexity).map(
                   ([level, count]) => (
                     <div className="context-count" key={level}>
                       <span>{label(level)}</span>
-                      <strong>{String(count)}</strong>
+                      <strong>{number(Number(count))}</strong>
                     </div>
                   ),
                 )}
@@ -448,33 +442,30 @@ export default function Analytics({ user }: { user: User }) {
           <section className="panel">
             <div className="panel-heading">
               <div>
-                <h2>Evidence & report history</h2>
+                <h2>Kanıt ve rapor geçmişi</h2>
                 <p>
-                  Snapshot #{snapshot.id} ·{" "}
-                  {snapshot.report.qualified_visit_ids.length} qualified visits
-                  · {snapshot.report.excluded_records.length} excluded records
+                  Anlık görüntü #{snapshot.id} ·{" "}
+                  {number(snapshot.report.qualified_visit_ids.length)} uygun ziyaret · {number(snapshot.report.excluded_records.length)} kapsam dışı kayıt
                 </p>
               </div>
               <History size={20} />
             </div>
             <div className="report-proof">
               <p className="break-text">
-                Evidence-set SHA-256 <code>{snapshot.evidence_hash}</code>
+                Kanıt kümesi SHA-256 <code>{snapshot.evidence_hash}</code>
               </p>
               <p>
-                Created {formatTime(snapshot.created_at, timezone)} · Reading
-                and exporting private reports is audited.
+                Oluşturulma {formatTime(snapshot.created_at, timezone)} · Özel rapor okumaları ve dışa aktarmaları denetlenir.
               </p>
-              <Field name="Historical snapshot">
+              <Field name="Geçmiş rapor anlık görüntüsü">
                 <select
                   value={snapshot.id}
                   onChange={(e) => read(Number(e.target.value))}
                 >
                   {snapshots.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.period_start.slice(0, 10)} →{" "}
-                      {s.period_end.slice(0, 10)} · {s.formula_version} ·
-                      Revision {s.revision} · #{s.id}
+                      {date(s.period_start)} →{" "}
+                      {date(s.period_end)} · {s.formula_version} · Revizyon {s.revision} · #{s.id}
                     </option>
                   ))}
                 </select>
@@ -487,17 +478,17 @@ export default function Analytics({ user }: { user: User }) {
                     disabled={!snapshot.permissions.evidence || busy}
                     onClick={() => source(id)}
                   >
-                    Visit #{id}
+                    Ziyaret #{id}
                     <ArrowRight size={13} />
                   </button>
                 ))}
               </div>
               {!snapshot.permissions.evidence && (
-                <p>Evidence details require a separate permission.</p>
+                <p>Kanıt ayrıntıları için ayrı erişim izni gerekir.</p>
               )}
               {snapshot.report.excluded_records.map((r: Row) => (
                 <span className="reason-code" key={r.visit_id}>
-                  Visit #{r.visit_id}: {r.reason}
+                  Ziyaret #{r.visit_id}: {label(r.reason)}
                 </span>
               ))}
             </div>
@@ -505,7 +496,7 @@ export default function Analytics({ user }: { user: User }) {
         </>
       )}
       {metric && (
-        <Modal title={metric.title} size="wide" close={() => setMetric(null)}>
+        <Modal title={text(metric.title)} size="wide" close={() => setMetric(null)}>
           <div className="modal-body form-stack metric-detail-body">
             <div className="detail-title">
               <strong className="metric-value">{displayMetric(metric)}</strong>
@@ -514,51 +505,50 @@ export default function Analytics({ user }: { user: User }) {
             <dl className="detail-grid">
               <dt>
                 {metric.key === "customer_feedback"
-                  ? "Total rating points"
+                  ? "Toplam değerlendirme puanı"
                   : metric.key === "verified_visits"
-                    ? "Verified visit count"
-                    : "Numerator"}
+                    ? "Doğrulanmış ziyaret sayısı"
+                    : "Pay"}
               </dt>
-              <dd>{metric.numerator}</dd>
+              <dd>{number(metric.numerator)}</dd>
               <dt>
                 {metric.key === "customer_feedback"
-                  ? "Authenticated responses"
+                  ? "Kimliği doğrulanmış yanıtlar"
                   : metric.key === "verified_visits"
-                    ? "Count normalization"
-                    : "Denominator"}
+                    ? "Sayım normalizasyonu"
+                    : "Payda"}
               </dt>
               <dd>
                 {metric.key === "verified_visits"
-                  ? `${metric.denominator} (not a sample denominator)`
-                  : metric.denominator}
+                  ? `${number(metric.denominator)} (örneklem paydası değil)`
+                  : number(metric.denominator)}
               </dd>
-              <dt>Unit</dt>
+              <dt>Birim</dt>
               <dd>
                 {metric.key === "customer_feedback"
-                  ? "Average rating on a 1–5 scale"
-                  : metric.unit}
+                  ? "1–5 ölçeğinde ortalama değerlendirme"
+                  : label(metric.unit)}
               </dd>
-              <dt>Formula version</dt>
+              <dt>Formül sürümü</dt>
               <dd>{metric.formula_version}</dd>
-              <dt>Minimum evidence</dt>
+              <dt>Asgari kanıt</dt>
               <dd>
-                {metric.minimum_evidence}{" "}
+                {number(metric.minimum_evidence)}{" "}
                 {metric.key === "customer_feedback"
-                  ? "authenticated responses"
-                  : "supporting visits"}
+                  ? "kimliği doğrulanmış yanıt"
+                  : "destekleyici ziyaret"}
               </dd>
-              <dt>Missing data status</dt>
+              <dt>Eksik veri durumu</dt>
               <dd>{label(metric.missing_data_status)}</dd>
             </dl>
-            <h3>Calculation formula</h3>
-            <p className="formula-text">{metric.formula}</p>
+            <h3>Hesaplama formülü</h3>
+            <p className="formula-text">{text(metric.formula)}</p>
             {metric.value === null && (
               <div className="template-note">
-                N/A — {label(metric.status)}. No unsupported score is
-                substituted.
+                Hesaplanamadı — {label(metric.status)}. Kanıtla desteklenmeyen puan kullanılmaz.
               </div>
             )}
-            <h3>Source records</h3>
+            <h3>Kaynak kayıtlar</h3>
             <div className="source-links">
               {metric.source_visit_ids.map((id: number) => (
                 <button
@@ -567,31 +557,30 @@ export default function Analytics({ user }: { user: User }) {
                   disabled={!snapshot?.permissions.evidence || busy}
                   onClick={() => source(id)}
                 >
-                  Visit #{id}
+                  Ziyaret #{id}
                 </button>
               ))}
             </div>
             <p className="help break-text">
-              ServiceEvent ids:{" "}
-              {metric.source_service_event_ids.join(", ") || "None"} · Feedback
-              ids: {metric.source_feedback_ids.join(", ") || "None"}
+              Servis olayı kimlikleri:{" "}
+              {metric.source_service_event_ids.join(", ") || "Yok"} · Geri bildirim kimlikleri: {metric.source_feedback_ids.join(", ") || "Yok"}
             </p>
-            <h3>Excluded records & reasons</h3>
+            <h3>Kapsam dışı kayıtlar ve nedenleri</h3>
             {metric.excluded_records.map((r: Row, i: number) => (
               <p key={i} className="help">
-                Visit #{r.visit_id} · {r.reason}
+                Ziyaret #{r.visit_id} · {label(r.reason)}
               </p>
             ))}
             {!metric.excluded_records.length && (
-              <p className="help">No excluded records for this indicator.</p>
+              <p className="help">Bu gösterge için kapsam dışı kayıt yok.</p>
             )}
-            <p className="help">{metric.context.interpretation}</p>
+            <p className="help">{text(metric.context.interpretation)}</p>
           </div>
         </Modal>
       )}
       {evidence && (
         <Modal
-          title={`Frozen evidence · Visit #${evidence.visit_id}`}
+          title={`Dondurulmuş kanıt · Ziyaret #${evidence.visit_id}`}
           size="wide"
           description={`${evidence.work_order_reference} · ${snapshot?.formula_version}`}
           close={() => setEvidence(null)}
@@ -601,56 +590,56 @@ export default function Analytics({ user }: { user: User }) {
               {evidence.work_order_reference} · {evidence.machine}
               <span>
                 {evidence.provenance === "IMMUTABLE_VERIFICATION_EVIDENCE"
-                  ? "Verification evidence"
-                  : "Legacy source context"}
+                  ? "Doğrulama kanıtı"
+                  : "Eski kayıt kaynak bağlamı"}
               </span>
             </div>
             <dl className="detail-grid">
-              <dt>Outcome</dt>
+              <dt>Sonuç</dt>
               <dd>{label(evidence.outcome || "MISSING")}</dd>
-              <dt>Verified</dt>
+              <dt>Doğrulandı</dt>
               <dd>
                 {formatTime(evidence.verified_at, evidence.site_timezone)}
               </dd>
-              <dt>Verifier</dt>
+              <dt>Doğrulayan</dt>
               <dd>
-                User #{evidence.verifier_id} · {label(evidence.verifier_role)}
+                Kullanıcı #{evidence.verifier_id} · {label(evidence.verifier_role)}
               </dd>
-              <dt>Submission event</dt>
-              <dd>#{evidence.submitted_event_id || "Missing"}</dd>
-              <dt>Verification event</dt>
+              <dt>Gönderim olayı</dt>
+              <dd>#{evidence.submitted_event_id || "Eksik"}</dd>
+              <dt>Doğrulama olayı</dt>
               <dd>#{evidence.verification_event_id}</dd>
-              <dt>Arrival evidence</dt>
+              <dt>Varış kanıtı</dt>
               <dd>
                 {evidence.arrival_event_id
-                  ? `Event #${evidence.arrival_event_id} · ${formatTime(evidence.arrival_at, evidence.site_timezone)}`
-                  : "Missing — excluded from arrival denominator"}
+                  ? `Olay #${evidence.arrival_event_id} · ${formatTime(evidence.arrival_at, evidence.site_timezone)}`
+                  : "Eksik — varış paydasına dahil değil"}
               </dd>
-              <dt>Complexity</dt>
+              <dt>Karmaşıklık</dt>
               <dd>{label(evidence.complexity || "UNKNOWN")}</dd>
             </dl>
-            <h3>Verified service notes</h3>
+            <h3>Doğrulanmış servis notları</h3>
             <p className="evidence-prose">
-              {evidence.notes || "Missing submission evidence."}
+              {evidence.notes || "Gönderim kanıtı eksik."}
             </p>
-            <h3>Diagnostic evidence & context</h3>
+            <h3>Tanı kanıtı ve bağlamı</h3>
             <p className="evidence-prose">
-              {evidence.diagnostic_evidence || "Not supplied."}
+              {evidence.diagnostic_evidence || "Belirtilmedi."}
             </p>
             {evidence.unresolved_reason && (
-              <span className="reason-code">{evidence.unresolved_reason}</span>
+              <span className="reason-code">{label(evidence.unresolved_reason)}</span>
             )}
-            <h3>Recorded checklist</h3>
+            <h3>Kaydedilen kontrol listesi</h3>
             {Object.entries(evidence.checklist_results || {}).map(
               ([key, value]) => (
                 <div className="context-count" key={key}>
-                  <span>{key}</span>
-                  <strong>{value ? "Passed" : "Not passed"}</strong>
+                  <span>{text(key)}</span>
+                  <strong>{value ? "Başarılı" : "Başarısız"}</strong>
                 </div>
               ),
             )}
             <p className="help break-text">
-              Immutable report snapshot #{evidence.snapshot_id} ·{" "}
+              Değiştirilemez rapor anlık görüntüsü #{evidence.snapshot_id} ·{" "}
               {evidence.evidence_hash}
             </p>
           </div>

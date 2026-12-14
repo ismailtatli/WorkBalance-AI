@@ -1,3 +1,4 @@
+import {text} from '../locale';
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Check, Plus, ShieldCheck } from "lucide-react";
 import { api, sendVersioned, label, type Row } from "../api";
@@ -48,17 +49,17 @@ export default function VisitDetail({
       </div>
       <p>{visit.summary}</p>
       <dl className="detail-grid">
-        <dt>Technician</dt>
+        <dt>Teknisyen</dt>
         <dd>{visit.technician}</dd>
-        <dt>Facility</dt>
+        <dt>Tesis</dt>
         <dd>{visit.site}</dd>
-        <dt>Appointment</dt>
+        <dt>Randevu</dt>
         <dd>
           {formatTime(visit.booking.starts_at, visit.site_timezone)} →{" "}
           {formatTime(visit.booking.ends_at, visit.site_timezone)}
           <small className="cell-secondary">{visit.site_timezone}</small>
         </dd>
-        <dt>Work order state</dt>
+        <dt>İş emri durumu</dt>
         <dd>
           <Badge value={visit.work_order.status} />
         </dd>
@@ -77,7 +78,7 @@ export default function VisitDetail({
             })
           }
         >
-          {visit.status === "SCHEDULED" ? "Start travel" : "Arrive on site"}
+          {visit.status === "SCHEDULED" ? "Yola çık" : "Tesise vardım"}
           <ArrowRight size={15} />
         </button>
       )}
@@ -103,8 +104,8 @@ export default function VisitDetail({
             });
           }}
         >
-          <h3>Service report</h3>
-          <Field name="Service notes">
+          <h3>Servis raporu</h3>
+          <Field name="Servis notları">
             <textarea
               name="notes"
               required
@@ -115,7 +116,7 @@ export default function VisitDetail({
             />
           </Field>
           <fieldset>
-            <legend>Required service checklist</legend>
+            <legend>Zorunlu servis kontrol listesi</legend>
             {visit.work_order.checklist.map((item: string, i: number) => (
               <Field key={item} name={item}>
                 <select
@@ -127,26 +128,26 @@ export default function VisitDetail({
                       : String(visit.checklist_results[item])
                   }
                 >
-                  <option value="">Select result</option>
-                  <option value="true">Passed</option>
-                  <option value="false">Not passed</option>
+                  <option value="">Sonuç seçin</option>
+                  <option value="true">Başarılı</option>
+                  <option value="false">Başarısız</option>
                 </select>
               </Field>
             ))}
           </fieldset>
-          <Field name="Service outcome">
+          <Field name="Servis sonucu">
             <select
               value={outcome}
               onChange={(e) => setOutcome(e.target.value)}
             >
-              <option value="RESOLVED">Resolved</option>
-              <option value="UNRESOLVED">Unresolved — follow-up needed</option>
+              <option value="RESOLVED">Çözüldü</option>
+              <option value="UNRESOLVED">Çözülemedi — takip gerekiyor</option>
             </select>
           </Field>
           {outcome === "UNRESOLVED" && (
-            <Field name="Unresolved reason">
+            <Field name="Çözülememe nedeni">
               <select name="reason" required>
-                <option value="">Select reason</option>
+                <option value="">Neden seçin</option>
                 {unresolved.map((r) => (
                   <option key={r} value={r}>
                     {label(r)}
@@ -158,8 +159,8 @@ export default function VisitDetail({
           <Field
             name={
               outcome === "UNRESOLVED"
-                ? "Evidence (required for unresolved work)"
-                : "Diagnostic evidence (optional)"
+                ? "Kanıt (çözülemeyen işler için zorunlu)"
+                : "Tanı kanıtı (isteğe bağlı)"
             }
           >
             <textarea
@@ -171,34 +172,34 @@ export default function VisitDetail({
             />
           </Field>
           <button className="primary" disabled={busy}>
-            Submit for manager verification
+            Yönetici doğrulamasına gönder
             <Check size={15} />
           </button>
         </form>
       )}
       {visit.notes && (
         <section className="submitted-report">
-          <h3>Submitted service report</h3>
+          <h3>Gönderilen servis raporu</h3>
           <p>{visit.notes}</p>
           <dl className="detail-grid">
-            <dt>Outcome</dt>
+            <dt>Sonuç</dt>
             <dd>{visit.outcome && label(visit.outcome)}</dd>
             {visit.unresolved_reason && (
               <>
-                <dt>Reason</dt>
+                <dt>Gerekçe</dt>
                 <dd>{label(visit.unresolved_reason)}</dd>
               </>
             )}
             {visit.evidence && (
               <>
-                <dt>Evidence</dt>
+                <dt>Kanıt</dt>
                 <dd>{visit.evidence}</dd>
               </>
             )}
             {Object.entries(visit.checklist_results).map(([key, value]) => (
               <div className="dl-row" key={key}>
-                <dt>{key}</dt>
-                <dd>{value ? "Passed" : "Not passed"}</dd>
+                <dt>{text(key)}</dt>
+                <dd>{value ? "Başarılı" : "Başarısız"}</dd>
               </div>
             ))}
           </dl>
@@ -216,18 +217,18 @@ export default function VisitDetail({
             });
           }}
         >
-          <h3>Manager verification</h3>
-          <Field name="Verification decision">
+          <h3>Yönetici doğrulaması</h3>
+          <Field name="Doğrulama kararı">
             <select name="decision">
-              <option value="VERIFY">Verify submitted outcome</option>
-              <option value="RETURN">Return for correction</option>
+              <option value="VERIFY">Gönderilen sonucu doğrula</option>
+              <option value="RETURN">Düzeltmeye gönder</option>
             </select>
           </Field>
-          <Field name="Verification reason">
+          <Field name="Doğrulama gerekçesi">
             <textarea name="note" required minLength={10} maxLength={2000} />
           </Field>
           <button disabled={busy} className="primary">
-            Record verification
+            Doğrulamayı kaydet
             <ShieldCheck size={15} />
           </button>
         </form>
@@ -237,7 +238,7 @@ export default function VisitDetail({
           className="primary"
           onClick={() => onFollowup(visit.work_order.id)}
         >
-          Plan follow-up under this work order
+          Bu iş emri altında takip planla
           <ArrowRight size={15} />
         </button>
       )}
@@ -253,22 +254,22 @@ export default function VisitDetail({
               post("cancel", { note: f.get("note") });
             }}
           >
-            <Field name="Cancellation reason">
+            <Field name="İptal gerekçesi">
               <input name="note" required minLength={10} maxLength={2000} />
             </Field>
             <button className="secondary danger" disabled={busy}>
-              Cancel booking & require follow-up
+              Rezervasyonu iptal et ve takip iste
             </button>
           </form>
         )}
-      <h3>Append-only service history</h3>
+      <h3>Yalnızca eklenebilir servis geçmişi</h3>
       <ol className="timeline">
         {visit.events.map((event: Row) => (
           <li key={event.id}>
             <span className="timeline-dot" />
             <strong>{event.action === 'EVIDENCE_ATTACHMENT_ADDED' ? 'Kanıt dosyası eklendi' : event.action === 'BOOKING_REPLACED' ? 'Rezervasyon değiştirildi' : event.action === "RESOURCE_FEASIBILITY_CHANGED" ? "Kaynak uygunluğu değişti" : label(event.action)}</strong>
             <small>
-              {formatTime(event.created_at, visit.site_timezone)} · User #
+              {formatTime(event.created_at, visit.site_timezone)} · Kullanıcı #
               {event.actor_id}
             </small>
             {event.details.reason && <p>{event.details.reason}</p>}

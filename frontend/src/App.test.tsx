@@ -13,7 +13,7 @@ it.each(['ADMINISTRATOR', 'SERVICE_MANAGER'])('limits user management navigation
     url === '/api/auth/me' ? { id: 1, name: 'Yönetici', email: 'admin@example.test', role, customer_id: null }
       : url === '/api/dashboard' ? {} : url === '/api/admin/users' ? { users: [], customers: [], active_administrators: 1 } : [] })));
   render(<App />);
-  await screen.findByRole('heading', { name: 'Operations overview' });
+  await screen.findByRole('heading', { name: "Operasyon özeti" });
   const navigation = screen.queryByRole('button', { name: 'Kullanıcı yönetimi' });
   if (role === 'ADMINISTRATOR') {
     expect(navigation).toBeInTheDocument();
@@ -40,16 +40,16 @@ it("shows the server sign-in failure without opening a workspace", async () => {
   render(<App />);
   const user = userEvent.setup();
   await user.type(
-    await screen.findByLabelText("Email address"),
+    await screen.findByLabelText("E-posta adresi"),
     "invalid@example.test",
   );
-  await user.type(screen.getByLabelText("Password"), "incorrect");
-  await user.click(screen.getByRole("button", { name: "Sign in" }));
+  await user.type(screen.getByLabelText("Parola"), "incorrect");
+  await user.click(screen.getByRole("button", { name: "Giriş yap" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "Email or password is incorrect.",
+    "E-posta veya parola yanlış.",
   );
   expect(
-    screen.queryByRole("heading", { name: "Operations overview" }),
+    screen.queryByRole("heading", { name: "Operasyon özeti" }),
   ).not.toBeInTheDocument();
 });
 it("renders API-derived totals and request rows for the customer", async () => {
@@ -101,13 +101,13 @@ it("renders API-derived totals and request rows for the customer", async () => {
   render(<App />);
   expect(await screen.findByText("SR-API-0118")).toBeInTheDocument();
   expect(
-    within(screen.getByText("Awaiting review").closest("section")!).getByText(
+    within(screen.getByText("Gönderilmiş servis talepleri").closest("section")!).getByText(
       "7",
     ),
   ).toBeInTheDocument();
   expect(screen.getByText("9")).toBeInTheDocument();
   expect(
-    screen.queryByRole("button", { name: "Administration" }),
+    screen.queryByRole("button", { name: "Yönetim" }),
   ).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Kullanıcı yönetimi" })).not.toBeInTheDocument();
   expect(screen.getByText("Öncelik belirlenmedi")).toBeInTheDocument();

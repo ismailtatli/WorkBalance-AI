@@ -1,3 +1,5 @@
+import {responseError} from '../api';
+import {number} from '../locale';
 import {useEffect, useRef, useState, type FormEvent} from 'react';
 import {api, type Row} from '../api';
 import {ErrorMessage, Field} from '../components';
@@ -45,8 +47,7 @@ export default function VisitAttachments({visit, onChange, onBusy, disabled}: {
     try {
       const response = await fetch(`/api/visits/${visit.id}/attachments/${item.id}/download`, {credentials: 'same-origin'});
       if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(typeof data.detail === 'string' ? data.detail : 'Dosya okunamadı. Yetkinizi ve dosya listesini kontrol edin.');
+        throw await responseError(response);
       }
       const blob = await response.blob();
       if (!mounted.current) return;
@@ -77,7 +78,7 @@ export default function VisitAttachments({visit, onChange, onBusy, disabled}: {
     {!visit.can_view_attachments ? <p>Ek dosyaları görmek için ilgili ekip kanıt erişim izni gereklidir.</p> : <>
       {files.length ? <ul className="evidence-files">{files.map(item => <li key={item.id}>
         <strong>{item.filename}</strong>
-        <span className="cell-secondary">{Math.ceil(item.size_bytes / 1024)} KiB · {item.media_type === 'application/pdf' ? 'PDF belgesi' : 'Fotoğraf'}</span>
+        <span className="cell-secondary">{number(Math.ceil(item.size_bytes / 1024))} KiB · {item.media_type === 'application/pdf' ? 'PDF belgesi' : 'Fotoğraf'}</span>
         <div className="form-row">
           {item.media_type.startsWith('image/') && <button type="button" disabled={blocked} onClick={() => open(item, true)} aria-label={`${item.filename} önizle`}>Önizle</button>}
           <button type="button" disabled={blocked} onClick={() => open(item, false)} aria-label={`${item.filename} indir`}>İndir</button>

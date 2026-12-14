@@ -95,7 +95,7 @@ def dashboard(user=Depends(portal), db: DBSession = Depends(get_db)):
 @router.get('/api/work-order-timeline/{order_id}')
 def order_timeline(order_id: int, user=Depends(portal), db: DBSession = Depends(get_db)):
     order=db.get(m.WorkOrder,order_id)
-    if not order:raise HTTPException(404,'Work order not found.')
+    if not order:raise HTTPException(404,"İş emri bulunamadı.")
     request=services.owned(db.get(m.ServiceRequest,order.request_id),user)
     rows=[]
     for booking in db.scalars(select(m.Booking).where(m.Booking.work_order_id==order.id).order_by(m.Booking.starts_at)):

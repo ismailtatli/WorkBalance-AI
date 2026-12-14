@@ -6,6 +6,7 @@ export default defineConfig({
   retries: 0,
   use: {
     baseURL: "http://127.0.0.1:5174",
+    locale: "tr-TR",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

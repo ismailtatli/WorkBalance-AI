@@ -2,14 +2,14 @@ import { test, expect, type Page } from '@playwright/test';
 
 async function login(page: Page, email: string) {
   await page.goto('/');
-  await page.getByLabel('Email address').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('Synthetic-Testing-2026!');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByLabel("E-posta adresi").fill(email);
+  await page.getByLabel("Parola", { exact: true }).fill('Synthetic-Testing-2026!');
+  await page.getByRole('button', { name: "Giriş yap", exact: true }).click();
   await expect(page.locator('nav button[aria-current=page]')).toHaveCount(1);
 }
 
 async function nav(page: Page, name: string) {
-  const toggle = page.getByRole('button', { name: 'Toggle navigation' });
+  const toggle = page.getByRole('button', { name: "Menüyü aç veya kapat" });
   if (await toggle.isVisible()) await toggle.click();
   await page.locator('nav').getByRole('button', { name, exact: true }).click();
 }
@@ -44,19 +44,19 @@ test('revocation is visible to managers and blocks assigned technician departure
     const changedSkill = await changed.json();
     changedVersion = changedSkill.version;
     expect(changedSkill.affected_bookings.some((b: any) => b.booking_id === visit.booking.id)).toBe(true);
-    await nav(manager, 'Scheduling exceptions');
-    const review = manager.getByRole('region', { name: 'Qualification review' });
+    await nav(manager, "Planlama istisnaları");
+    const review = manager.getByRole('region', { name: "Yeterlilik incelemesi" });
     await expect(review).toBeVisible();
     const row = review.getByRole('row').filter({ hasText: visit.work_order.reference });
     await expect(row).toContainText('Zorunlu beceri doğrulanmamış.');
-    await row.getByRole('button', { name: 'Review booking' }).click();
+    await row.getByRole('button', { name: "Rezervasyonu incele" }).click();
     await expect(manager.getByRole('dialog')).toContainText(visit.work_order.reference);
-    await expect(manager.getByRole('button', { name: 'Cancel booking & require follow-up' })).toBeVisible();
-    await nav(tech, 'My schedule');
+    await expect(manager.getByRole('button', { name: "Rezervasyonu iptal et ve takip iste" })).toBeVisible();
+    await nav(tech, "Takvimim");
     const assigned = tech.getByRole('row').filter({ hasText: visit.work_order.reference }).first();
-    await assigned.getByRole('button', { name: 'Open visit', exact: true }).click();
+    await assigned.getByRole('button', { name: "Ziyareti aç", exact: true }).click();
     const blocked = tech.waitForResponse(r => r.url().endsWith(`/visits/${visit.id}/transition`));
-    await tech.getByRole('button', { name: 'Start travel', exact: true }).click();
+    await tech.getByRole('button', { name: "Yola çık", exact: true }).click();
     const rejection = await blocked;
     expect(rejection.status()).toBe(409);
     expect((await rejection.json()).detail.reasons).toContain('UNVERIFIED_SKILL');
@@ -80,11 +80,11 @@ test('revocation is visible to managers and blocks assigned technician departure
     });
     expect(staleProfile.status()).toBe(409);
     expect((await staleProfile.json()).detail.reason).toBe('STALE_VERSION');
-    await manager.getByRole('button', { name: 'Close dialog' }).click();
-    await manager.getByRole('button', { name: 'Refresh', exact: true }).click();
+    await manager.getByRole('button', { name: "Pencereyi kapat" }).click();
+    await manager.getByRole('button', { name: "Yenile", exact: true }).click();
     await expect(row).toContainText('Servis veya yol süresi çalışma saatlerinin dışında.');
     const operationalBlock = tech.waitForResponse(r => r.url().endsWith(`/visits/${visit.id}/transition`));
-    await tech.getByRole('button', { name: 'Start travel', exact: true }).click();
+    await tech.getByRole('button', { name: "Yola çık", exact: true }).click();
     const operational = await operationalBlock;
     expect(operational.status()).toBe(409);
     expect((await operational.json()).detail.reasons).toContain('OUTSIDE_WORKING_HOURS');
@@ -119,9 +119,9 @@ test('revocation is visible to managers and blocks assigned technician departure
     expect(finalVisit.status).toBe('SCHEDULED');
     expect(finalVisit.booking).toEqual(visit.booking);
     const dialog = manager.getByRole('dialog');
-    if (await dialog.isVisible()) await dialog.getByRole('button', { name: 'Close dialog' }).click();
-    await manager.getByRole('button', { name: 'Refresh', exact: true }).click();
-    await expect(manager.getByRole('region', { name: 'Qualification review' }).getByRole('row')
+    if (await dialog.isVisible()) await dialog.getByRole('button', { name: "Pencereyi kapat" }).click();
+    await manager.getByRole('button', { name: "Yenile", exact: true }).click();
+    await expect(manager.getByRole('region', { name: "Yeterlilik incelemesi" }).getByRole('row')
       .filter({ hasText: visit.work_order.reference })).toHaveCount(0);
     await managerContext.close();
     await techContext.close();

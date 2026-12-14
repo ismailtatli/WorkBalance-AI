@@ -1,3 +1,5 @@
+import {errorText} from './locale';
+export {label} from './locale';
 export type User = {
   id: number;
   name: string;
@@ -13,6 +15,16 @@ export type TemplateField = {
   required: boolean;
   options: string[];
 };
+export class ApiError extends Error { constructor(message: string, public status = 0) {super(message);} }
+export async function responseError(response: Response, path = ''): Promise<ApiError> {
+  const data = await response.json().catch(() => ({}));
+  const detail = Array.isArray(data.detail)
+    ? data.detail.map((e: Row) => errorText(e.msg)).join(' ')
+    : typeof data.detail === 'object' && data.detail ? data.detail.message : data.detail;
+  if (response.status === 401 && !['/auth/login', '/auth/me'].includes(path))
+    window.dispatchEvent(new Event('wb-session-expired'));
+  return new ApiError(errorText(detail || (response.status === 403 ? 'Bu işlem için erişim izniniz bulunmuyor.' : `İstek tamamlanamadı (${response.status}).`)), response.status);
+}
 export async function api<T = Row>(
   path: string,
   options: RequestInit = {},
@@ -22,7 +34,8 @@ export async function api<T = Row>(
       .split("; ")
       .find((c) => c.startsWith("wb_csrf="))
       ?.split("=")[1] || "";
-  const response = await fetch(`/api${path}`, {
+  let response: Response;
+  try {response = await fetch(`/api${path}`, {
     ...options,
     credentials: "same-origin",
     headers: {
@@ -30,19 +43,9 @@ export async function api<T = Row>(
       "X-CSRF-Token": decodeURIComponent(csrf),
       ...options.headers,
     },
-  });
+  });} catch {throw new ApiError('Sunucuya bağlanılamadı. Bağlantınızı kontrol edip yeniden deneyin.');}
   if (!response.ok) {
-    const data = await response.json().catch(() => ({}));
-    const detail = Array.isArray(data.detail)
-      ? data.detail
-          .map((e: Row) => `${e.loc.slice(1).join(".")}: ${e.msg}`)
-          .join("; ")
-      : typeof data.detail === "object" && data.detail
-        ? ["RESOURCE_FEASIBILITY_CHANGED", "QUALIFICATIONS_CHANGED", "REPLANNING_CONFLICT"].includes(data.detail.reason)
-          ? data.detail.message || "Kaynak uygunluğu yeniden incelenmeli."
-          : `${data.detail.reason || ""}: ${data.detail.message || "Request rejected."}`
-        : data.detail;
-    throw new Error(detail || `Request failed (${response.status}).`);
+    throw await responseError(response, path);
   }
   return response.status === 204 ? (undefined as T) : response.json();
 }
@@ -55,9 +58,3 @@ export const sendVersioned = (method: string, body: unknown, version: number): R
     throw new Error('Sürüm bilgisi eksik. Sayfayı yenileyip işlemi yeniden değerlendirin.');
   return { ...send(method, body), headers: { 'If-Match': `"${version}"` } };
 };
-export function label(value: string) {
-  return value
-    .toLowerCase()
-    .replaceAll("_", " ")
-    .replace(/^./, (c) => c.toUpperCase());
-}

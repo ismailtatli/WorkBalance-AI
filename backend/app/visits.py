@@ -17,13 +17,13 @@ def get_visit(db, visit_id, user, lock=False):
     query = select(m.ServiceVisit).where(m.ServiceVisit.id == visit_id)
     visit = db.scalar(query.with_for_update().execution_options(populate_existing=True) if lock else query)
     if not visit:
-        raise HTTPException(404, 'Visit not found.')
+        raise HTTPException(404, "Ziyaret bulunamadı.")
     booking = db.get(m.Booking, visit.booking_id, populate_existing=lock)
     technician = db.get(m.TechnicianProfile, booking.technician_id)
     if user.role == 'TECHNICIAN' and technician.user_id != user.id:
-        raise HTTPException(404, 'Visit not found.')
+        raise HTTPException(404, "Ziyaret bulunamadı.")
     if user.role not in ('TECHNICIAN', 'SERVICE_MANAGER', 'ADMINISTRATOR'):
-        raise HTTPException(403, 'This action is not permitted for your role.')
+        raise HTTPException(403, "Bu işlem için rolünüzün yetkisi bulunmuyor.")
     return visit, booking, db.get(m.WorkOrder, booking.work_order_id, populate_existing=lock)
 
 
@@ -62,13 +62,13 @@ def transition(db, user, visit_id, data, precondition=INTERNAL):
     scheduling_lock(db)
     visit, booking, order = get_visit(db, visit_id, user, True)
     if user.role != 'TECHNICIAN':
-        raise HTTPException(403, 'Only the assigned technician can execute a visit.')
+        raise HTTPException(403, "Ziyareti yalnızca atanmış teknisyen yürütebilir.")
     check_version(visit, precondition)
     if booking.status != 'CONFIRMED' or order.status == 'CANCELLED':
-        raise HTTPException(409, 'This booking is not active.')
+        raise HTTPException(409, "Bu rezervasyon etkin değil.")
     allowed = {'SCHEDULED': {'TRAVELING'}, 'TRAVELING': {'ON_SITE'}, 'ON_SITE': {'SUBMITTED'}, 'RETURNED': {'SUBMITTED'}}
     if data.status not in allowed.get(visit.status, set()):
-        raise HTTPException(409, 'This visit transition is not allowed.')
+        raise HTTPException(409, "Bu ziyaret durum geçişine izin verilmiyor.")
     qualification_evidence = None
     operational_evidence = None
     if visit.status == 'SCHEDULED' and data.status == 'TRAVELING':
@@ -85,16 +85,16 @@ def transition(db, user, visit_id, data, precondition=INTERNAL):
             'skills': [plain(db.get(m.TechnicianSkill, (booking.technician_id, r.skill_id))) for r in requirements]})
     if data.status == 'SUBMITTED':
         if not data.notes or len(data.notes.strip()) < 10:
-            raise HTTPException(422, 'Service notes must contain at least ten characters.')
+            raise HTTPException(422, "Servis notları en az on karakter olmalıdır.")
         if not data.outcome:
-            raise HTTPException(422, 'A service outcome is required.')
+            raise HTTPException(422, "Servis sonucu zorunludur.")
         required = order.checklist
         if set(data.checklist_results) != set(required) or any(type(v) is not bool for v in data.checklist_results.values()):
-            raise HTTPException(422, 'Complete every required checklist item with a boolean result.')
+            raise HTTPException(422, "Her zorunlu kontrol maddesini evet veya hayır sonucuyla tamamlayın.")
         if data.outcome == 'RESOLVED' and not all(data.checklist_results.values()):
-            raise HTTPException(422, 'Resolved visits require every checklist check to pass.')
+            raise HTTPException(422, "Çözülen ziyaretlerde tüm kontrol maddeleri başarılı olmalıdır.")
         if data.outcome == 'UNRESOLVED' and (data.unresolved_reason not in UNRESOLVED_REASONS or not data.evidence or len(data.evidence.strip()) < 10):
-            raise HTTPException(422, 'Unresolved visits require a supported reason and evidence of at least ten characters.')
+            raise HTTPException(422, "Çözülemeyen ziyaretler için geçerli bir neden ve en az on karakterlik kanıt gerekir.")
         visit.notes, visit.checklist_results, visit.outcome = data.notes, data.checklist_results, data.outcome
         visit.unresolved_reason = data.unresolved_reason if data.outcome == 'UNRESOLVED' else None
         visit.evidence = data.evidence
@@ -120,12 +120,12 @@ def verify_visit(db, user, visit_id, data, precondition=INTERNAL):
     scheduling_lock(db)
     visit, booking, order = get_visit(db, visit_id, user, True)
     if user.role not in ('SERVICE_MANAGER', 'ADMINISTRATOR'):
-        raise HTTPException(403, 'Only managers can verify visits.')
+        raise HTTPException(403, "Ziyaretleri yalnızca yöneticiler doğrulayabilir.")
     if db.get(m.TechnicianProfile, booking.technician_id).user_id == user.id:
         raise HTTPException(403, 'Kendi servis kaydınızı inceleyemez veya doğrulayamazsınız.')
     check_version(visit, precondition)
     if visit.status != 'SUBMITTED' or order.status != 'AWAITING_REVIEW':
-        raise HTTPException(409, 'Only submitted visits awaiting review can be verified.')
+        raise HTTPException(409, "Yalnızca gönderilmiş ve inceleme bekleyen ziyaretler doğrulanabilir.")
     from .attachments import can_read
     if db.scalar(select(m.VisitAttachment.id).where(m.VisitAttachment.visit_id == visit.id).limit(1)) and not can_read(db, user, booking):
         raise HTTPException(403, 'Ekli kanıtları incelemek için ilgili ekip kanıt erişim izni gereklidir.')
@@ -135,16 +135,16 @@ def verify_visit(db, user, visit_id, data, precondition=INTERNAL):
         record_event(db, user, visit, 'VISIT_RETURNED', {'reason': data.note})
     else:
         if not visit.outcome or not visit.notes or set(visit.checklist_results) != set(order.checklist):
-            raise HTTPException(409, 'The submitted visit is incomplete.')
+            raise HTTPException(409, "Gönderilmiş ziyaret bilgileri eksik.")
         visit.status, visit.verified_by, visit.verified_at = 'VERIFIED', user.id, m.now()
         booking.status = 'COMPLETED'
         if visit.outcome == 'RESOLVED':
             if not all(visit.checklist_results.values()):
-                raise HTTPException(409, 'Required closure checks have not passed.')
+                raise HTTPException(409, "Zorunlu kapanış kontrolleri başarılı değil.")
             order.status = 'CLOSED'
         else:
             if visit.unresolved_reason not in UNRESOLVED_REASONS or not visit.evidence:
-                raise HTTPException(409, 'Unresolved evidence is missing.')
+                raise HTTPException(409, "Çözülemeyen işe ilişkin kanıt eksik.")
             order.status = 'FOLLOW_UP_REQUIRED'
             order.scheduling_reason = 'FOLLOW_UP_WINDOW_REQUIRED'
         record_event(db, user, visit, 'VISIT_VERIFIED', {'reason': data.note, 'outcome': visit.outcome, 'verifier_role': user.role, 'verified_evidence': verification_evidence(db, visit, booking, order)})
@@ -157,10 +157,10 @@ def cancel_visit(db, user, visit_id, note, precondition=INTERNAL):
     scheduling_lock(db)
     visit, booking, order = get_visit(db, visit_id, user, True)
     if user.role not in ('SERVICE_MANAGER', 'ADMINISTRATOR'):
-        raise HTTPException(403, 'Only managers can cancel bookings.')
+        raise HTTPException(403, "Rezervasyonları yalnızca yöneticiler iptal edebilir.")
     check_version(visit, precondition)
     if visit.status not in ('SCHEDULED', 'TRAVELING', 'ON_SITE', 'RETURNED'):
-        raise HTTPException(409, 'This visit cannot be cancelled.')
+        raise HTTPException(409, "Bu ziyaret iptal edilemez.")
     before = visit.status
     visit.status, booking.status = 'CANCELLED', 'CANCELLED'
     order.status, order.scheduling_reason = 'FOLLOW_UP_REQUIRED', 'BOOKING_CANCELLED'
@@ -174,20 +174,20 @@ def cancel_order(db, user, order_id, note, precondition=INTERNAL):
     scheduling_lock(db)
     order = db.scalar(select(m.WorkOrder).where(m.WorkOrder.id == order_id).with_for_update().execution_options(populate_existing=True))
     if not order:
-        raise HTTPException(404, 'Work order not found.')
+        raise HTTPException(404, "İş emri bulunamadı.")
     if user.role not in ('SERVICE_MANAGER', 'ADMINISTRATOR'):
-        raise HTTPException(403, 'Only managers can cancel work orders.')
+        raise HTTPException(403, "İş emirlerini yalnızca yöneticiler iptal edebilir.")
     # Terminal retries preserve the existing no-op cancellation contract.
     if order.status == 'CANCELLED':
         return order
     check_version(order, precondition)
     if order.status in ('CLOSED', 'AWAITING_REVIEW'):
-        raise HTTPException(409, 'Closed orders cannot be cancelled; submitted evidence must be reviewed first.')
+        raise HTTPException(409, "Kapalı iş emirleri iptal edilemez; önce gönderilmiş kanıtlar incelenmelidir.")
     for booking in db.scalars(select(m.Booking).where(m.Booking.work_order_id == order.id, m.Booking.status == 'CONFIRMED')):
         visit = db.scalar(select(m.ServiceVisit).where(m.ServiceVisit.booking_id == booking.id))
         if visit:
             if visit.status == 'SUBMITTED':
-                raise HTTPException(409, 'Review the submitted service evidence before cancelling this order.')
+                raise HTTPException(409, "Bu iş emrini iptal etmeden önce gönderilmiş servis kanıtlarını inceleyin.")
             before = visit.status
             visit.status = 'CANCELLED'
             record_event(db, user, visit, 'VISIT_CANCELLED', {'from': before, 'reason': note})

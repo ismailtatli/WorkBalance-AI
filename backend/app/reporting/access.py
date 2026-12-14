@@ -35,8 +35,8 @@ def require_access(db, user, technician_id, operation='read', snapshot_id=None):
         audit_access(db, user, technician_id, operation, False, snapshot_id)
         db.commit()
         if user.role in ('TECHNICIAN', 'SERVICE_MANAGER'):
-            raise HTTPException(404, 'Report is not available in your authorized scope.')
-        raise HTTPException(403, 'Explicit reporting permission is required. Customers cannot access private technician reports.')
+            raise HTTPException(404, "Rapor yetkili kapsamınızda bulunamadı.")
+        raise HTTPException(403, "Açık raporlama izni gerekir. Müşteriler özel teknisyen raporlarına erişemez.")
     return allowed
 
 
@@ -48,4 +48,4 @@ def require_management(db, user):
     if not can_manage(db, user):
         audit_access(db, user, 0, 'REPORT_ACCESS_MANAGEMENT_DENIED', False)
         db.commit()
-        raise HTTPException(403, 'The explicit MANAGE_REPORT_ACCESS permission is required.')
+        raise HTTPException(403, "Açık MANAGE_REPORT_ACCESS izni gereklidir.")

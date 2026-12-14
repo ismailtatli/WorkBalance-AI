@@ -27,14 +27,14 @@ def current_user(request: Request, db: DBSession = Depends(get_db)):
     token = request.cookies.get("wb_session", "")
     session = db.get(Session, digest(token), populate_existing=True) if token else None
     if not session or session.expires_at <= now():
-        raise HTTPException(401, "Sign in to continue.")
+        raise HTTPException(401, "Oturumunuz sona erdi. Yeniden giriş yapın.")
     user = db.get(User, session.user_id, populate_existing=True)
     if not user or not user.active:
-        raise HTTPException(401, "Account is inactive.")
+        raise HTTPException(401, "Hesap etkin değil. Yöneticinize başvurun.")
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         csrf = request.headers.get("X-CSRF-Token", "")
         if not csrf or not secrets.compare_digest(digest(csrf), session.csrf_hash):
-            raise HTTPException(403, "Invalid CSRF token.")
+            raise HTTPException(403, "Oturum doğrulanamadı. Sayfayı yenileyip yeniden deneyin.")
     db.info['authenticated_token'] = session.token_hash
     return user
 
@@ -57,7 +57,7 @@ def revalidate_authorization(db):
 def roles(*allowed):
     def dependency(user=Depends(current_user), db: DBSession = Depends(get_db)):
         if user.role not in allowed:
-            raise HTTPException(403, "This action is not permitted for your role.")
+            raise HTTPException(403, "Bu işlem için rolünüzün yetkisi bulunmuyor.")
         db.info['authorized_roles'] = allowed
         return user
     return dependency

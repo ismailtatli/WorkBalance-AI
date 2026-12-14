@@ -111,11 +111,11 @@ class PlanningInput(Input):
     def validate_plan(self):
         self.appointment_start, self.appointment_end = utc(self.appointment_start), utc(self.appointment_end)
         if (self.appointment_end - self.appointment_start).total_seconds() < self.duration_minutes * 60:
-            raise ValueError('Appointment window must contain the full service duration.')
+            raise ValueError("Randevu aralığı servis süresinin tamamını kapsamalıdır.")
         if len(set(r.skill_id for r in self.requirements)) != len(self.requirements):
-            raise ValueError('Requirements must have unique skill ids.')
+            raise ValueError("Gereksinimlerin beceri kimlikleri benzersiz olmalıdır.")
         if len(set(self.checklist)) != len(self.checklist) or any(not s.strip() or len(s) > 160 for s in self.checklist):
-            raise ValueError('Checklist items must be unique and nonempty (maximum 160 characters).')
+            raise ValueError("Kontrol listesi maddeleri benzersiz, dolu ve en fazla 160 karakter olmalıdır.")
         return self
 
 class SiteLocationInput(Input):
@@ -135,13 +135,13 @@ class MatrixInput(Input):
     @classmethod
     def valid_matrix(cls, matrix):
         if not isinstance(matrix, dict) or not 1 <= len(matrix) <= 100:
-            raise ValueError('Provide 1–100 directed origin entries.')
+            raise ValueError("1–100 yönlü başlangıç konumu tanımlayın.")
         for origin, destinations in matrix.items():
             if not origin or len(origin) > 80 or not isinstance(destinations, dict) or len(destinations) > 100:
-                raise ValueError('Invalid matrix origin.')
+                raise ValueError("Matris başlangıç konumu geçersiz.")
             for destination, minutes in destinations.items():
                 if not destination or len(destination) > 80 or type(minutes) is not int or not 0 <= minutes <= 1440:
-                    raise ValueError('Travel minutes must be integers between 0 and 1440.')
+                    raise ValueError("Yol süresi 0–1440 arasında tam sayı dakika olmalıdır.")
         return matrix
 
 class DispatchInput(Input):

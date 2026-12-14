@@ -1,3 +1,4 @@
+import {number} from '../locale';
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Check, Plus, ShieldCheck } from "lucide-react";
 import { api, send, label, type Row } from "../api";
@@ -38,23 +39,23 @@ export default function RunDetail({
     <div className="modal-body form-stack">
       <div className="detail-title">
         <Badge value={run.solver_status} />
-        <span className="help">Selected method: {label(run.method)}</span>
+        <span className="help">Seçilen yöntem: {label(run.method)}</span>
         <span className="help">{run.policy_version}</span>
       </div>
       <p className="help">
         {cp.global_lexicographic_optimum
-          ? "CP-SAT comparison: all lexicographic stages are proven optimal over the enumerated candidate slots."
-          : "A global lexicographic optimum was not proven. A safe deterministic baseline is used when CP-SAT does not prove all stages."}{" "}
-        Solver stages: {run.stage_statuses.join(" → ")}.
+          ? "CP-SAT karşılaştırması: listelenen aday zaman aralıklarında tüm öncelik sıralı aşamaların en iyi sonucu verdiği doğrulandı."
+          : "Genel öncelik sıralı en iyi sonuç doğrulanamadı. CP-SAT tüm aşamaları doğrulayamadığında güvenli ve tekrarlanabilir temel yöntem kullanılır."}{" "}
+        Çözücü aşamaları: {run.stage_statuses.map(label).join(" → ")}.
       </p>
       <div className="table-scroll">
         <table>
           <thead>
             <tr>
-              <th>METHOD</th>
-              <th>ASSIGNED</th>
-              <th>WEIGHTED COVERAGE</th>
-              <th>EST. TRAVEL + WORKLOAD</th>
+              <th>YÖNTEM</th>
+              <th>ATANAN</th>
+              <th>AĞIRLIKLI KAPSAMA</th>
+              <th>TAHMİNİ YOL + İŞ YÜKÜ</th>
             </tr>
           </thead>
           <tbody>
@@ -63,9 +64,9 @@ export default function RunDetail({
               return (
                 <tr key={method}>
                   <td>{label(method)}</td>
-                  <td>{metric.assigned_count}</td>
-                  <td>{metric.priority_weighted_coverage}</td>
-                  <td>{metric.estimated_travel_workload_cost} min</td>
+                  <td>{number(metric.assigned_count)}</td>
+                  <td>{number(metric.priority_weighted_coverage)}</td>
+                  <td>{number(metric.estimated_travel_workload_cost)} dk</td>
                 </tr>
               );
             })}
@@ -73,11 +74,11 @@ export default function RunDetail({
         </table>
       </div>
       <p className="help break-text">
-        Input SHA-256: {run.input_hash}. Matrix:{" "}
-        {run.input_snapshot.tables.travel_matrices.at(-1)?.version || "Missing"}
+        Girdi SHA-256: {run.input_hash}. Matris:{" "}
+        {run.input_snapshot.tables.travel_matrices.at(-1)?.version || "Eksik"}
         .
       </p>
-      <Field name="Candidate view">
+      <Field name="Aday görünümü">
         <select
           value={filter}
           onChange={(e) => {
@@ -85,10 +86,10 @@ export default function RunDetail({
             setOffset(0);
           }}
         >
-          <option value="SUMMARY">One result per technician and order</option>
-          <option value="ALL">All candidate records</option>
-          <option value="SELECTED">Selected proposals</option>
-          <option value="EXCLUDED">Excluded technicians</option>
+          <option value="SUMMARY">Teknisyen ve iş emri başına tek sonuç</option>
+          <option value="ALL">Tüm aday kayıtları</option>
+          <option value="SELECTED">Seçilen öneriler</option>
+          <option value="EXCLUDED">Kapsam dışı teknisyenler</option>
         </select>
       </Field>
       <div className="candidate-list">
@@ -98,7 +99,7 @@ export default function RunDetail({
           return (
             <article className="candidate" key={c.id}>
               <div className="detail-title">
-                <strong>{tech?.name || `Technician ${c.technician_id}`}</strong>
+                <strong>{tech?.name || `Teknisyen ${c.technician_id}`}</strong>
                 <Badge
                   value={
                     c.booking_reason === "BOOKED"
@@ -117,25 +118,24 @@ export default function RunDetail({
               </p>
               {c.eligible && (
                 <small>
-                  Estimated travel: {c.estimated_travel_minutes} min · Existing
-                  daily service workload: {c.workload_minutes} min
-                  {c.selected ? " · Selected proposal" : ""}
+                  Tahmini yol süresi: {number(c.estimated_travel_minutes)} dk · Mevcut günlük servis iş yükü: {number(c.workload_minutes)} dk
+                  {c.selected ? " · Seçilen öneri" : ""}
                 </small>
               )}
               {c.exclusion_reasons.map((r: string) => (
                 <span className="reason-code" key={r}>
-                  {r === 'HOLIDAY_WORK_NOT_AUTHORIZED' ? 'Tatil tarihinde çalışma onayı yok.' : r}
+                  {label(r)}
                 </span>
               ))}
               {c.booking_reason && c.booking_reason !== "BOOKED" && (
-                <span className="reason-code">{c.booking_reason}</span>
+                <span className="reason-code">{label(c.booking_reason)}</span>
               )}
               {c.eligible && !c.booking_reason && (
                 <button
                   className="text-button"
                   onClick={() => setOverride(c.id)}
                 >
-                  Select with manager reason
+                  Yönetici gerekçesiyle seç
                 </button>
               )}
             </article>
@@ -148,32 +148,31 @@ export default function RunDetail({
           disabled={offset === 0}
           onClick={() => setOffset(Math.max(0, offset - 20))}
         >
-          Previous
+          Önceki
         </button>
         <small>
           {candidates.length
-            ? `${offset + 1}–${Math.min(offset + 20, candidates.length)} of ${candidates.length}`
-            : "No candidates"}
+            ? `${number(offset + 1)}–${number(Math.min(offset + 20, candidates.length))} / ${number(candidates.length)}`
+            : "Aday yok"}
         </small>
         <button
           className="secondary"
           disabled={offset + 20 >= candidates.length}
           onClick={() => setOffset(offset + 20)}
         >
-          Next
+          Sonraki
         </button>
       </div>
-      <h3>Committed booking results</h3>
+      <h3>Kaydedilen rezervasyon sonuçları</h3>
       {run.bookings.map((b: Row) => (
         <p key={b.id}>
-          Booking #{b.id} · <Badge value={b.status} /> · Work order #
+          Rezervasyon #{b.id} · <Badge value={b.status} /> · İş emri #
           {b.work_order_id}
         </p>
       ))}
       {!run.bookings.length && (
         <p className="help">
-          No booking was committed for this run. A proposal alone is not a
-          reservation.
+          Bu çalıştırmada rezervasyon kaydedilmedi. Öneri tek başına rezervasyon değildir.
         </p>
       )}
       {override !== null && (
@@ -194,16 +193,15 @@ export default function RunDetail({
             }
           }}
         >
-          <Field name="Manager selection reason">
+          <Field name="Yönetici seçim gerekçesi">
             <textarea name="note" required minLength={10} maxLength={2000} />
           </Field>
           <p className="help">
-            The same current-state booking validator applies. Stale evidence and
-            hard-constraint violations cannot be overridden.
+            Aynı güncel durum rezervasyon doğrulaması uygulanır. Güncelliğini yitirmiş kanıtlar ve zorunlu kısıt ihlalleri atlanamaz.
           </p>
           <ErrorMessage message={error} />
           <button className="primary" disabled={busy}>
-            Validate & book selection
+            Seçimi doğrula ve rezerve et
           </button>
         </form>
       )}

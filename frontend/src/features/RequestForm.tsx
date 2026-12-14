@@ -1,3 +1,4 @@
+import {text} from '../locale';
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, send, sendVersioned, type Row, type TemplateField } from '../api';
 import { ErrorMessage, Field } from '../components';
@@ -55,7 +56,7 @@ export default function RequestForm({ machines, initialMachineId, initial, canDr
     </select></Field>}
     {fetching && <p role="status">Makineye özel güncel form yükleniyor…</p>}
     {template && <>
-      <div className="template-note">{template.name} · Sürüm {template.version}</div>
+      <div className="template-note">{text(template.name)} · Sürüm {template.version}</div>
       <p className="help">Taslak eksik bilgilerle kaydedilebilir. Gönderirken özet, açıklama, servis türü, iletişim kişisi ve en az bir telefon veya e-posta zorunludur.</p>
       <Field name="Talep özeti"><input value={values.summary} disabled={busy} maxLength={200} onChange={e => change('summary', e.target.value)} /></Field>
       <Field name="Açıklama"><textarea value={values.description} disabled={busy} maxLength={5000} rows={3} onChange={e => change('description', e.target.value)} /></Field>

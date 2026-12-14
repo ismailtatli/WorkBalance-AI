@@ -11,15 +11,15 @@ from .booking import BookingValidator
 
 def run_dispatch(db, actor, order_ids, method='B4_CP_SAT', automatic=True, timeout_seconds=3.0):
     if method not in METHODS:
-        raise HTTPException(422, 'Unknown dispatch method.')
+        raise HTTPException(422, "Atama yöntemi bilinmiyor.")
     if not order_ids or len(set(order_ids)) > 10:
-        raise HTTPException(422, 'Select between one and ten work orders.')
+        raise HTTPException(422, "Bir ile on arasında iş emri seçin.")
     # Capture a consistent read and persist proposals before a separate locked
     # booking transaction. The optimizer proposal has no booking authority.
     scheduling_lock(db)
     orders = list(db.scalars(select(m.WorkOrder).where(m.WorkOrder.id.in_(set(order_ids))).order_by(m.WorkOrder.id)))
     if len(orders) != len(set(order_ids)):
-        raise HTTPException(404, 'Work order not found.')
+        raise HTTPException(404, "İş emri bulunamadı.")
     reference = m.now()
     evidence, input_hash = snapshot(db, reference)
     candidates = enumerate_candidates(db, orders, reference)

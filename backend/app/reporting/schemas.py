@@ -13,7 +13,7 @@ class GenerateReport(Input):
     def period(self):
         self.period_start, self.period_end = utc(self.period_start), utc(self.period_end)
         if not timedelta(0) < self.period_end - self.period_start <= timedelta(days=366):
-            raise ValueError('Reporting periods must be positive and at most 366 days; end is exclusive.')
+            raise ValueError("Raporlama dönemi pozitif ve en fazla 366 gün olmalıdır; bitiş dahil değildir.")
         return self
 
 class FeedbackInput(Input):
@@ -43,5 +43,5 @@ class GrantInput(Input):
     @model_validator(mode='after')
     def consistent(self):
         if not self.can_read and (self.can_export or self.can_view_evidence):
-            raise ValueError('Evidence/export grants require report read permission.')
+            raise ValueError("Kanıt ve dışa aktarma izinleri için rapor okuma izni gerekir.")
         return self

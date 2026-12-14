@@ -1,3 +1,4 @@
+import {text, number, date} from '../locale';
 import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowRight,
@@ -18,13 +19,13 @@ const methods = [
   "B4_CP_SAT",
 ];
 const weekdays = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
+  "Pazartesi",
+  "Salı",
+  "Çarşamba",
+  "Perşembe",
+  "Cuma",
+  "Cumartesi",
+  "Pazar",
 ];
 const unresolved = [
   "PARTS_REQUIRED",
@@ -162,8 +163,8 @@ export default function Scheduling({
       setRefresh((v) => v + 1);
       onNotice(
         automatic
-          ? "Dispatch completed; validated booking results are available."
-          : "Comparison completed. Proposals have not been booked.",
+          ? "Atama tamamlandı; doğrulanmış rezervasyon sonuçları hazır."
+          : "Karşılaştırma tamamlandı. Öneriler rezerve edilmedi.",
       );
       setSelection([]);
     });
@@ -177,13 +178,13 @@ export default function Scheduling({
       (!focusOrder || v.work_order.id === focusOrder) &&
       (statusFilter === "ALL" || v.status === statusFilter) &&
       `${v.work_order.reference} ${v.machine} ${v.technician} ${v.site}`
-        .toLowerCase()
-        .includes(query.toLowerCase()),
+        .toLocaleLowerCase("tr-TR")
+        .includes(query.toLocaleLowerCase("tr-TR")),
   );
   if (loading && !data.technicians)
     return (
       <section className="panel empty" role="status">
-        Loading live field service data…
+        Güncel saha servis verileri yükleniyor…
       </section>
     );
   return (
@@ -191,20 +192,20 @@ export default function Scheduling({
       <ErrorMessage message={error} />
       {focusOrder && (
         <div className="notice" role="status">
-          Focused work order:{" "}
+          Seçili iş emri:{" "}
           {data.orders?.find((o: Row) => o.id === focusOrder)?.reference ||
             `#${focusOrder}`}
           <button className="text-button" onClick={onClearFocus}>
-            Show all work orders
+            Tüm iş emirlerini göster
           </button>
         </div>
       )}
       <div className="scheduling-actions">
         <span className="help">
-          SYNTHETIC DATA ·{" "}
+          SENTETİK VERİ ·{" "}
           {staff
-            ? "Current operational database"
-            : "Your assigned service records"}
+            ? "Güncel operasyonel veritabanı"
+            : "Size atanmış servis kayıtları"}
         </span>
         <button
           className="text-button"
@@ -212,11 +213,11 @@ export default function Scheduling({
           disabled={loading}
         >
           <RefreshCw size={14} />
-          {loading ? "Refreshing…" : "Refresh"}
+          {loading ? "Yenileniyor…" : "Yenile"}
         </button>
       </div>
       {staff && !!data.qualificationAttention?.length && (
-        <section className="panel" aria-label="Qualification review">
+        <section className="panel" aria-label="Yeterlilik incelemesi">
           <div className="panel-heading">
             <div>
               <h2>Onaylı rezervasyonlar inceleme gerektiriyor</h2>
@@ -231,9 +232,9 @@ export default function Scheduling({
             <table>
               <thead>
                 <tr>
-                  <th>BOOKING / ORDER</th>
-                  <th>TECHNICIAN</th>
-                  <th>REVIEW REASON</th>
+                  <th>REZERVASYON / İŞ EMRİ</th>
+                  <th>TEKNİSYEN</th>
+                  <th>İNCELEME GEREKÇESİ</th>
                   <th />
                 </tr>
               </thead>
@@ -241,7 +242,7 @@ export default function Scheduling({
                 {data.qualificationAttention.map((row: Row) => (
                   <tr key={row.booking_id}>
                     <td>
-                      Booking #{row.booking_id}
+                      Rezervasyon #{row.booking_id}
                       <span className="cell-secondary">
                         {row.visit.work_order.reference} · {row.visit.machine}
                       </span>
@@ -255,7 +256,7 @@ export default function Scheduling({
                     </td>
                     <td>
                       <button className="text-button" onClick={() => setVisit(row.visit)}>
-                        Review booking
+                        Rezervasyonu incele
                       </button>
                     </td>
                   </tr>
@@ -271,12 +272,11 @@ export default function Scheduling({
             <div>
               <h2>
                 {page === "exceptions"
-                  ? "Scheduling exceptions"
-                  : "Intelligent dispatch board"}
+                  ? "Planlama istisnaları"
+                  : "Akıllı atama panosu"}
               </h2>
               <p>
-                Today and the next business day · 15-minute slots · All booking
-                proposals are independently validated.
+                Bugün ve sonraki iş günü · 15 dakikalık zaman aralıkları · Tüm rezervasyon önerileri bağımsız olarak doğrulanır.
               </p>
             </div>
             <div className="button-row">
@@ -284,19 +284,19 @@ export default function Scheduling({
                 className="secondary"
                 onClick={() => setModal({ kind: "locations" })}
               >
-                Site locations
+                Tesis konumları
               </button>
               <button
                 className="secondary"
                 onClick={() => setModal({ kind: "matrix" })}
               >
-                Travel matrix
+                Yol süresi matrisi
               </button>
             </div>
           </div>
           {page === "dispatch" && (
             <div className="dispatch-controls">
-              <Field name="Dispatch method">
+              <Field name="Atama yöntemi">
                 <select
                   value={method}
                   onChange={(e) => setMethod(e.target.value)}
@@ -314,7 +314,7 @@ export default function Scheduling({
                   checked={automatic}
                   onChange={(e) => setAutomatic(e.target.checked)}
                 />
-                Automatically book validated selections
+                Doğrulanmış seçimleri otomatik rezerve et
               </label>
               <button
                 className="primary"
@@ -322,8 +322,8 @@ export default function Scheduling({
                 disabled={busy || !selection.length || selection.length > 10}
               >
                 {busy
-                  ? "Evaluating…"
-                  : `Dispatch ${selection.length || "selected"} order${selection.length === 1 ? "" : "s"}`}
+                  ? "Değerlendiriliyor…"
+                  : `${selection.length ? number(selection.length) : "Seçili"} iş emrini ata`}
                 <ArrowRight size={15} />
               </button>
             </div>
@@ -331,7 +331,7 @@ export default function Scheduling({
           <div
             className="table-scroll"
             role="region"
-            aria-label="Work order schedule"
+            aria-label="İş emri takvimi"
             tabIndex={0}
           >
             <table
@@ -339,12 +339,12 @@ export default function Scheduling({
             >
               <thead>
                 <tr>
-                  {page === "dispatch" && <th>SELECT</th>}
-                  <th>WORK ORDER / MACHINE</th>
-                  <th>PRIORITY</th>
-                  <th>SERVICE WINDOW</th>
-                  <th>STATE / EXCEPTION</th>
-                  <th>ACTION</th>
+                  {page === "dispatch" && <th>SEÇ</th>}
+                  <th>İŞ EMRİ / MAKİNE</th>
+                  <th>ÖNCELİK</th>
+                  <th>SERVİS ARALIĞI</th>
+                  <th>DURUM / İSTİSNA</th>
+                  <th>İŞLEM</th>
                 </tr>
               </thead>
               <tbody>
@@ -355,7 +355,7 @@ export default function Scheduling({
                       {page === "dispatch" && (
                         <td>
                           <input
-                            aria-label={`Select ${o.reference}`}
+                            aria-label={`${o.reference} seç`}
                             type="checkbox"
                             disabled={
                               !["OPEN", "FOLLOW_UP_REQUIRED"].includes(o.status)
@@ -381,15 +381,15 @@ export default function Scheduling({
                       <td>
                         {formatTime(o.appointment_start, o.site.timezone)}
                         <span className="cell-secondary">
-                          Until {formatTime(o.appointment_end, o.site.timezone)}{" "}
-                          · {o.duration_minutes} min · {o.site.timezone}
+                          Bitiş {formatTime(o.appointment_end, o.site.timezone)}{" "}
+                          · {o.duration_minutes} dk · {o.site.timezone}
                         </span>
                       </td>
                       <td>
                         <Badge value={o.status} />
                         {o.scheduling_reason && (
                           <span className="cell-secondary exception-code">
-                            {o.scheduling_reason}
+                            {label(o.scheduling_reason)}
                           </span>
                         )}
                       </td>
@@ -401,7 +401,7 @@ export default function Scheduling({
                               setModal({ kind: "plan", record: o })
                             }
                           >
-                            Plan & auto-dispatch
+                            Planla ve otomatik ata
                             <ArrowRight size={14} />
                           </button>
                         )}
@@ -414,7 +414,7 @@ export default function Scheduling({
                               setModal({ kind: "cancel", record: o })
                             }
                           >
-                            Cancel order
+                            İş emrini iptal et
                           </button>
                         )}
                       </td>
@@ -427,18 +427,17 @@ export default function Scheduling({
             .length && (
             <div className="empty">
               {page === "exceptions"
-                ? "No scheduling exceptions."
-                : "Accept a service request to create a work order."}
+                ? "Planlama istisnası yok."
+                : "İş emri oluşturmak için bir servis talebini kabul edin."}
             </div>
           )}
           {page === "dispatch" && (
             <div className="panel-heading">
               <p>
-                Current matrix:{" "}
+                Güncel matris:{" "}
                 {data.matrices?.[0]?.version ||
-                  "Missing — publish travel data before dispatch."}{" "}
-                · Travel cost is estimated inbound + outbound minutes plus
-                existing daily service workload.
+                  "Eksik — atamadan önce yol süresi verilerini yayımlayın."}{" "}
+                · Yol maliyeti; tahmini gidiş ve dönüş süreleriyle mevcut günlük servis iş yükünün toplamıdır.
               </p>
             </div>
           )}
@@ -448,10 +447,9 @@ export default function Scheduling({
         <section className="panel">
           <div className="panel-heading">
             <div>
-              <h2>Dispatch history</h2>
+              <h2>Atama geçmişi</h2>
               <p>
-                Versioned input evidence, solver stages, baseline comparisons,
-                and exclusion reasons.
+                Sürümlü girdi kanıtları, çözücü aşamaları, temel yöntem karşılaştırmaları ve kapsam dışı bırakma nedenleri.
               </p>
             </div>
           </div>
@@ -459,24 +457,24 @@ export default function Scheduling({
             <table>
               <thead>
                 <tr>
-                  <th>RUN</th>
-                  <th>METHOD</th>
-                  <th>SOLVER STATUS</th>
-                  <th>POLICY</th>
-                  <th>CREATED</th>
+                  <th>ÇALIŞTIRMA</th>
+                  <th>YÖNTEM</th>
+                  <th>ÇÖZÜCÜ DURUMU</th>
+                  <th>POLİTİKA</th>
+                  <th>OLUŞTURULMA</th>
                   <th />
                 </tr>
               </thead>
               <tbody>
                 {data.runs?.map((r: Row) => (
                   <tr key={r.id}>
-                    <td>Run #{r.id}</td>
+                    <td>Çalıştırma #{r.id}</td>
                     <td>{label(r.method)}</td>
                     <td>
-                      <Badge value={r.solver_status} />
+                      <Badge value={label(r.solver_status)} />
                       {r.fallback_used && (
                         <span className="cell-secondary">
-                          Safe deterministic fallback used
+                          Güvenli ve tekrarlanabilir yedek yöntem kullanıldı
                         </span>
                       )}
                     </td>
@@ -491,7 +489,7 @@ export default function Scheduling({
                           )
                         }
                       >
-                        Inspect run
+                        Çalıştırmayı incele
                       </button>
                     </td>
                   </tr>
@@ -499,7 +497,7 @@ export default function Scheduling({
               </tbody>
             </table>
             {!data.runs?.length && (
-              <div className="empty">No dispatch runs yet.</div>
+              <div className="empty">Henüz atama çalıştırması yok.</div>
             )}
           </div>
         </section>
@@ -508,10 +506,9 @@ export default function Scheduling({
         <section className="panel">
           <div className="panel-heading">
             <div>
-              <h2>Automatic booking results</h2>
+              <h2>Otomatik rezervasyon sonuçları</h2>
               <p>
-                Only bookings committed through the independent validator appear
-                here.
+                Burada yalnızca bağımsız doğrulamadan geçerek kaydedilen rezervasyonlar görünür.
               </p>
             </div>
           </div>
@@ -519,11 +516,11 @@ export default function Scheduling({
             <table>
               <thead>
                 <tr>
-                  <th>BOOKING / ORDER</th>
-                  <th>TECHNICIAN</th>
-                  <th>APPOINTMENT</th>
-                  <th>BOOKING STATE</th>
-                  <th>VISIT STATE</th>
+                  <th>REZERVASYON / İŞ EMRİ</th>
+                  <th>TEKNİSYEN</th>
+                  <th>RANDEVU</th>
+                  <th>REZERVASYON DURUMU</th>
+                  <th>ZİYARET DURUMU</th>
                   <th />
                 </tr>
               </thead>
@@ -531,7 +528,7 @@ export default function Scheduling({
                 {visits.map((v) => (
                   <tr key={v.id}>
                     <td>
-                      Booking #{v.booking.id}
+                      Rezervasyon #{v.booking.id}
                       <span className="cell-secondary">
                         {v.work_order.reference} · {v.machine}
                       </span>
@@ -552,7 +549,7 @@ export default function Scheduling({
                         className="text-button"
                         onClick={() => setVisit(v)}
                       >
-                        View visit
+                        Ziyareti görüntüle
                       </button>
                     </td>
                   </tr>
@@ -561,7 +558,7 @@ export default function Scheduling({
             </table>
             {!visits.length && (
               <div className="empty">
-                No automatic bookings have been confirmed.
+                Henüz onaylanmış otomatik rezervasyon yok.
               </div>
             )}
           </div>
@@ -571,10 +568,9 @@ export default function Scheduling({
         <section className="panel">
           <div className="panel-heading">
             <div>
-              <h2>Technician skills & certifications</h2>
+              <h2>Teknisyen becerileri ve sertifikaları</h2>
               <p>
-                Role access and verified machine competence are evaluated
-                separately.
+                Rol erişimi ve doğrulanmış makine yetkinliği ayrı değerlendirilir.
               </p>
             </div>
             {staff && (
@@ -583,14 +579,14 @@ export default function Scheduling({
                   className="secondary"
                   onClick={() => setModal({ kind: "skill" })}
                 >
-                  Add skill
+                  Beceri ekle
                 </button>
                 <button
                   className="primary"
                   onClick={() => setModal({ kind: "profile" })}
                 >
                   <Plus size={15} />
-                  Technician profile
+                  Teknisyen profili
                 </button>
               </div>
             )}
@@ -602,10 +598,10 @@ export default function Scheduling({
                   <div>
                     <h3>{t.name}</h3>
                     <p>
-                      {t.home_location ||
+                      {text(t.home_location ||
                         t.base_location ||
-                        "Base location missing"}{" "}
-                      · {t.service_region || "Region missing"} · {t.timezone}
+                        "Başlangıç konumu eksik")}{" "}
+                      · {t.service_region || "Hizmet bölgesi eksik"} · {t.timezone}
                     </p>
                   </div>
                   {staff && (
@@ -614,7 +610,7 @@ export default function Scheduling({
                         className="text-button"
                         onClick={() => setModal({ kind: "profile", record: t })}
                       >
-                        Edit profile
+                        Profili düzenle
                       </button>
                       <button
                         className="secondary"
@@ -622,7 +618,7 @@ export default function Scheduling({
                           setModal({ kind: "certificate", record: t })
                         }
                       >
-                        Manage competency
+                        Yetkinliği yönet
                       </button>
                     </div>
                   )}
@@ -631,17 +627,17 @@ export default function Scheduling({
                   <table>
                     <thead>
                       <tr>
-                        <th>SKILL</th>
-                        <th>LEVEL</th>
-                        <th>VERIFICATION</th>
-                        <th>CERTIFICATE</th>
-                        <th>VALID UNTIL</th>
+                        <th>BECERİ</th>
+                        <th>SEVİYE</th>
+                        <th>DOĞRULAMA</th>
+                        <th>SERTİFİKA</th>
+                        <th>SON GEÇERLİLİK</th>
                       </tr>
                     </thead>
                     <tbody>
                       {t.skills.map((s: Row) => (
                         <tr key={s.skill_id}>
-                          <td>{s.name}</td>
+                          <td>{text(s.name)}</td>
                           <td>{s.level} / 5</td>
                           <td>
                             <Badge
@@ -652,12 +648,12 @@ export default function Scheduling({
                               }
                             />
                           </td>
-                          <td>{s.certification || "Missing"}</td>
+                          <td>{s.certification || "Eksik"}</td>
                           <td>
                             {formatTime(s.valid_until, t.timezone)}
                             {s.valid_until &&
                               new Date(s.valid_until) < new Date() && (
-                                <span className="exception-code">Expired</span>
+                                <span className="exception-code">Süresi doldu</span>
                               )}
                           </td>
                         </tr>
@@ -665,7 +661,7 @@ export default function Scheduling({
                     </tbody>
                   </table>
                   {!t.skills.length && (
-                    <p className="empty">No verified competency claims.</p>
+                    <p className="empty">Doğrulanmış yetkinlik kaydı yok.</p>
                   )}
                 </div>
               </article>
@@ -678,10 +674,9 @@ export default function Scheduling({
           {staff && <HolidayCalendar onSaved={saved} />}
           <div className="panel-heading">
             <div>
-              <h2>Technician availability</h2>
+              <h2>Teknisyen uygunluğu</h2>
               <p>
-                Bookable intervals are checked alongside the weekly work
-                schedule and leave. All times use the technician timezone.
+                Rezervasyona uygun aralıklar, haftalık çalışma takvimi ve izinlerle birlikte kontrol edilir. Tüm saatler teknisyenin saat dilimindedir.
               </p>
             </div>
           </div>
@@ -698,9 +693,9 @@ export default function Scheduling({
                           ([day, hours]) =>
                             `${weekdays[Number(day)].slice(0, 3)} ${(hours as string[]).join("–")}${(hours as string[])[1] < (hours as string[])[0] ? ' (+1 gün)' : ''}`,
                         )
-                        .join(" · ") || "Working schedule not configured"}
+                        .join(" · ") || "Çalışma takvimi tanımlanmamış"}
                     </p>
-                    <p>Tatil çalışma onayı: {(t.holiday_work_dates || []).join(', ') || 'Yok'}</p>
+                    <p>Tatil çalışma onayı: {(t.holiday_work_dates || []).map(date).join(', ') || 'Yok'}</p>
                   </div>
                   {staff && (
                     <div className="button-row">
@@ -710,20 +705,20 @@ export default function Scheduling({
                           setModal({ kind: "availability", record: t })
                         }
                       >
-                        Add availability
+                        Uygunluk ekle
                       </button>
                       <button
                         className="secondary"
                         onClick={() => setModal({ kind: "leave", record: t })}
                       >
-                        Record leave
+                        İzin kaydet
                       </button>
                     </div>
                   )}
                 </div>
                 <div className="interval-grid">
                   <div>
-                    <h3>Bookable intervals</h3>
+                    <h3>Rezervasyona uygun aralıklar</h3>
                     {t.availability.map((a: Row) => (
                       <div className="interval" key={a.id}>
                         <span>
@@ -739,21 +734,21 @@ export default function Scheduling({
                                 await api(`/availability/${a.id}`, {
                                   method: "DELETE",
                                 });
-                                saved("Availability removed and audited.");
+                                saved("Uygunluk kaldırıldı ve denetim geçmişine işlendi.");
                               })
                             }
                           >
-                            Remove
+                            Kaldır
                           </button>
                         )}
                       </div>
                     ))}
                     {!t.availability.length && (
-                      <p className="help">No bookable availability.</p>
+                      <p className="help">Rezervasyona uygun aralık yok.</p>
                     )}
                   </div>
                   <div>
-                    <h3>Leave</h3>
+                    <h3>İzin</h3>
                     {t.leave.map((a: Row) => (
                       <div className="interval" key={a.id}>
                         <span>
@@ -770,17 +765,17 @@ export default function Scheduling({
                                 await api(`/leave/${a.id}`, {
                                   method: "DELETE",
                                 });
-                                saved("Leave removed and audited.");
+                                saved("İzin kaldırıldı ve denetim geçmişine işlendi.");
                               })
                             }
                           >
-                            Remove
+                            Kaldır
                           </button>
                         )}
                       </div>
                     ))}
                     {!t.leave.length && (
-                      <p className="help">No recorded leave.</p>
+                      <p className="help">Kayıtlı izin yok.</p>
                     )}
                   </div>
                 </div>
@@ -795,18 +790,18 @@ export default function Scheduling({
             <div>
               <h2>
                 {staff
-                  ? "Visit verification & follow-up"
-                  : "My service schedule"}
+                  ? "Ziyaret doğrulama ve takip"
+                  : "Servis takvimim"}
               </h2>
               <p>
                 {staff
-                  ? "Review submitted evidence, return corrections, or verify the outcome. Unresolved work remains under its original order."
-                  : "Only visits assigned to your technician profile appear here."}
+                  ? "Gönderilmiş kanıtları inceleyin, düzeltme isteyin veya sonucu doğrulayın. Çözülemeyen işler özgün iş emri altında kalır."
+                  : "Burada yalnızca teknisyen profilinize atanmış ziyaretler görünür."}
               </p>
             </div>
           </div>
           <div className="table-toolbar">
-            <Field name="Visit status">
+            <Field name="Ziyaret durumu">
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
@@ -829,9 +824,9 @@ export default function Scheduling({
             </Field>
             <label className="search">
               <input
-                aria-label="Search visits"
+                aria-label="Ziyaret ara"
                 value={query}
-                placeholder="Search order or machine…"
+                placeholder="İş emri veya makine ara…"
                 onChange={(e) => setQuery(e.target.value)}
               />
             </label>
@@ -840,33 +835,33 @@ export default function Scheduling({
             <table className={!staff ? "technician-visits" : undefined}>
               <thead>
                 <tr>
-                  <th>ORDER / MACHINE</th>
-                  {staff && <th>TECHNICIAN</th>}
-                  <th>APPOINTMENT</th>
-                  <th>SITE</th>
-                  <th>VISIT STATE</th>
+                  <th>İŞ EMRİ / MAKİNE</th>
+                  {staff && <th>TEKNİSYEN</th>}
+                  <th>RANDEVU</th>
+                  <th>TESİS</th>
+                  <th>ZİYARET DURUMU</th>
                   <th />
                 </tr>
               </thead>
               <tbody>
                 {filteredVisits.map((v) => (
                   <tr key={v.id}>
-                    <td data-label="Work order / equipment">
+                    <td data-label="İş emri / ekipman">
                       <strong>{v.work_order.reference}</strong>
                       <span className="cell-secondary">
                         {v.machine} · {v.summary}
                       </span>
                     </td>
                     {staff && <td>{v.technician}</td>}
-                    <td data-label="Appointment">
+                    <td data-label="Randevu">
                       {formatTime(v.booking.starts_at, v.site_timezone)}
                       <span className="cell-secondary">
                         {formatTime(v.booking.ends_at, v.site_timezone)} ·{" "}
                         {v.site_timezone}
                       </span>
                     </td>
-                    <td data-label="Facility">{v.site}</td>
-                    <td data-label="Visit status">
+                    <td data-label="Tesis">{v.site}</td>
+                    <td data-label="Ziyaret durumu">
                       <Badge value={v.status} />
                     </td>
                     <td>
@@ -875,8 +870,8 @@ export default function Scheduling({
                         onClick={() => setVisit(v)}
                       >
                         {staff && v.status === "SUBMITTED"
-                          ? "Review visit"
-                          : "Open visit"}
+                          ? "Ziyareti incele"
+                          : "Ziyareti aç"}
                         <ArrowRight size={14} />
                       </button>
                     </td>
@@ -887,11 +882,11 @@ export default function Scheduling({
             {!filteredVisits.length && (
               <div className="empty">
                 <ClipboardList />
-                <h3>No visits in this view</h3>
+                <h3>Bu görünümde ziyaret yok</h3>
                 <p>
                   {staff
-                    ? "Accepted work needs a validated booking before a service visit is created."
-                    : "A confirmed assignment will appear here automatically."}
+                    ? "Servis ziyareti oluşturulmadan önce kabul edilen iş için doğrulanmış rezervasyon gerekir."
+                    : "Onaylanmış atamalar burada otomatik görünür."}
                 </p>
               </div>
             )}
@@ -902,19 +897,19 @@ export default function Scheduling({
         <Modal
           title={
             {
-              plan: "Confirm service planning",
-              cancel: "Cancel work order",
+              plan: "Servis planlamasını onayla",
+              cancel: "İş emrini iptal et",
               profile: "Teknisyen çalışma profili",
-              certificate: "Skills & certification",
+              certificate: "Beceriler ve sertifika",
               availability: "Uygunluk aralığı ekle",
               leave: "Teknisyen izni kaydet",
-              skill: "Add machine skill",
-              locations: "Site location settings",
-              matrix: "Publish directed travel matrix",
-            }[modal.kind] || "Manage scheduling"
+              skill: "Makine becerisi ekle",
+              locations: "Tesis konum ayarları",
+              matrix: "Yönlü yol süresi matrisi yayımla",
+            }[modal.kind] || "Planlamayı yönet"
           }
           close={() => setModal(null)}
-          locale={['profile', 'availability', 'leave'].includes(modal.kind) ? 'tr' : 'en'}
+          locale='tr'
         >
           <Configuration
             kind={modal.kind}
@@ -928,7 +923,7 @@ export default function Scheduling({
         </Modal>
       )}
       {run && (
-        <Modal title={`Dispatch run #${run.id}`} close={() => setRun(null)}>
+        <Modal title={`Atama çalıştırması #${run.id}`} close={() => setRun(null)}>
           <RunDetail
             run={run}
             data={data}
@@ -940,7 +935,7 @@ export default function Scheduling({
               setRun(await api(`/dispatch/runs/${run.id}`));
               setRefresh((v) => v + 1);
               onNotice(
-                "Manager selection was independently validated and booked.",
+                "Yönetici seçimi bağımsız olarak doğrulandı ve rezerve edildi.",
               );
             }}
           />
@@ -948,7 +943,7 @@ export default function Scheduling({
       )}
       {visit && (
         <Modal
-          title={`Service visit #${visit.id}`}
+          title={`Servis ziyareti #${visit.id}`}
           description={`${visit.work_order.reference} · ${visit.machine}`}
           close={() => setVisit(null)}
         >
@@ -958,7 +953,7 @@ export default function Scheduling({
             onChange={(value) => {
               setVisit(value);
               setRefresh((v) => v + 1);
-              onNotice(value.id !== visit.id ? 'Atama değişikliği kaydedildi; eski rezervasyon geçmişi korundu.' : "Service activity recorded and audited.");
+              onNotice(value.id !== visit.id ? 'Atama değişikliği kaydedildi; eski rezervasyon geçmişi korundu.' : "Servis işlemi kaydedildi ve denetim geçmişine işlendi.");
             }}
             onFollowup={(orderId) => {
               setVisit(null);

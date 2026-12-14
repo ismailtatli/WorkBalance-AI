@@ -2,16 +2,16 @@ import { test, expect, type Page } from "@playwright/test";
 
 async function login(page: Page, email: string) {
   await page.goto("/");
-  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("E-posta adresi").fill(email);
   await page
-    .getByLabel("Password", { exact: true })
+    .getByLabel("Parola", { exact: true })
     .fill("Synthetic-Testing-2026!");
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("button", { name: "Giriş yap", exact: true }).click();
   await expect(page.locator("nav button[aria-current=page]")).toHaveCount(1);
 }
 
 async function nav(page: Page, name: string) {
-  const toggle = page.getByRole("button", { name: "Toggle navigation" });
+  const toggle = page.getByRole("button", { name: "Menüyü aç veya kapat" });
   if (await toggle.isVisible()) await toggle.click();
   await page
     .locator("nav")
@@ -22,40 +22,40 @@ async function nav(page: Page, name: string) {
   );
   await expect(
     page.getByText(
-      /Loading live field service|Loading report access|Loading your authorized report history/,
+      /Güncel saha servis|Rapor erişim ayarları|Yetkili olduğunuz rapor geçmişi/,
     ),
   ).toHaveCount(0);
 }
 
 const operational = [
-  "Overview",
+  "Genel bakış",
   "Servis talepleri",
-  "Machines",
-  "Work orders",
-  "Intelligent dispatch",
-  "Booking results",
-  "Scheduling exceptions",
-  "Skills & certifications",
-  "Availability",
-  "Visit verification",
-  "Technician analytics",
+  "Makineler",
+  "İş emirleri",
+  "Akıllı atama",
+  "Rezervasyon sonuçları",
+  "Planlama istisnaları",
+  "Beceriler ve sertifikalar",
+  "Uygunluk",
+  "Ziyaret doğrulama",
+  "Teknisyen analizi",
 ];
 for (const [role, email, screens] of [
   [
     "administrator",
     "admin@workbalance.test",
-    [...operational, "Administration", "Report access"],
+    [...operational, "Yönetim", "Rapor erişimi"],
   ],
   ["manager", "manager@workbalance.test", operational],
   [
     "customer",
     "customer@marmara.test",
-    ["Overview", "Servis talepleri", "My machines", "Work orders"],
+    ["Genel bakış", "Servis talepleri", "Makinelerim", "İş emirleri"],
   ],
   [
     "technician",
     "technician@workbalance.test",
-    ["My schedule", "My skills", "My availability", "My analytics"],
+    ["Takvimim", "Becerilerim", "Uygunluğum", "Analizlerim"],
   ],
 ] as const) {
   test(`${role}: every authorized screen loads without API or browser errors`, async ({
@@ -74,18 +74,18 @@ for (const [role, email, screens] of [
       await nav(page, screen);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.getByRole("alert")).toHaveCount(0);
-      if (["Skills & certifications", "My skills"].includes(screen))
+      if (["Beceriler ve sertifikalar", "Becerilerim"].includes(screen))
         await expect(
-          page.getByText(/^MX-500 CNC service competency/).first(),
+          page.getByText(/^MX-500 CNC servis yetkinliği/).first(),
         ).toBeVisible();
-      if (["Availability", "My availability"].includes(screen))
+      if (["Uygunluk", "Uygunluğum"].includes(screen))
         await expect(
-          page.getByRole("heading", { name: /availability/i }).last(),
+          page.getByRole("heading", { name: /uygunlu/i }).last(),
         ).toBeVisible();
-      if (screen === "Report access")
+      if (screen === "Rapor erişimi")
         await expect(
           page.getByRole("heading", {
-            name: "Explicit administrator subject grant",
+            name: "Sistem yöneticisine teknisyen bazlı açık izin",
           }),
         ).toBeVisible();
       expect(
@@ -98,7 +98,7 @@ for (const [role, email, screens] of [
     const navNames = await page.locator("nav button").allTextContents();
     if (role === "customer")
       expect(navNames.join(" ")).not.toMatch(
-        /analytics|dispatch|Administration|Report access/i,
+        /analytics|dispatch|Yönetim|Rapor erişimi/i,
       );
     if (role === "technician") expect(navNames).toHaveLength(4);
   });
@@ -118,31 +118,31 @@ test("field-service loading, API failure, retry and empty state remain usable", 
       status: 503,
       contentType: "application/json",
       body: JSON.stringify({
-        detail: "Acceptance probe: temporary service outage.",
+        detail: "Kabul denemesi: geçici servis kesintisi.",
       }),
     });
   });
-  const toggle = page.getByRole("button", { name: "Toggle navigation" });
+  const toggle = page.getByRole("button", { name: "Menüyü aç veya kapat" });
   if (await toggle.isVisible()) await toggle.click();
   await page
     .locator("nav")
-    .getByRole("button", { name: "Visit verification", exact: true })
+    .getByRole("button", { name: "Ziyaret doğrulama", exact: true })
     .click();
   await expect(page.getByRole("status")).toContainText(
-    "Loading live field service data",
+    "Güncel saha servis verileri",
   );
   release();
   await expect(page.getByRole("alert")).toHaveText(
-    "Acceptance probe: temporary service outage.",
+    "Kabul denemesi: geçici servis kesintisi.",
   );
   await page.unroute("**/api/visits");
-  await page.getByRole("button", { name: "Refresh", exact: true }).click();
+  await page.getByRole("button", { name: "Yenile", exact: true }).click();
   await expect(page.getByRole("alert")).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Refresh", exact: true }),
+    page.getByRole("button", { name: "Yenile", exact: true }),
   ).toBeEnabled();
-  await page.getByLabel("Search visits").fill("NO-SUCH-PHASE4-VISIT");
+  await page.getByLabel("Ziyaret ara").fill("NO-SUCH-PHASE4-VISIT");
   await expect(
-    page.getByRole("heading", { name: "No visits in this view" }),
+    page.getByRole("heading", { name: "Bu görünümde ziyaret yok" }),
   ).toBeVisible();
 });
