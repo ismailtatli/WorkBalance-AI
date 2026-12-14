@@ -201,12 +201,6 @@ export default function Scheduling({
         </div>
       )}
       <div className="scheduling-actions">
-        <span className="help">
-          SENTETİK VERİ ·{" "}
-          {staff
-            ? "Güncel operasyonel veritabanı"
-            : "Size atanmış servis kayıtları"}
-        </span>
         <button
           className="text-button"
           onClick={() => setRefresh((v) => v + 1)}
@@ -276,7 +270,7 @@ export default function Scheduling({
                   : "Akıllı atama panosu"}
               </h2>
               <p>
-                Bugün ve sonraki iş günü · 15 dakikalık zaman aralıkları · Tüm rezervasyon önerileri bağımsız olarak doğrulanır.
+                İki iş günlük planlama · 15 dakikalık aralıklar.
               </p>
             </div>
             <div className="button-row">
@@ -448,9 +442,6 @@ export default function Scheduling({
           <div className="panel-heading">
             <div>
               <h2>Atama geçmişi</h2>
-              <p>
-                Sürümlü girdi kanıtları, çözücü aşamaları, temel yöntem karşılaştırmaları ve kapsam dışı bırakma nedenleri.
-              </p>
             </div>
           </div>
           <TableScroll label="Atama geçmişi">
@@ -506,10 +497,7 @@ export default function Scheduling({
         <section className="panel">
           <div className="panel-heading">
             <div>
-              <h2>Otomatik rezervasyon sonuçları</h2>
-              <p>
-                Burada yalnızca bağımsız doğrulamadan geçerek kaydedilen rezervasyonlar görünür.
-              </p>
+              <h2>Rezervasyon sonuçları</h2>
             </div>
           </div>
           <TableScroll label="Rezervasyon listesi">
@@ -569,9 +557,6 @@ export default function Scheduling({
           <div className="panel-heading">
             <div>
               <h2>Teknisyen becerileri ve sertifikaları</h2>
-              <p>
-                Rol erişimi ve doğrulanmış makine yetkinliği ayrı değerlendirilir.
-              </p>
             </div>
             {staff && (
               <div className="button-row">
@@ -676,7 +661,7 @@ export default function Scheduling({
             <div>
               <h2>Teknisyen uygunluğu</h2>
               <p>
-                Rezervasyona uygun aralıklar, haftalık çalışma takvimi ve izinlerle birlikte kontrol edilir. Tüm saatler teknisyenin saat dilimindedir.
+                Çalışma saatleri ve uygunluk aralıkları teknisyenin saat dilimindedir.
               </p>
             </div>
           </div>
@@ -795,8 +780,8 @@ export default function Scheduling({
               </h2>
               <p>
                 {staff
-                  ? "Gönderilmiş kanıtları inceleyin, düzeltme isteyin veya sonucu doğrulayın. Çözülemeyen işler özgün iş emri altında kalır."
-                  : "Burada yalnızca teknisyen profilinize atanmış ziyaretler görünür."}
+                  ? "Çözülemeyen ziyaretler aynı iş emri altında takip edilir."
+                  : "Yalnızca size atanmış ziyaretler gösterilir."}
               </p>
             </div>
           </div>
@@ -944,7 +929,6 @@ export default function Scheduling({
       {visit && (
         <Modal
           title={`Servis ziyareti #${visit.id}`}
-          description={`${visit.work_order.reference} · ${visit.machine}`}
           close={() => setVisit(null)}
         >
           <VisitDetail

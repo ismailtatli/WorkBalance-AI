@@ -70,9 +70,6 @@ export default function Catalog({
       <div className="panel-heading">
         <div>
           <h2>Operasyon kataloğu</h2>
-          <p>
-            Müşteri ekipmanlarını yönetin ve değiştirilemez servis form sürümleri yayımlayın.
-          </p>
         </div>
         <button className="primary" onClick={() => start()}>
           <Plus size={16} />
@@ -110,7 +107,7 @@ export default function Catalog({
               <tr key={r.id}>
                 <td>
                   <strong>{tab === 'templates' ? text(r.name) : r.name || r.asset_tag}</strong>
-                  <span className="cell-secondary">ID {r.id}</span>
+                  <span className="cell-secondary">Kayıt no. {r.id}</span>
                 </td>
                 <td>
                   {tab === "templates"
@@ -119,7 +116,7 @@ export default function Catalog({
                       r.manufacturer ||
                       r.serial_number ||
                       (r.synthetic
-                        ? "Sentetik geliştirme müşterisi"
+                        ? "Sentetik müşteri hesabı"
                         : "Müşteri hesabı")}
                 </td>
                 <td>

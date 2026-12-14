@@ -220,7 +220,8 @@
     "Coastal Specialist Operations": "Kıyı Bölgesi Uzman Servis Operasyonları",
     "Gebze (synthetic)": "Gebze (sentetik)",
     "Synthetic historical field service base": "Sentetik geçmiş saha servis başlangıç noktası",
-    "MX-500 spindle diagnostics": "MX-500 iş mili tanısı"
+    "MX-500 spindle diagnostics": "MX-500 iş mili tanısı",
+    "Pump and valve maintenance": "Pompa ve valf bakımı"
   },
   "errors": {
     "A service outcome is required.": "Servis sonucu zorunludur.",

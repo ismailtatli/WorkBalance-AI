@@ -531,7 +531,7 @@ export default function Configuration({
               required
               minLength={3}
               maxLength={80}
-              placeholder="synthetic-directed-v2"
+              placeholder="marmara-yol-sureleri-v2"
             />
           </Field>
           <Field name="Tahmin açıklaması">

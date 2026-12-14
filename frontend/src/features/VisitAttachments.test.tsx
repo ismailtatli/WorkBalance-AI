@@ -25,7 +25,7 @@ it('uploads binary evidence with current visit precondition and preserves existi
     method: 'POST', body: file, credentials: 'same-origin', headers: expect.objectContaining({'Content-Type': 'image/png', 'If-Match': '"4"'}),
   })]);
   expect(onBusy.mock.calls.map(args => args[0])).toEqual([true, false]);
-  expect(screen.getByRole('status')).toHaveTextContent('Kanıt dosyası kaydedildi');
+  expect(screen.getByRole('status')).toHaveTextContent('Kanıt dosyası eklendi');
 });
 
 it.each([409, 503])('keeps a failed upload selected and the visit unchanged (HTTP %s)', async status => {

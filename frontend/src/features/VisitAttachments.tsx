@@ -38,7 +38,7 @@ export default function VisitAttachments({visit, onChange, onBusy, disabled}: {
         method: 'POST', body: file,
         headers: {'Content-Type': file.type || 'application/octet-stream', 'If-Match': `"${visit.version}"`},
       });
-      if (mounted.current) {onChange(result); form.reset(); setFile(null); setNotice('Kanıt dosyası kaydedildi; servis geçmişi korundu.');}
+      if (mounted.current) {onChange(result); form.reset(); setFile(null); setNotice('Kanıt dosyası eklendi.');}
     } catch (e) {if (mounted.current) setError(message(e));}
     finally {if (mounted.current) working(false);}
   }
@@ -72,7 +72,12 @@ export default function VisitAttachments({visit, onChange, onBusy, disabled}: {
   }
   return <section className="form-stack submitted-report" aria-label="Servis kanıt dosyaları">
     <h3>Servis kanıt dosyaları</h3>
-    <p className="help">JPEG/PNG fotoğraf veya şifresiz, etkileşimsiz PDF. Dosya başına 8 MiB, ziyaret başına 10 dosya; fotoğraflar en fazla 16 megapiksel, PDF en fazla 100 sayfa olabilir. Kanıtlar silinmez veya üzerine yazılmaz.</p>
+    <ul className="file-requirements">
+      <li>JPEG/PNG veya şifresiz, etkileşimsiz PDF</li>
+      <li>Dosya başına 8 MiB · Ziyaret başına 10 dosya</li>
+      <li>Fotoğraf: en fazla 16 megapiksel · PDF: en fazla 100 sayfa</li>
+    </ul>
+    <p className="help">Kanıtlar silinmez veya üzerine yazılmaz.</p>
     <ErrorMessage message={error} />
     {notice && <p role="status">{notice}</p>}
     {!visit.can_view_attachments ? <p>Ek dosyaları görmek için ilgili ekip kanıt erişim izni gereklidir.</p> : <>
@@ -93,7 +98,7 @@ export default function VisitAttachments({visit, onChange, onBusy, disabled}: {
         <Field name="Fotoğraf veya PDF seçin"><input type="file" accept=".jpg,.jpeg,.png,.pdf" disabled={blocked || files.length >= 10}
           onChange={e => {setFile(e.target.files?.[0] || null); setError(''); setNotice('');}} /></Field>
         <button type="submit" className="primary" disabled={blocked || files.length >= 10}>{busy ? 'İşleniyor…' : 'Kanıt dosyasını yükle'}</button>
-      </form> : <p className="help">Bu aşamada yeni dosya eklenemez. Atanmış teknisyen yalnızca sahadaki veya düzeltmeye dönen açık servise dosya ekleyebilir.</p>}
+      </form> : <p className="help">Yeni dosyaları yalnızca atanmış teknisyen, açık serviste sahadayken veya düzeltme aşamasında ekleyebilir.</p>}
       <button type="button" disabled={blocked} onClick={refresh}>Dosya listesini yenile</button>
     </>}
   </section>;

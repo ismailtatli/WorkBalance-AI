@@ -58,7 +58,7 @@ export default function UserManagement({ currentUserId, onIdentityChange }: {
   }
   return <section className="panel" aria-label="Kullanıcı yönetimi">
     <div className="panel-heading"><div><h2>Kullanıcı yönetimi</h2>
-      <p>Hesapları, rolleri ve erişim durumunu yönetin. Geçmiş kayıtlar korunur.</p></div>
+      </div>
       <div className="button-row"><button disabled={busy} onClick={() => { setOpen(false); setForm(blank()); void load(); }}>Listeyi yenile</button>
         <button className="primary" disabled={busy} onClick={() => start(null)}>Kullanıcı oluştur</button></div></div>
     <ErrorMessage message={error} />

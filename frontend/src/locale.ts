@@ -10,7 +10,7 @@ export const date = (value: string) => new Intl.DateTimeFormat('tr-TR', {timeZon
 export function text(value: string): string {
   if (texts[value]) return texts[value];
   if (value.endsWith(' *')) return text(value.slice(0, -2)) + ' *';
-  if (value.endsWith(' · Demo TR')) return text(value.slice(0, -10)) + ' · Demo TR';
+  if (value.endsWith(' · Demo TR')) return text(value.slice(0, -10)) + ' · Sentetik';
   const skill = value.match(/^(.*) service competency #(\d+)$/);
   return skill ? `${skill[1]} servis yetkinliği #${skill[2]}` : value;
 }

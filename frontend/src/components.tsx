@@ -129,7 +129,6 @@ export function Modal({
       >
         <header>
           <div>
-            <span className="eyebrow">WORKBALANCE / OPERASYONLAR</span>
             <h2>{title}</h2>
             {description && (
               <p id={descriptionId} className="modal-context">

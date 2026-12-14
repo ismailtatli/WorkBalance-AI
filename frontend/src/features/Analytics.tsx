@@ -216,7 +216,7 @@ export default function Analytics({ user }: { user: User }) {
       <section className="privacy-strip">
         <ShieldCheck size={18} />
         <div>
-          <strong>Özel, kanıta dayalı raporlama</strong>
+          <strong>Rapor gizliliği</strong>
           <p>
             {user.role === "TECHNICIAN"
               ? "Yalnızca kendi raporunuzu görebilirsiniz."
@@ -224,7 +224,6 @@ export default function Analytics({ user }: { user: User }) {
             Genel performans puanı, ücret önerisi veya disiplin kararı üretilmez.
           </p>
         </div>
-        <span>SENTETİK VERİ</span>
       </section>
       <ErrorMessage message={error} />
       {notice && (
@@ -312,7 +311,7 @@ export default function Analytics({ user }: { user: User }) {
           <FileCheck2 />
           <h2>Bu dönem için rapor anlık görüntüsü yok</h2>
           <p>
-            Tekrarlanabilir bir rapor anlık görüntüsü oluşturun. Yetersiz veya eksik kanıtlar “Hesaplanamadı” olarak gösterilir.
+            Seçilen dönem için rapor oluşturabilirsiniz. Yetersiz kanıtlar “Hesaplanamadı” olarak gösterilir.
           </p>
         </section>
       )}
@@ -320,7 +319,6 @@ export default function Analytics({ user }: { user: User }) {
         <>
           <section className="report-heading">
             <div>
-              <span className="eyebrow">DOĞRULANMIŞ SERVİS KANITLARI</span>
               <h2>{subject?.name} · Teknisyen analizi</h2>
               <p>
                 {date(snapshot.period_start)} →{" "}

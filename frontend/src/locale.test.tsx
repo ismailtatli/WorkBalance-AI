@@ -27,6 +27,7 @@ it('translates known historical labels without changing answers, notes or frozen
   expect(text('Safety isolation confirmed')).toBe('Güvenli izolasyon doğrulandı');
   expect(text('MX-500 CNC service competency #1')).toBe('MX-500 CNC servis yetkinliği #1');
   expect(text('MX-500 fault assessment')).toBe('MX-500 arıza değerlendirmesi');
+  expect(text('Pump and valve maintenance · Demo TR')).toBe('Pompa ve valf bakımı · Sentetik');
   expect(text(original.notes)).toBe(original.notes); expect(original.label).toBe('Fault code');
 });
 

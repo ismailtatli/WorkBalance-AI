@@ -39,6 +39,8 @@ it("shows the server sign-in failure without opening a workspace", async () => {
   );
   render(<App />);
   const user = userEvent.setup();
+  expect(await screen.findByText(/Sunum verileri sentetiktir/)).toBeVisible();
+  expect(screen.queryByText(/Geliştirme ortamı|README|Her servis kararında/)).not.toBeInTheDocument();
   await user.type(
     await screen.findByLabelText("E-posta adresi"),
     "invalid@example.test",
@@ -101,7 +103,7 @@ it("renders API-derived totals and request rows for the customer", async () => {
   render(<App />);
   expect(await screen.findByText("SR-API-0118")).toBeInTheDocument();
   expect(
-    within(screen.getByText("Gönderilmiş servis talepleri").closest("section")!).getByText(
+    within(screen.getByRole("region", { name: "İnceleme bekliyor" })).getByText(
       "7",
     ),
   ).toBeInTheDocument();
