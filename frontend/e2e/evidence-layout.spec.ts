@@ -46,7 +46,7 @@ test("service request dialog preserves complete fields, keyboard scroll and focu
   const region = dialog.getByRole("region", {
     name: "Yeni servis talebi içeriği",
   });
-  await dialog.getByLabel("Makine").selectOption({
+  await dialog.getByLabel("Makine", { exact: true }).selectOption({
     label: "CNC-014 · MX-500 CNC · TÜPRAŞ",
   });
   await dialog.getByLabel("Talep özeti").fill("Synthetic layout validation");
@@ -61,15 +61,15 @@ test("service request dialog preserves complete fields, keyboard scroll and focu
   );
   const submit = dialog.getByRole("button", { name: "Talebi gönder" });
   if (info.project.name === "desktop") {
-    await dialog.getByLabel("Makine").scrollIntoViewIfNeeded();
-    await contained(dialog.getByLabel("Makine"));
+    await dialog.getByLabel("Makine", { exact: true }).scrollIntoViewIfNeeded();
+    await contained(dialog.getByLabel("Makine", { exact: true }));
     await submit.scrollIntoViewIfNeeded();
     await contained(submit);
   } else {
     await submit.scrollIntoViewIfNeeded();
     await contained(submit);
-    await dialog.getByLabel("Makine").scrollIntoViewIfNeeded();
-    await contained(dialog.getByLabel("Makine"));
+    await dialog.getByLabel("Makine", { exact: true }).scrollIntoViewIfNeeded();
+    await contained(dialog.getByLabel("Makine", { exact: true }));
   }
   await dialog.getByRole("button", { name: "Pencereyi kapat" }).focus();
   await page.keyboard.press("Shift+Tab");
@@ -98,7 +98,7 @@ test("report metric and frozen evidence remain readable and scrollable", async (
   const feedback = page.getByRole("button", {
     name: /Kimliği doğrulanmış müşteri geri bildirimi/,
   });
-  await expect(feedback).toContainText("3 authenticated customer responses");
+  await expect(feedback).toContainText("3 kimliği doğrulanmış müşteri yanıtı");
   await expect(feedback).not.toContainText("13 / 3");
   await page.getByRole("button", { name: /Kanıtla desteklenen çözüm oranı/ }).click();
   let dialog = page.getByRole("dialog");

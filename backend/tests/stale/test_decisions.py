@@ -79,7 +79,10 @@ def test_old_review_cannot_verify_a_resubmitted_report(db, case, clients):
         'checklist_results': old['checklist_results']})
     assert corrected.status_code == 200
     before = counts(db)
-    frozen = deepcopy(corrected.json())
+    # Attachment visibility is actor-scoped; compare the manager's own view.
+    frozen = deepcopy(manager.get(path).json())
+    assert frozen['version'] == corrected.json()['version']
+    assert frozen['notes'] == corrected.json()['notes']
     for decision in ('VERIFY', 'RETURN'):
         rejected = manager.post(path + '/verify', headers=header(old['version']), json={'decision': decision, 'note': 'Decision from the original review page.'})
         assert rejected.status_code == 409 and rejected.json()['detail']['reason'] == 'STALE_VERSION'

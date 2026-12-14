@@ -24,7 +24,7 @@ test("Turkish interface presents Turkish synthetic accounts, people and frozen r
   await login(page, "manager@workbalance.test");
   await expect(
     page.getByText(
-      "all facilities, addresses, people and service records are fictional.",
+      "tüm tesisler, adresler, kişiler ve servis kayıtları kurgusaldır.",
       { exact: false },
     ),
   ).toBeVisible();
