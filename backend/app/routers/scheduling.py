@@ -190,7 +190,7 @@ def scheduling_orders(user=Depends(staff), db: Session = Depends(get_db)):
 @router.get('/scheduling/qualification-attention')
 def qualification_review(user=Depends(staff), db: Session = Depends(get_db)):
     scheduling_lock(db)
-    return [{**row, 'visit': visits.view(db, db.get(m.ServiceVisit, row['visit_id']))}
+    return [{**row, 'visit': visits.view(db, db.get(m.ServiceVisit, row['visit_id']), user)}
         for row in qualification_attention(db, include_operational=True)]
 
 @router.put('/work-orders/{id}/planning')
@@ -253,24 +253,24 @@ def visit_list(user=Depends(field_access), db: Session = Depends(get_db)):
     query = select(m.ServiceVisit).join(m.Booking).join(m.TechnicianProfile)
     if user.role == 'TECHNICIAN':
         query = query.where(m.TechnicianProfile.user_id == user.id)
-    return [visits.view(db, visit) for visit in db.scalars(query.order_by(m.Booking.starts_at.desc()).limit(500))]
+    return [visits.view(db, visit, user) for visit in db.scalars(query.order_by(m.Booking.starts_at.desc()).limit(500))]
 
 @router.get('/visits/{id}')
 def visit_detail(id: int, user=Depends(field_access), db: Session = Depends(get_db)):
     visit, _, _ = visits.get_visit(db, id, user)
-    return visits.view(db, visit)
+    return visits.view(db, visit, user)
 
 @router.post('/visits/{id}/transition')
 def change_visit(id: int, data: s.VisitUpdate, user=Depends(field_access), db: Session = Depends(get_db), if_match: str = Header(default=None)):
-    return visits.view(db, visits.transition(db, user, id, data, if_match))
+    return visits.view(db, visits.transition(db, user, id, data, if_match), user)
 
 @router.post('/visits/{id}/verify')
 def verify_visit(id: int, data: s.VerificationInput, user=Depends(staff), db: Session = Depends(get_db), if_match: str = Header(default=None)):
-    return visits.view(db, visits.verify_visit(db, user, id, data, if_match))
+    return visits.view(db, visits.verify_visit(db, user, id, data, if_match), user)
 
 @router.post('/visits/{id}/cancel')
 def cancel(id: int, data: s.ReasonInput, user=Depends(staff), db: Session = Depends(get_db), if_match: str = Header(default=None)):
-    return visits.view(db, visits.cancel_visit(db, user, id, data.note, if_match))
+    return visits.view(db, visits.cancel_visit(db, user, id, data.note, if_match), user)
 
 
 @router.post('/visits/{id}/replanning-options')

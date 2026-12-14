@@ -8,7 +8,7 @@ from sqlalchemy.orm.exc import StaleDataError
 from sqlalchemy.orm import Session as DBSession
 from .db import get_db
 from .security import ALLOWED_ORIGINS
-from .routers import auth, catalog, operations, scheduling, reporting, users
+from .routers import auth, catalog, operations, scheduling, reporting, users, attachments
 
 app = FastAPI(title='WorkBalance AI', version='3.0.0', description='Field service dispatch, safe booking, and verified service visits.')
 
@@ -73,3 +73,4 @@ app.include_router(scheduling.router)
 
 app.include_router(reporting.router)
 app.include_router(users.router)
+app.include_router(attachments.router)

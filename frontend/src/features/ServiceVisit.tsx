@@ -4,6 +4,7 @@ import { api, sendVersioned, label, type Row } from "../api";
 import { Badge, ErrorMessage, Field } from "../components";
 import { calendarTime as formatTime, localValue, zonedISO } from "./fieldTime";
 import Replanning from './Replanning';
+import VisitAttachments from './VisitAttachments';
 const unresolved = [
   "PARTS_REQUIRED",
   "SPECIALIST_REQUIRED",
@@ -63,6 +64,7 @@ export default function VisitDetail({
         </dd>
       </dl>
       <ErrorMessage message={error} />
+      <VisitAttachments key={visit.id} visit={visit} onChange={onChange} onBusy={setBusy} disabled={busy} />
       {staff && visit.status === 'SCHEDULED' && visit.booking.status === 'CONFIRMED' && visit.work_order.status === 'SCHEDULED' &&
         <Replanning key={`${visit.id}-${visit.version}`} visit={visit} onChange={onChange} />}
       {!staff && ["SCHEDULED", "TRAVELING"].includes(visit.status) && (
@@ -264,7 +266,7 @@ export default function VisitDetail({
         {visit.events.map((event: Row) => (
           <li key={event.id}>
             <span className="timeline-dot" />
-            <strong>{event.action === 'BOOKING_REPLACED' ? 'Rezervasyon değiştirildi' : event.action === "RESOURCE_FEASIBILITY_CHANGED" ? "Kaynak uygunluğu değişti" : label(event.action)}</strong>
+            <strong>{event.action === 'EVIDENCE_ATTACHMENT_ADDED' ? 'Kanıt dosyası eklendi' : event.action === 'BOOKING_REPLACED' ? 'Rezervasyon değiştirildi' : event.action === "RESOURCE_FEASIBILITY_CHANGED" ? "Kaynak uygunluğu değişti" : label(event.action)}</strong>
             <small>
               {formatTime(event.created_at, visit.site_timezone)} · User #
               {event.actor_id}

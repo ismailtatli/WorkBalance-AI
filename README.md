@@ -32,7 +32,7 @@ The current synthetic portfolio contains the ten requested Turkish company names
 
 ## Local development
 
-Requirements: Python 3.9+ (Docker uses Python 3.12), Node.js 22+, Docker Compose. Install dependencies once:
+Requirements: Python 3.11+ (Python 3.12 recommended; Docker uses Python 3.12), Node.js 22+, Docker Compose. The secure attachment decoder requires this runtime; older decoder installations fail closed. Install dependencies once:
 
 ```sh
 python3 -m venv .venv

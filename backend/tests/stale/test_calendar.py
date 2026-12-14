@@ -116,7 +116,7 @@ def test_migration_preserves_daytime_booking_profile_and_history(db, migrate):
     for cls, key in ((m.Booking, 'booking'), (m.ServiceEvent, 'event')):
         row = db.get(cls, migrate[key]['id'])
         assert all(getattr(row, name) == value for name, value in migrate[key].items())
-    assert db.scalar(text('SELECT version_num FROM alembic_version')) == 'd8e71c4a902f'
+    assert db.scalar(text('SELECT version_num FROM alembic_version')) == 'e64a1b7c903d'
 
 
 @pytest.mark.parametrize('day,hours,elapsed', [(date(2026, 3, 7), ['22:00', '06:00'], 7), (date(2026, 10, 31), ['22:00', '06:00'], 9)])

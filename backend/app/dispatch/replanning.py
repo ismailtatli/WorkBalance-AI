@@ -116,7 +116,7 @@ def replace(db, actor, visit_id, data, precondition):
         check_version(SimpleNamespace(version=details['visit_version']), precondition)
         if details['candidate_id'] != data.candidate_id or details['work_order_version'] != data.work_order_version or details['note'] != data.note:
             conflict(['INVALID_REPLACEMENT'])
-        return visits.view(db, db.get(m.ServiceVisit, details['new_visit_id']))
+        return visits.view(db, db.get(m.ServiceVisit, details['new_visit_id']), actor)
     check_version(visit, precondition)
     check_version(order, f'"{data.work_order_version}"')
     editable(visit, booking, order)
@@ -170,4 +170,4 @@ def replace(db, actor, visit_id, data, precondition):
     except IntegrityError:
         db.rollback()
         conflict(['BOOKING_CONFLICT'])
-    return visits.view(db, new_visit)
+    return visits.view(db, new_visit, actor)

@@ -39,7 +39,7 @@ def test_migration_preserves_all_legacy_states_and_work_order(db, migrate):
         assert all(after[key] == value for key, value in before.items())
         assert after['version'] == 1 and after['service_type'] is None and after['contact_name'] is None
     assert db.scalar(text("SELECT to_jsonb(w) FROM work_orders w WHERE reference='WO-MIGRATION-REQUEST'")) == migrate['order']
-    assert db.scalar(text('SELECT version_num FROM alembic_version')) == 'd8e71c4a902f'
+    assert db.scalar(text('SELECT version_num FROM alembic_version')) == 'e64a1b7c903d'
 
 
 def test_complete_draft_information_resubmission_acceptance(db, case, clients, intake):

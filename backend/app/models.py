@@ -302,6 +302,23 @@ class ServiceEvent(Base):
     details = Column(JSON, nullable=False)
     created_at = Column(DateTime(timezone=True), nullable=False, default=now)
 
+class VisitAttachment(Base):
+    __tablename__ = 'visit_attachments'
+    id = Column(Integer, primary_key=True)
+    visit_id = Column(ForeignKey('service_visits.id'), nullable=False, index=True)
+    uploaded_by = Column(ForeignKey('users.id'), nullable=False)
+    storage_key = Column(String(40), nullable=False, unique=True)
+    filename = Column(String(180), nullable=False)
+    media_type = Column(String(32), nullable=False)
+    size_bytes = Column(Integer, nullable=False)
+    sha256 = Column(String(64), nullable=False)
+    created_at = Column(DateTime(timezone=True), nullable=False, default=now)
+    __table_args__ = (
+        UniqueConstraint('visit_id', 'sha256', name='visit_attachment_digest'),
+        CheckConstraint('size_bytes BETWEEN 1 AND 8388608', name='attachment_size'),
+        CheckConstraint("media_type IN ('image/jpeg','image/png','application/pdf')", name='attachment_media'),
+    )
+
 from sqlalchemy.dialects.postgresql import ExcludeConstraint
 Booking.__table__.append_constraint(ExcludeConstraint(
     (Booking.technician_id, '='),

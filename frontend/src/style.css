@@ -2600,3 +2600,9 @@ button {
     min-height: 90px;
   }
 }
+/* Private evidence files stay readable inside both desktop and mobile dialogs. */
+.evidence-files {padding-left: 1.25rem; margin: 0; display: grid; gap: 1rem;}
+.evidence-files strong, .evidence-preview figcaption {overflow-wrap: anywhere;}
+.evidence-preview {margin: 0; display: grid; gap: .6rem;}
+.evidence-preview img {display: block; width: 100%; max-height: 420px; object-fit: contain; border-radius: .5rem;}
+.evidence-files .form-row {margin-top: .4rem;}

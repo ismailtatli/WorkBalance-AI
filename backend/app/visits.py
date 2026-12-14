@@ -27,14 +27,30 @@ def get_visit(db, visit_id, user, lock=False):
     return visit, booking, db.get(m.WorkOrder, booking.work_order_id, populate_existing=lock)
 
 
-def view(db, visit):
+def view(db, visit, user):
     booking = db.get(m.Booking, visit.booking_id)
     order = db.get(m.WorkOrder, booking.work_order_id)
     technician = db.get(m.TechnicianProfile, booking.technician_id)
     req, machine, site = order_context(db, order)
+    from .attachments import can_read, manifest
+    readable = can_read(db, user, booking)
+    events = []
+    for event in db.scalars(select(m.ServiceEvent).where(m.ServiceEvent.visit_id == visit.id).order_by(m.ServiceEvent.id)):
+        item = plain(event)
+        if not readable:
+            details = dict(item['details'])
+            if event.action == 'EVIDENCE_ATTACHMENT_ADDED':
+                details = {'restricted': True}
+            details.pop('attachments', None)
+            if isinstance(details.get('verified_evidence'), dict):
+                details['verified_evidence'] = {k: v for k, v in details['verified_evidence'].items() if k != 'attachments'}
+            item = {**item, 'details': details}
+        events.append(item)
     return {**plain(visit), 'booking': plain(booking), 'work_order': plain(order), 'technician': db.get(m.User, technician.user_id).name,
             'machine': machine.asset_tag, 'summary': req.summary, 'site': site.name, 'site_timezone': site.timezone,
-            'events': [plain(e) for e in db.scalars(select(m.ServiceEvent).where(m.ServiceEvent.visit_id == visit.id).order_by(m.ServiceEvent.id))]}
+            'attachments': manifest(db, visit.id) if readable else [], 'can_view_attachments': readable,
+            'can_upload_attachments': readable and user.role == 'TECHNICIAN' and visit.status in ('ON_SITE', 'RETURNED') and booking.status == 'CONFIRMED' and order.status == 'IN_SERVICE',
+            'events': events}
 
 
 def record_event(db, user, visit, action, details):
@@ -89,6 +105,9 @@ def transition(db, user, visit_id, data, precondition=INTERNAL):
     previous = visit.status
     visit.status = data.status
     details = {'from': previous, 'to': data.status, 'outcome': visit.outcome, 'notes': data.notes, 'checklist_results': data.checklist_results, 'reason': visit.unresolved_reason, 'evidence': data.evidence}
+    if data.status == 'SUBMITTED':
+        from .attachments import manifest
+        details['attachments'] = manifest(db, visit.id)
     if qualification_evidence is not None:
         details['qualification_evidence'] = qualification_evidence
         details['operational_evidence'] = operational_evidence
@@ -107,6 +126,9 @@ def verify_visit(db, user, visit_id, data, precondition=INTERNAL):
     check_version(visit, precondition)
     if visit.status != 'SUBMITTED' or order.status != 'AWAITING_REVIEW':
         raise HTTPException(409, 'Only submitted visits awaiting review can be verified.')
+    from .attachments import can_read
+    if db.scalar(select(m.VisitAttachment.id).where(m.VisitAttachment.visit_id == visit.id).limit(1)) and not can_read(db, user, booking):
+        raise HTTPException(403, 'Ekli kanıtları incelemek için ilgili ekip kanıt erişim izni gereklidir.')
     if data.decision == 'RETURN':
         visit.status = 'RETURNED'
         order.status = 'IN_SERVICE'

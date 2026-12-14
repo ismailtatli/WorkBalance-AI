@@ -4,6 +4,7 @@ from ..dispatch.policy import order_context
 
 
 def verification_evidence(db, visit, booking, order):
+    from ..attachments import manifest
     req, machine, site = order_context(db, order)
     events = list(db.scalars(select(m.ServiceEvent).where(m.ServiceEvent.visit_id == visit.id).order_by(m.ServiceEvent.id)))
     submitted = next((e for e in reversed(events) if e.action == 'VISIT_SUBMITTED'), None)
@@ -23,4 +24,5 @@ def verification_evidence(db, visit, booking, order):
         'outcome': visit.outcome, 'notes': visit.notes, 'checklist_results': visit.checklist_results,
         'unresolved_reason': visit.unresolved_reason, 'diagnostic_evidence': visit.evidence,
         'completed_at': visit.completed_at.isoformat() if visit.completed_at else None,
+        'attachments': manifest(db, visit.id),
     }
