@@ -131,5 +131,20 @@
       "sha256": "783fc12531f894b9e1a19249546a41c423cc39be6e2cef404409f8107829de79"
     }
   ],
-  "excluded": "credentials, env/release secret files, raw database records/dumps, captured test stdout and browser traces"
+  "excluded": "credentials, env/release secret files, raw database records/dumps, captured test stdout and browser traces",
+  "addenda": [
+    {
+      "phase": "7.3A",
+      "source_head": "02d72b051698c5e37315fdba1bd140774b84f7f2",
+      "method": "one real isolated optimizer/browser capture; 34 focused checks; no live DB/deployment changes",
+      "evidence": "cp-sat-verification.json",
+      "private_harness_hashes": {
+        "prepare.py": "076718682e5a915cb2fadfa30e7d88a31ae699e7c9b2ddc49af7951663138f66",
+        "serve.py": "4d7a6bb1f5df241d44f4a8a94e526d4aaa8ce9569f66e21c9620d4b9017f3ae2",
+        "capture.cjs": "f8d1a982c373153422005807bcd345e944c0f9b8c815111e3ed005320acf5ac8",
+        "verify.py": "cc193f64f6987cd2c5836c4d669fbf257b29abe425366b4dace90572c8e35e77",
+        "cleanup.py": "fba5e2c24fa7cfa3435c1b2fcf03905e6b1bc014f1fe091d1abed236910a59cb"
+      }
+    }
+  ]
 }

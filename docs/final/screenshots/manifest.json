@@ -167,5 +167,20 @@
     "browser": "installed Chromium",
     "viewport": "390x844",
     "evidence": "E08; full-page captures may exceed viewport height"
+  },
+  {
+    "file": "cp-sat-optimization-tr.png",
+    "caption": "Gerçek CP-SAT · iki seçilen öneri ve uzmanlık nedeniyle kapsam dışı aday",
+    "source": "/tmp/workbalance-phase73a/cp-sat-optimization-tr.png",
+    "sha256": "8068cd797031eb9b65e5777b228c69756a7a366adee8e5c3f9e2dd82ae8db1f4",
+    "width": 1440,
+    "height": 1700,
+    "source_head": "02d72b051698c5e37315fdba1bd140774b84f7f2",
+    "data_mode": "new isolated synthetic PostgreSQL + real authenticated API + real CP-SAT; no mocked responses",
+    "browser": "Chromium 158.0.8127.18",
+    "viewport": "1440x1700",
+    "locale": "tr-TR",
+    "timezone": "Europe/Istanbul",
+    "evidence": "E09; 34/34 focused checks; complete unaltered modal; unbooked recommendations"
   }
 ]

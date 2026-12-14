@@ -1,6 +1,6 @@
 # Türkçe ekran galerisi
 
-Aşağıdaki **13 mevcut PNG**, son `f64d4d1` frontend varlıklarının masaüstü/mobil Chromium görselleridir; yeni ekran çekimi yapılmadı. Kaynak, onaylı frontend rollout sırasında alınan görsellerdir. Tüm API yanıtları sentetik okuma fixture'larıyla karşılanmıştır: **0 DB bağlantısı, 0 yazma isteği**. Bu yüzden bunlar sunum/görünüm kanıtıdır; gerçek oturum, yetkilendirme veya uçtan uca DB testi değildir. Gerçek izole API/DB iş akışı kanıtı [E01/E06](../04-verification.md) raporlarındadır.
+Phase 7.3 ana galerisindeki **13 mevcut PNG**, son `f64d4d1` frontend varlıklarının masaüstü/mobil Chromium görselleridir; yeni ekran çekimi yapılmadı. Kaynak, onaylı frontend rollout sırasında alınan görsellerdir. Tüm API yanıtları sentetik okuma fixture'larıyla karşılanmıştır: **0 DB bağlantısı, 0 yazma isteği**. Bu yüzden bunlar sunum/görünüm kanıtıdır; gerçek oturum, yetkilendirme veya uçtan uca DB testi değildir. Gerçek izole API/DB iş akışı kanıtı [E01/E06](../04-verification.md) raporlarındadır.
 
 Kişi, adres ve servis kayıtları kurgusaldır. Arayüzdeki sentetik veri bildirimi korunmuştur. Görseller kırpılmadan/değiştirilmeden kopyalandı; dosya hash'i, boyut, kaynak ve viewport [manifestte](manifest.json) bulunur. Mobil, gerçek cihaz/Safari testi değildir.
 
@@ -58,4 +58,10 @@ Kişi, adres ve servis kayıtları kurgusaldır. Arayüzdeki sentetik veri bildi
 
 ## Görsel sınırlar
 
-Kaynak klasördeki iki atama ekranı yükleme anında yakalandığı için galeride kullanılmadı; güncel operasyon özeti seçildi. Böylece bu paket güncel dolu CP-SAT ekran görüntüsü içermez; işlev kanıtı E01/E06 ve benchmark E02'dedir. Modalların ekran görüntüsü kaydırılabilir gövdenin yalnız görünen kısmını gösterir. Yerel HTML tarih seçicilerinde tarayıcı/OS dili nedeniyle `mm/dd/yyyy` veya ay/gün sırası görülebilir; tüm yerel kontrol yüzeyleri için yüzde yüz Türkçe iddiası yapılmaz. UI değişikliği bu görevin kapsamı dışındadır.
+Kaynak klasördeki iki atama ekranı yükleme anında yakalandığı için galeride kullanılmadı; güncel operasyon özeti seçildi. Bu eski seçkinin dolu CP-SAT görseli açığı aşağıdaki Phase 7.3A gerçek optimizer çekimiyle kapatıldı; önceki 13 görüntünün sentetik API kökeni değişmedi. Modalların ekran görüntüsü kaydırılabilir gövdenin yalnız görünen kısmını gösterir. Yerel HTML tarih seçicilerinde tarayıcı/OS dili nedeniyle `mm/dd/yyyy` veya ay/gün sırası görülebilir; tüm yerel kontrol yüzeyleri için yüzde yüz Türkçe iddiası yapılmaz. UI değişikliği bu görevin kapsamı dışındadır.
+
+## Phase 7.3A · Gerçek CP-SAT sonucu (E09)
+
+Bu **14. görsel**, yukarıdaki 13 intercepted API görselinden farklı olarak **gerçek izole PostgreSQL + gerçek API + gerçekten çalıştırılmış CP-SAT** sonucudur. Ayrı sentetik hedef, tr-TR Chromium, 1440×1700; OPTIMAL, 2 öneri, kapsam10, maliyet120dk; 34/34 eşleşme kontrolü. [İzolasyon, çıktı ve sınırlar](../07-cp-sat-screenshot.md).
+
+![Gerçek izole CP-SAT optimizasyon sonucu](cp-sat-optimization-tr.png)

@@ -1,0 +1,390 @@
+{
+  "status": "PASS",
+  "source_head": "02d72b051698c5e37315fdba1bd140774b84f7f2",
+  "isolation": {
+    "database": "workbalance_phase73a_test",
+    "user": "screenshot_owner",
+    "system_id": "7719194533962588195",
+    "postgres": "PostgreSQL 16.15 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+    "container": "workbalance-phase73a-cpsat-c885b0e5",
+    "container_id": "68934d5f9b075f66244bdd0fcbd78bfa08d0dba3f7ebcf8a57d830849a4f755d",
+    "pgdata": "tmpfs; no persistent volume",
+    "endpoint": "127.0.0.1:15473",
+    "application_system_id_excluded": "7706900682057609250"
+  },
+  "scenario": {
+    "source": "existing app.benchmark.fixture(scarce_specialist); synthetic labels and future service date only",
+    "reference_utc": "2026-12-15T00:00:00+00:00",
+    "appointment_start": "2026-12-15T07:00:00+00:00",
+    "appointment_end": "2026-12-15T08:00:00+00:00",
+    "work_order_ids": [
+      1,
+      2
+    ],
+    "expected_scenario": "two simultaneous jobs; specialist only Ayşe Demir; generic work either technician; actual solver determines selections"
+  },
+  "solver_status": "OPTIMAL",
+  "stage_statuses": [
+    "OPTIMAL",
+    "OPTIMAL",
+    "OPTIMAL"
+  ],
+  "fallback_used": false,
+  "input_hash": "6e9d1273082c27ff2a19e9758253b94489ef0d3235b4fae38e1f3e3ccfdcfdc6",
+  "comparisons": {
+    "B1_FIRST_FEASIBLE": {
+      "assigned_count": 1,
+      "priority_weighted_coverage": 7,
+      "estimated_travel_workload_cost": 65
+    },
+    "B2_NEAREST_ELIGIBLE": {
+      "assigned_count": 2,
+      "priority_weighted_coverage": 10,
+      "estimated_travel_workload_cost": 120
+    },
+    "B3_EARLIEST_FEASIBLE": {
+      "assigned_count": 1,
+      "priority_weighted_coverage": 7,
+      "estimated_travel_workload_cost": 65
+    },
+    "B4_CP_SAT": {
+      "assigned_count": 2,
+      "priority_weighted_coverage": 10,
+      "estimated_travel_workload_cost": 120,
+      "solver_status": "OPTIMAL",
+      "stage_statuses": [
+        "OPTIMAL",
+        "OPTIMAL",
+        "OPTIMAL"
+      ],
+      "global_lexicographic_optimum": true,
+      "fallback_used": false
+    }
+  },
+  "candidate_verification": [
+    {
+      "candidate_id": 1,
+      "technician": "Ayşe Demir",
+      "work_order": "WO-2026-121",
+      "selected": false,
+      "eligible": true,
+      "reasons": [],
+      "starts_at": "2026-12-15T07:00:00+00:00",
+      "ends_at": "2026-12-15T08:00:00+00:00",
+      "travel_minutes": 65,
+      "workload_minutes": 0
+    },
+    {
+      "candidate_id": 2,
+      "technician": "Emre Yılmaz",
+      "work_order": "WO-2026-121",
+      "selected": true,
+      "eligible": true,
+      "reasons": [],
+      "starts_at": "2026-12-15T07:00:00+00:00",
+      "ends_at": "2026-12-15T08:00:00+00:00",
+      "travel_minutes": 55,
+      "workload_minutes": 0
+    },
+    {
+      "candidate_id": 3,
+      "technician": "Ayşe Demir",
+      "work_order": "WO-2026-122",
+      "selected": true,
+      "eligible": true,
+      "reasons": [],
+      "starts_at": "2026-12-15T07:00:00+00:00",
+      "ends_at": "2026-12-15T08:00:00+00:00",
+      "travel_minutes": 65,
+      "workload_minutes": 0
+    },
+    {
+      "candidate_id": 4,
+      "technician": "Emre Yılmaz",
+      "work_order": "WO-2026-122",
+      "selected": false,
+      "eligible": false,
+      "reasons": [
+        "MISSING_SKILL"
+      ]
+    }
+  ],
+  "hard_constraint_violations": [],
+  "feasible_subset_enumeration": [
+    {
+      "candidate_ids": [],
+      "assigned_count": 0,
+      "priority_weighted_coverage": 0,
+      "estimated_travel_workload_cost": 0
+    },
+    {
+      "candidate_ids": [
+        1
+      ],
+      "assigned_count": 1,
+      "priority_weighted_coverage": 7,
+      "estimated_travel_workload_cost": 65
+    },
+    {
+      "candidate_ids": [
+        2
+      ],
+      "assigned_count": 1,
+      "priority_weighted_coverage": 7,
+      "estimated_travel_workload_cost": 55
+    },
+    {
+      "candidate_ids": [
+        3
+      ],
+      "assigned_count": 1,
+      "priority_weighted_coverage": 3,
+      "estimated_travel_workload_cost": 65
+    },
+    {
+      "candidate_ids": [
+        2,
+        3
+      ],
+      "assigned_count": 2,
+      "priority_weighted_coverage": 10,
+      "estimated_travel_workload_cost": 120
+    }
+  ],
+  "checks_passed": 34,
+  "checks": [
+    {
+      "check": "Verification connection is the identified disposable target",
+      "result": "PASS"
+    },
+    {
+      "check": "Existing migration head e64a1b7c903d",
+      "result": "PASS"
+    },
+    {
+      "check": "Actual persisted DispatchRun and candidates exactly equal HTTP 201 payload",
+      "result": "PASS"
+    },
+    {
+      "check": "Canonical optimizer input SHA-256 agrees with stored and displayed hash",
+      "result": "PASS"
+    },
+    {
+      "check": "CP-SAT OPTIMAL; all reported stages OPTIMAL; no baseline fallback",
+      "result": "PASS"
+    },
+    {
+      "check": "Rendered comparison row equals solver output: B1_FIRST_FEASIBLE",
+      "result": "PASS"
+    },
+    {
+      "check": "Rendered comparison row equals solver output: B2_NEAREST_ELIGIBLE",
+      "result": "PASS"
+    },
+    {
+      "check": "Rendered comparison row equals solver output: B3_EARLIEST_FEASIBLE",
+      "result": "PASS"
+    },
+    {
+      "check": "Rendered comparison row equals solver output: B4_CP_SAT",
+      "result": "PASS"
+    },
+    {
+      "check": "Candidate 1: actual technician name, work-order reference and eligibility displayed",
+      "result": "PASS"
+    },
+    {
+      "check": "Candidate 1: selection marker matches actual solver flag",
+      "result": "PASS"
+    },
+    {
+      "check": "Candidate 1: exclusion reasons match current qualification result",
+      "result": "PASS"
+    },
+    {
+      "check": "Candidate 1: Istanbul time slots and travel/workload equal persisted values",
+      "result": "PASS"
+    },
+    {
+      "check": "Candidate 2: actual technician name, work-order reference and eligibility displayed",
+      "result": "PASS"
+    },
+    {
+      "check": "Candidate 2: selection marker matches actual solver flag",
+      "result": "PASS"
+    },
+    {
+      "check": "Candidate 2: exclusion reasons match current qualification result",
+      "result": "PASS"
+    },
+    {
+      "check": "Candidate 2: Istanbul time slots and travel/workload equal persisted values",
+      "result": "PASS"
+    },
+    {
+      "check": "Candidate 3: actual technician name, work-order reference and eligibility displayed",
+      "result": "PASS"
+    },
+    {
+      "check": "Candidate 3: selection marker matches actual solver flag",
+      "result": "PASS"
+    },
+    {
+      "check": "Candidate 3: exclusion reasons match current qualification result",
+      "result": "PASS"
+    },
+    {
+      "check": "Candidate 3: Istanbul time slots and travel/workload equal persisted values",
+      "result": "PASS"
+    },
+    {
+      "check": "Candidate 4: actual technician name, work-order reference and eligibility displayed",
+      "result": "PASS"
+    },
+    {
+      "check": "Candidate 4: selection marker matches actual solver flag",
+      "result": "PASS"
+    },
+    {
+      "check": "Candidate 4: exclusion reasons match current qualification result",
+      "result": "PASS"
+    },
+    {
+      "check": "Independent shared eligibility/travel/overlap/new-booking validation: zero hard violations",
+      "result": "PASS"
+    },
+    {
+      "check": "Selected candidates and weighted coverage/cost recompute exactly",
+      "result": "PASS"
+    },
+    {
+      "check": "Independent enumeration of all 8 eligible-option subsets confirms optimum coverage and minimum cost",
+      "result": "PASS"
+    },
+    {
+      "check": "Recommendations not bookings: zero booking records and 2 unchanged OPEN orders",
+      "result": "PASS"
+    },
+    {
+      "check": "Expected missing-specialist exclusion actually derived from current qualification records",
+      "result": "PASS"
+    },
+    {
+      "check": "Real browser used no mocked responses and made no external/live API requests",
+      "result": "PASS"
+    },
+    {
+      "check": "Entire modal visible without horizontal overflow or hidden vertical content",
+      "result": "PASS"
+    },
+    {
+      "check": "No uncaught browser errors",
+      "result": "PASS"
+    },
+    {
+      "check": "Expected single real optimizer call only",
+      "result": "PASS"
+    },
+    {
+      "check": "Live frontend/backend/PostgreSQL container identities and start times unchanged",
+      "result": "PASS"
+    }
+  ],
+  "screenshot": {
+    "file": "screenshots/cp-sat-optimization-tr.png",
+    "sha256": "8068cd797031eb9b65e5777b228c69756a7a366adee8e5c3f9e2dd82ae8db1f4",
+    "viewport": {
+      "width": 1440,
+      "height": 1700
+    },
+    "browser": "158.0.8127.18",
+    "locale": "tr-TR",
+    "timezone": "Europe/Istanbul",
+    "unaltered_application_dom": true,
+    "geometry": {
+      "dialog": {
+        "x": 380,
+        "y": 138.28125,
+        "width": 680,
+        "height": 1423.421875
+      },
+      "scroll": {
+        "height": 1345,
+        "content": 1345
+      },
+      "documentOverflow": false
+    },
+    "capture_file_mtime_istanbul": "2026-12-14T19:19:06.875149+03:00"
+  },
+  "live_container_preservation": {
+    "before": {
+      "/workbalance-final-frontend-1": {
+        "id": "c609160cd5a6b8b9d0e4d2aec292368dc426aae6c6d9d788389e067274719863",
+        "image": "sha256:554368c38f1fee4ac0da03d84658cf761999d4e2a3c15044e10e749449e8db33",
+        "started_at": "2026-12-14T15:36:47.523321542Z",
+        "restart_count": 0
+      },
+      "/workbalance-final-backend-1": {
+        "id": "37957c72e20e83be7577413fd55f12c564ea05b439dfc466b561627ff6cfe166",
+        "image": "sha256:0e16ea7514c7a3712efc4e6041673a5979aa30f325be0a4c7c4ba598e901e28e",
+        "started_at": "2026-12-14T14:23:22.36610717Z",
+        "restart_count": 0
+      },
+      "/workbalance-ai-db-1": {
+        "id": "d962a859bc16578e98f851111a9a673ad1b2b86ff4f27d7b4a5c2e767e0970b4",
+        "image": "sha256:0cefaabd882e42bcb2a2f3dc56d3ce4770560ba62fd7f197f1a2e008fd5731ab",
+        "started_at": "2026-12-14T09:44:18.075768462Z",
+        "restart_count": 0
+      }
+    },
+    "after": {
+      "/workbalance-final-frontend-1": {
+        "id": "c609160cd5a6b8b9d0e4d2aec292368dc426aae6c6d9d788389e067274719863",
+        "image": "sha256:554368c38f1fee4ac0da03d84658cf761999d4e2a3c15044e10e749449e8db33",
+        "started_at": "2026-12-14T15:36:47.523321542Z",
+        "restart_count": 0
+      },
+      "/workbalance-final-backend-1": {
+        "id": "37957c72e20e83be7577413fd55f12c564ea05b439dfc466b561627ff6cfe166",
+        "image": "sha256:0e16ea7514c7a3712efc4e6041673a5979aa30f325be0a4c7c4ba598e901e28e",
+        "started_at": "2026-12-14T14:23:22.36610717Z",
+        "restart_count": 0
+      },
+      "/workbalance-ai-db-1": {
+        "id": "d962a859bc16578e98f851111a9a673ad1b2b86ff4f27d7b4a5c2e767e0970b4",
+        "image": "sha256:0cefaabd882e42bcb2a2f3dc56d3ce4770560ba62fd7f197f1a2e008fd5731ab",
+        "started_at": "2026-12-14T09:44:18.075768462Z",
+        "restart_count": 0
+      }
+    }
+  },
+  "limits": [
+    "One targeted real optimizer/browser capture, not a full regression suite.",
+    "Assignments are unbooked recommendations; automatic_booking=false.",
+    "Synthetic directed travel estimates, not real driving times.",
+    "Technical policy identifier and SHA-256 deliberately retained.",
+    "Live application database was never connected; business-row hashes were not re-read."
+  ],
+  "verified_at_istanbul": "2026-12-14T19:20:48.771076+03:00",
+  "cleanup": {
+    "status": "PASS",
+    "temporary_preview_stopped": true,
+    "new_disposable_database_stopped": true,
+    "new_container": "workbalance-phase73a-cpsat-c885b0e5",
+    "existing_volumes_modified": false,
+    "live_container_identities_start_times_restart_counts_unchanged": true
+  },
+  "artifact_hashes": {
+    "screenshots/cp-sat-optimization-tr.png": "8068cd797031eb9b65e5777b228c69756a7a366adee8e5c3f9e2dd82ae8db1f4",
+    "evidence/cp-sat-api-response.json": "75ea08ea7eb8d9af734eed95b6778c3a2b53958cc7f679d32f67bd7cfa3299d8",
+    "evidence/cp-sat-browser-observations.json": "bbeba4470c0986e0bf7102b34c10c1981536a2a37eb695d8f5f9b67379d537b5"
+  },
+  "implementation_hashes": {
+    "backend/app/dispatch/engine.py": "83bee11daa13f3b002da56eca0c6965d12a65f71e999fd453508421c4ca3d7ab",
+    "backend/app/dispatch/optimizer.py": "bc7ddf43e742001f046de91803152e517f85e55e20e34a7aa59db61e09a63463",
+    "backend/app/dispatch/eligibility.py": "6ef53b702b80456a3a77d458d3d8d21ac8ff184e6dfa21d41f00fe93944ca754",
+    "backend/app/dispatch/policy.py": "1afe2e7b79c9b81f53a244271e23a017cacba0646612a0710f1efc48bac521a8",
+    "frontend/src/features/DispatchRun.tsx": "2f69a74d366e20ce485c45b012245cb2d3bf51e84de891b1cf6c789b080b4eec",
+    "frontend/src/features/Scheduling.tsx": "d9e17ef8265ef9a56818e9557f53b0b462b66f895b1e99951dddad6f0e9fe6ee"
+  }
+}

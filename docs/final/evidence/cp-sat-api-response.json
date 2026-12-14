@@ -1,0 +1,453 @@
+{
+  "id": 1,
+  "actor_id": 1,
+  "method": "B4_CP_SAT",
+  "policy_version": "dispatch-v2.2-overnight-holidays-15min-2businessdays",
+  "input_snapshot": {
+    "planning_reference_utc": "2026-12-14T16:19:06.333059+00:00",
+    "policy_version": "dispatch-v2.2-overnight-holidays-15min-2businessdays",
+    "tables": {
+      "availability": [
+        {
+          "ends_at": "2026-12-15T14:00:00+00:00",
+          "id": 1,
+          "starts_at": "2026-12-15T05:00:00+00:00",
+          "technician_id": 1
+        },
+        {
+          "ends_at": "2026-12-15T14:00:00+00:00",
+          "id": 2,
+          "starts_at": "2026-12-15T05:00:00+00:00",
+          "technician_id": 2
+        }
+      ],
+      "bookings": [],
+      "installed_machines": [
+        {
+          "active": true,
+          "asset_tag": "CNC-014",
+          "customer_id": 1,
+          "id": 1,
+          "model_id": 1,
+          "serial_number": "SENTETIK-CNC-014",
+          "site_id": 1,
+          "version": 2
+        },
+        {
+          "active": true,
+          "asset_tag": "CNC-015",
+          "customer_id": 1,
+          "id": 2,
+          "model_id": 1,
+          "serial_number": "SENTETIK-CNC-015",
+          "site_id": 1,
+          "version": 2
+        }
+      ],
+      "scheduling_calendar": [
+        {
+          "holidays": [],
+          "id": 1,
+          "version": 1
+        }
+      ],
+      "service_requests": [
+        {
+          "answers": {},
+          "contact_email": null,
+          "contact_name": null,
+          "contact_phone": null,
+          "created_at": "2026-12-15T00:00:00+00:00",
+          "created_by": 1,
+          "customer_id": 1,
+          "customer_urgency": "NORMAL",
+          "description": "Akademik sunum için sentetik servis kaydı; gerçek müşteri verisi değildir.",
+          "id": 1,
+          "machine_id": 1,
+          "manager_priority": "HIGH",
+          "model_id": 1,
+          "preferred_end": null,
+          "preferred_start": null,
+          "reference": "SR-2026-121",
+          "review_note": null,
+          "service_type": null,
+          "status": "ACCEPTED",
+          "summary": "CNC periyodik bakım",
+          "template_id": 1,
+          "template_snapshot": {
+            "fields": [],
+            "name": "CNC servis değerlendirmesi",
+            "version": 1
+          },
+          "version": 2
+        },
+        {
+          "answers": {},
+          "contact_email": null,
+          "contact_name": null,
+          "contact_phone": null,
+          "created_at": "2026-12-15T00:00:00+00:00",
+          "created_by": 1,
+          "customer_id": 1,
+          "customer_urgency": "NORMAL",
+          "description": "Akademik sunum için sentetik servis kaydı; gerçek müşteri verisi değildir.",
+          "id": 2,
+          "machine_id": 2,
+          "manager_priority": "NORMAL",
+          "model_id": 1,
+          "preferred_end": null,
+          "preferred_start": null,
+          "reference": "SR-2026-122",
+          "review_note": null,
+          "service_type": null,
+          "status": "ACCEPTED",
+          "summary": "İş mili titreşim incelemesi",
+          "template_id": 1,
+          "template_snapshot": {
+            "fields": [],
+            "name": "CNC servis değerlendirmesi",
+            "version": 1
+          },
+          "version": 2
+        }
+      ],
+      "service_visits": [],
+      "sites": [
+        {
+          "address": "Sentetik sanayi yerleşkesi, Gebze",
+          "customer_id": 1,
+          "id": 1,
+          "location_code": "SITE",
+          "name": "Gebze Üretim Tesisi",
+          "service_region": "MARMARA",
+          "timezone": "Europe/Istanbul",
+          "version": 2
+        }
+      ],
+      "skill_requirements": [
+        {
+          "min_level": 3,
+          "requires_certificate": true,
+          "skill_id": 1,
+          "work_order_id": 1
+        },
+        {
+          "min_level": 3,
+          "requires_certificate": true,
+          "skill_id": 1,
+          "work_order_id": 2
+        },
+        {
+          "min_level": 3,
+          "requires_certificate": true,
+          "skill_id": 2,
+          "work_order_id": 2
+        }
+      ],
+      "technician_leave": [],
+      "technician_profiles": [
+        {
+          "active": true,
+          "base_location": "BASE_0",
+          "holiday_work_dates": [],
+          "home_location": null,
+          "id": 1,
+          "service_region": "MARMARA",
+          "timezone": "Europe/Istanbul",
+          "user_id": 2,
+          "version": 1,
+          "work_hours": {
+            "0": [
+              "08:00",
+              "17:00"
+            ],
+            "1": [
+              "08:00",
+              "17:00"
+            ],
+            "2": [
+              "08:00",
+              "17:00"
+            ],
+            "3": [
+              "08:00",
+              "17:00"
+            ],
+            "4": [
+              "08:00",
+              "17:00"
+            ]
+          }
+        },
+        {
+          "active": true,
+          "base_location": "BASE_1",
+          "holiday_work_dates": [],
+          "home_location": null,
+          "id": 2,
+          "service_region": "MARMARA",
+          "timezone": "Europe/Istanbul",
+          "user_id": 3,
+          "version": 1,
+          "work_hours": {
+            "0": [
+              "08:00",
+              "17:00"
+            ],
+            "1": [
+              "08:00",
+              "17:00"
+            ],
+            "2": [
+              "08:00",
+              "17:00"
+            ],
+            "3": [
+              "08:00",
+              "17:00"
+            ],
+            "4": [
+              "08:00",
+              "17:00"
+            ]
+          }
+        }
+      ],
+      "technician_skills": [
+        {
+          "certification": "CNC bakım sertifikası",
+          "level": 4,
+          "skill_id": 1,
+          "technician_id": 1,
+          "valid_until": "2027-12-15T00:00:00+00:00",
+          "verified_at": "2026-12-05T00:00:00+00:00",
+          "verified_by": 1,
+          "version": 2
+        },
+        {
+          "certification": "CNC uzmanlık sertifikası",
+          "level": 4,
+          "skill_id": 2,
+          "technician_id": 1,
+          "valid_until": "2027-12-15T00:00:00+00:00",
+          "verified_at": "2026-12-05T00:00:00+00:00",
+          "verified_by": 1,
+          "version": 2
+        },
+        {
+          "certification": "CNC bakım sertifikası",
+          "level": 4,
+          "skill_id": 1,
+          "technician_id": 2,
+          "valid_until": "2027-12-15T00:00:00+00:00",
+          "verified_at": "2026-12-05T00:00:00+00:00",
+          "verified_by": 1,
+          "version": 2
+        }
+      ],
+      "travel_matrices": [
+        {
+          "created_at": "2026-12-15T00:00:00+00:00",
+          "description": "Sentetik yönlü yol süreleri; gerçek trafik tahmini değildir.",
+          "id": 1,
+          "minutes": {
+            "BASE_0": {
+              "OTHER": 20,
+              "SITE": 30
+            },
+            "BASE_1": {
+              "OTHER": 20,
+              "SITE": 25
+            },
+            "OTHER": {
+              "BASE_0": 30,
+              "BASE_1": 30,
+              "SITE": 45
+            },
+            "SITE": {
+              "BASE_0": 35,
+              "BASE_1": 30,
+              "OTHER": 10,
+              "SITE": 0
+            }
+          },
+          "version": "yonlu-yol-sunum-v1"
+        }
+      ],
+      "users": [
+        {
+          "active": true,
+          "customer_id": null,
+          "id": 1,
+          "name": "Derya Erdem",
+          "role": "SERVICE_MANAGER",
+          "version": 2
+        },
+        {
+          "active": true,
+          "customer_id": null,
+          "id": 2,
+          "name": "Ayşe Demir",
+          "role": "TECHNICIAN",
+          "version": 2
+        },
+        {
+          "active": true,
+          "customer_id": null,
+          "id": 3,
+          "name": "Emre Yılmaz",
+          "role": "TECHNICIAN",
+          "version": 2
+        }
+      ],
+      "work_orders": [
+        {
+          "appointment_end": "2026-12-15T08:00:00+00:00",
+          "appointment_start": "2026-12-15T07:00:00+00:00",
+          "checklist": [
+            "Safety isolation confirmed",
+            "Service checks completed"
+          ],
+          "created_at": "2026-12-15T00:00:00+00:00",
+          "duration_minutes": 60,
+          "id": 1,
+          "reference": "WO-2026-121",
+          "request_id": 1,
+          "scheduling_reason": null,
+          "service_complexity": "STANDARD",
+          "status": "OPEN",
+          "version": 2
+        },
+        {
+          "appointment_end": "2026-12-15T08:00:00+00:00",
+          "appointment_start": "2026-12-15T07:00:00+00:00",
+          "checklist": [
+            "Safety isolation confirmed",
+            "Service checks completed"
+          ],
+          "created_at": "2026-12-15T00:00:00+00:00",
+          "duration_minutes": 60,
+          "id": 2,
+          "reference": "WO-2026-122",
+          "request_id": 2,
+          "scheduling_reason": null,
+          "service_complexity": "STANDARD",
+          "status": "OPEN",
+          "version": 2
+        }
+      ]
+    }
+  },
+  "input_hash": "6e9d1273082c27ff2a19e9758253b94489ef0d3235b4fae38e1f3e3ccfdcfdc6",
+  "solver_status": "OPTIMAL",
+  "stage_statuses": [
+    "OPTIMAL",
+    "OPTIMAL",
+    "OPTIMAL"
+  ],
+  "selected_options": [
+    2,
+    3
+  ],
+  "comparisons": {
+    "B1_FIRST_FEASIBLE": {
+      "assigned_count": 1,
+      "priority_weighted_coverage": 7,
+      "estimated_travel_workload_cost": 65
+    },
+    "B2_NEAREST_ELIGIBLE": {
+      "assigned_count": 2,
+      "priority_weighted_coverage": 10,
+      "estimated_travel_workload_cost": 120
+    },
+    "B3_EARLIEST_FEASIBLE": {
+      "assigned_count": 1,
+      "priority_weighted_coverage": 7,
+      "estimated_travel_workload_cost": 65
+    },
+    "B4_CP_SAT": {
+      "assigned_count": 2,
+      "priority_weighted_coverage": 10,
+      "estimated_travel_workload_cost": 120,
+      "solver_status": "OPTIMAL",
+      "stage_statuses": [
+        "OPTIMAL",
+        "OPTIMAL",
+        "OPTIMAL"
+      ],
+      "global_lexicographic_optimum": true,
+      "fallback_used": false
+    }
+  },
+  "fallback_used": false,
+  "created_at": "2026-12-14T16:19:06.497351+00:00",
+  "candidates": [
+    {
+      "id": 1,
+      "run_id": 1,
+      "work_order_id": 1,
+      "technician_id": 1,
+      "starts_at": "2026-12-15T07:00:00+00:00",
+      "ends_at": "2026-12-15T08:00:00+00:00",
+      "eligible": true,
+      "exclusion_reasons": [],
+      "estimated_travel_minutes": 65,
+      "workload_minutes": 0,
+      "selected": false,
+      "booking_reason": null,
+      "input_hash": "6e9d1273082c27ff2a19e9758253b94489ef0d3235b4fae38e1f3e3ccfdcfdc6",
+      "policy_version": "dispatch-v2.2-overnight-holidays-15min-2businessdays"
+    },
+    {
+      "id": 2,
+      "run_id": 1,
+      "work_order_id": 1,
+      "technician_id": 2,
+      "starts_at": "2026-12-15T07:00:00+00:00",
+      "ends_at": "2026-12-15T08:00:00+00:00",
+      "eligible": true,
+      "exclusion_reasons": [],
+      "estimated_travel_minutes": 55,
+      "workload_minutes": 0,
+      "selected": true,
+      "booking_reason": null,
+      "input_hash": "6e9d1273082c27ff2a19e9758253b94489ef0d3235b4fae38e1f3e3ccfdcfdc6",
+      "policy_version": "dispatch-v2.2-overnight-holidays-15min-2businessdays"
+    },
+    {
+      "id": 3,
+      "run_id": 1,
+      "work_order_id": 2,
+      "technician_id": 1,
+      "starts_at": "2026-12-15T07:00:00+00:00",
+      "ends_at": "2026-12-15T08:00:00+00:00",
+      "eligible": true,
+      "exclusion_reasons": [],
+      "estimated_travel_minutes": 65,
+      "workload_minutes": 0,
+      "selected": true,
+      "booking_reason": null,
+      "input_hash": "6e9d1273082c27ff2a19e9758253b94489ef0d3235b4fae38e1f3e3ccfdcfdc6",
+      "policy_version": "dispatch-v2.2-overnight-holidays-15min-2businessdays"
+    },
+    {
+      "id": 4,
+      "run_id": 1,
+      "work_order_id": 2,
+      "technician_id": 2,
+      "starts_at": null,
+      "ends_at": null,
+      "eligible": false,
+      "exclusion_reasons": [
+        "MISSING_SKILL"
+      ],
+      "estimated_travel_minutes": null,
+      "workload_minutes": null,
+      "selected": false,
+      "booking_reason": null,
+      "input_hash": "6e9d1273082c27ff2a19e9758253b94489ef0d3235b4fae38e1f3e3ccfdcfdc6",
+      "policy_version": "dispatch-v2.2-overnight-holidays-15min-2businessdays"
+    }
+  ],
+  "bookings": []
+}

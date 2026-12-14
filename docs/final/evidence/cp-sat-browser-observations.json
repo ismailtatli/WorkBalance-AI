@@ -1,0 +1,233 @@
+{
+  "url": "http://127.0.0.1:5177",
+  "viewport": {
+    "width": 1440,
+    "height": 1700
+  },
+  "locale": "tr-TR",
+  "timezone": "Europe/Istanbul",
+  "browser": "158.0.8127.18",
+  "api_http_status": 201,
+  "api_interception": false,
+  "mocked_responses": 0,
+  "errors": [],
+  "unexpected_requests": [],
+  "http": [
+    {
+      "path": "/api/auth/me",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "path": "/api/auth/me",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "path": "/api/auth/login",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/dashboard",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/customers",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/machines",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/sites",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/requests",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/models",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/work-orders",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/skills",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/visits",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/dispatch/runs",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/travel-matrices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/scheduling/orders",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/technician-users",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/technicians",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/scheduling/qualification-attention",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/customers",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/sites",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/dashboard",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/models",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/machines",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/skills",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/requests",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/visits",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/dispatch/runs",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/travel-matrices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/work-orders",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/technician-users",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/scheduling/qualification-attention",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/sites",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/scheduling/orders",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/models",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/technicians",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/sites",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/models",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/dispatch/runs",
+      "method": "POST",
+      "status": 201
+    }
+  ],
+  "comparison_rows": [
+    "B1 · İlk uygun1765 dk",
+    "B2 · En yakın uygun210120 dk",
+    "B3 · En erken uygun1765 dk",
+    "B4 · CP-SAT210120 dk"
+  ],
+  "candidate_cards": [
+    "Ayşe DemirUygunWO-2026-121 · 15 Ara 2026 10:00 → 15 Ara 2026 11:00Tahmini yol süresi: 65 dk · Mevcut günlük servis iş yükü: 0 dkYönetici gerekçesiyle seç",
+    "Emre YılmazUygunWO-2026-121 · 15 Ara 2026 10:00 → 15 Ara 2026 11:00Tahmini yol süresi: 55 dk · Mevcut günlük servis iş yükü: 0 dk · Seçilen öneriYönetici gerekçesiyle seç",
+    "Ayşe DemirUygunWO-2026-122 · 15 Ara 2026 10:00 → 15 Ara 2026 11:00Tahmini yol süresi: 65 dk · Mevcut günlük servis iş yükü: 0 dk · Seçilen öneriYönetici gerekçesiyle seç",
+    "Emre YılmazKapsam dışıWO-2026-122 · BelirtilmediZorunlu beceri bulunmuyor."
+  ],
+  "dialog_text": "Atama çalıştırması #1\nEn iyi sonuç doğrulandı\nSeçilen yöntem: B4 · CP-SAT\ndispatch-v2.2-overnight-holidays-15min-2businessdays\n\nCP-SAT karşılaştırması: listelenen aday zaman aralıklarında tüm öncelik sıralı aşamaların en iyi sonucu verdiği doğrulandı. Çözücü aşamaları: En iyi sonuç doğrulandı → En iyi sonuç doğrulandı → En iyi sonuç doğrulandı.\n\nYÖNTEM\tATANAN\tAĞIRLIKLI KAPSAMA\tTAHMİNİ YOL + İŞ YÜKÜ\nB1 · İlk uygun\t1\t7\t65 dk\nB2 · En yakın uygun\t2\t10\t120 dk\nB3 · En erken uygun\t1\t7\t65 dk\nB4 · CP-SAT\t2\t10\t120 dk\n\nGirdi SHA-256: 6e9d1273082c27ff2a19e9758253b94489ef0d3235b4fae38e1f3e3ccfdcfdc6. Matris: yonlu-yol-sunum-v1.\n\nAday görünümü\nTeknisyen ve iş emri başına tek sonuç\nTüm aday kayıtları\nSeçilen öneriler\nKapsam dışı teknisyenler\nAyşe Demir\nUygun\n\nWO-2026-121 · 15 Ara 2026 10:00 → 15 Ara 2026 11:00\n\nTahmini yol süresi: 65 dk · Mevcut günlük servis iş yükü: 0 dk\nYönetici gerekçesiyle seç\nEmre Yılmaz\nUygun\n\nWO-2026-121 · 15 Ara 2026 10:00 → 15 Ara 2026 11:00\n\nTahmini yol süresi: 55 dk · Mevcut günlük servis iş yükü: 0 dk · Seçilen öneri\nYönetici gerekçesiyle seç\nAyşe Demir\nUygun\n\nWO-2026-122 · 15 Ara 2026 10:00 → 15 Ara 2026 11:00\n\nTahmini yol süresi: 65 dk · Mevcut günlük servis iş yükü: 0 dk · Seçilen öneri\nYönetici gerekçesiyle seç\nEmre Yılmaz\nKapsam dışı\n\nWO-2026-122 · Belirtilmedi\n\nZorunlu beceri bulunmuyor.\nÖnceki\n1–4 / 4\nSonraki\nKaydedilen rezervasyon sonuçları\n\nBu çalıştırmada rezervasyon kaydedilmedi. Öneri tek başına rezervasyon değildir.",
+  "geometry": {
+    "dialog": {
+      "x": 380,
+      "y": 138.28125,
+      "width": 680,
+      "height": 1423.421875
+    },
+    "scroll": {
+      "height": 1345,
+      "content": 1345
+    },
+    "documentOverflow": false
+  }
+}

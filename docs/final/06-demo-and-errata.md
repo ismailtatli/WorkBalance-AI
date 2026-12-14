@@ -34,4 +34,4 @@ Canlı sunum ortamı hazır değilse galeriyi ve önceden kayıtlı izole kabul 
 
 Son teslim için ayrıca: bu düzeltmeleri tez şablonuna geçir, şekil/tablo numaralarını ve kaynakçayı düzenle, final PDF ve kısa slayt setini üret. Kaynakça erişim tarihi yeni doğrulama yapılmadan değiştirilmemelidir.
 
-Görsel teslim sınırlaması: son sürümün dolu CP-SAT ekranı mevcut seçilmiş kayıtlarda yoktur; istenirse ayrı yetkiyle izole ortamda ekran çekimi yapılmalıdır. Tarih seçicinin tarayıcı/OS dili, final raporda tamamen denetlenmiş Türkçe yüzey olarak sunulmamalıdır.
+Görsel teslim güncellemesi: dolu CP-SAT sonuç ekranı [Phase 7.3A gerçek izole optimizer kanıtıyla](07-cp-sat-screenshot.md) tamamlandı; iki atama seçilen öneridir, rezervasyon değildir. Tarih seçicinin tarayıcı/OS dili, final raporda tamamen denetlenmiş Türkçe yüzey olarak sunulmamalıdır.
