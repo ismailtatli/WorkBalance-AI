@@ -1,0 +1,150 @@
+{
+  "phase": "7.2D-4A",
+  "decision": "STAGING_PASS_STARTUP_NOT_AUTHORIZED",
+  "prepared": {
+    "status": "STAGED_NOT_AUTHORIZED",
+    "created_at_istanbul": "2026-12-14T13:21:17.470521+03:00",
+    "staging_path": "/Users/ismailtatli/WorkBalance-AI-Deployment-Staging/stage-9c33bc8-drno5hu5",
+    "env_file": "/Users/ismailtatli/WorkBalance-AI-Deployment-Staging/stage-9c33bc8-drno5hu5/stage.env",
+    "release_file_created": false,
+    "secret_file_mode": "0600",
+    "staging_directory_mode": "0700",
+    "images": {
+      "backend": "sha256:0e16ea7514c7a3712efc4e6041673a5979aa30f325be0a4c7c4ba598e901e28e",
+      "frontend": "sha256:64625a4b278d2a4546122ba00cf202db12512e1b62b606a44396674a623a2779"
+    },
+    "build_revision": "9c33bc817c6920c194571af0ef0ae90e226cd376",
+    "current_database": {
+      "database": "workbalance",
+      "user": "workbalance",
+      "system_id": "7706900682057609250",
+      "postgres_version": "16.15",
+      "revision": "4977dcf39129",
+      "attachment_table_exists": false,
+      "read_only": "on"
+    },
+    "evidence_inventory": {
+      "current_named_volume_exists": false,
+      "old_backend_has_mount": false,
+      "old_backend_evidence_setting": false,
+      "canonical_private_path_exists": false,
+      "candidate_runtime_evidence_paths": 0,
+      "startup_requires_reinventory_and_exact_metadata_match": true
+    },
+    "existing_database_password_preserved": true,
+    "credentials_printed": false,
+    "persistent_volumes_created_or_changed": false
+  },
+  "runtime": {
+    "status": "PASS",
+    "python": "3.12.16",
+    "requirements_exact": {
+      "fastapi": "0.128.8",
+      "uvicorn": "0.39.0",
+      "SQLAlchemy": "2.0.57",
+      "psycopg": "3.2.13",
+      "alembic": "1.16.5",
+      "argon2-cffi": "25.1.0",
+      "pydantic": "2.13.5",
+      "starlette": "0.49.3",
+      "pytest": "8.4.2",
+      "httpx": "0.28.1",
+      "ortools": "9.11.4210",
+      "Pillow": "13.0.0",
+      "pypdf": "6.21.4"
+    },
+    "pip_check": "PASS",
+    "app_import_without_database": "PASS",
+    "jpeg_png_pdf_validators": 3,
+    "route_count": 79
+  },
+  "compose": {
+    "status": "PASS",
+    "services": [
+      "backend",
+      "frontend"
+    ],
+    "database_service_present": false,
+    "automatic_migration_command": false,
+    "secret_in_container_environment": false,
+    "release_file_absent": true,
+    "both_bind_mounts_fail_if_release_missing": true,
+    "evidence_volume_external_not_auto_created": true,
+    "frontend_waits_for_healthy_backend": true,
+    "host_ports_loopback_only": [
+      8000,
+      8080
+    ],
+    "images_pinned": true
+  },
+  "unauthorized_start": {
+    "status": "PASS",
+    "unauthorized_start_exit": 78,
+    "network": "none",
+    "database_secret_mounted": false,
+    "application_started": false
+  },
+  "session_storage": {
+    "status": "PASS",
+    "runtime_uid": 0,
+    "runtime_gid": 0,
+    "session_flags": {
+      "http_only": true,
+      "same_site": "lax",
+      "path": "/",
+      "max_age_seconds": 28800,
+      "secure": false,
+      "local_http_only": true
+    },
+    "csrf_cookie_readable_by_client": true,
+    "temporary_private_storage_roundtrips": 3,
+    "directory_mode": "0700",
+    "file_mode": "0600",
+    "persistent_volume_mounted": false
+  },
+  "secret_mount": {
+    "status": "PASS",
+    "secret_mode": "0600",
+    "runtime_uid": 0,
+    "secret_contents_read": false
+  },
+  "gate_tests": {
+    "passed": 16,
+    "failed": 0,
+    "seconds": 0.1
+  },
+  "frontend": {
+    "build": "PASS",
+    "nginx_syntax": "PASS",
+    "nginx_version": "1.31.11"
+  },
+  "final_containers": {
+    "workbalance-ai-db-1": {
+      "id": "d962a859bc16578e98f851111a9a673ad1b2b86ff4f27d7b4a5c2e767e0970b4",
+      "status": "running",
+      "image": "sha256:0cefaabd882e42bcb2a2f3dc56d3ce4770560ba62fd7f197f1a2e008fd5731ab"
+    },
+    "workbalance-ai-backend-1": {
+      "id": "6c2075867c4552812113d6877cd0e81908832a60b042e7382d31736bb5809459",
+      "status": "exited",
+      "image": "sha256:59cd032ebbf3a7ae27e31ce6c489192052d181ab7d01797a554bdfca1f5dea12"
+    },
+    "workbalance-ai-frontend-1": {
+      "id": "4b7b387a815f66314e1c8af1a52cd4acd9353604d77fff5797aaa8b3d90c60d7",
+      "status": "exited",
+      "image": "sha256:3f1398f0b2edd9a308c1651b20a2dd11f6c030d59211e4cfb69c303cb38e843f"
+    }
+  },
+  "existing_postgres_volume_preserved": true,
+  "evidence_volume_not_created": true,
+  "ports_8000_8080_available": true,
+  "application_services_started": false,
+  "application_migrations_executed": false,
+  "main_and_midterm": "bc34ab416e96f03b49edbd14c30f31671d9561a9",
+  "limitations": [
+    "No connected application health or browser tests before startup authorization",
+    "Local arm64 images only; no vulnerability scan",
+    "Existing application revision 4977dcf39129; five migrations pending",
+    "Evidence provisioning and release authorization pending"
+  ]
+}

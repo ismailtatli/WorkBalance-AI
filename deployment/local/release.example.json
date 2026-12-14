@@ -1,0 +1,15 @@
+{
+  "migration_authorized": false,
+  "startup_authorized": false,
+  "evidence_inventory_approved": false,
+  "code_revision": "REPLACE_WITH_VERIFIED_BUILD_REVISION",
+  "backend_image": "REPLACE_WITH_PINNED_BACKEND_IMAGE_ID",
+  "frontend_image": "REPLACE_WITH_PINNED_FRONTEND_IMAGE_ID",
+  "database": "workbalance",
+  "username": "workbalance",
+  "database_host": "workbalance-ai-db-1",
+  "database_port": 5432,
+  "postgres_system_id": "7706900682057609250",
+  "alembic_revision": "e64a1b7c903d",
+  "verified_backup_sha256": "REPLACE_WITH_APPROVED_FRESH_CHECKPOINT_HASH"
+}

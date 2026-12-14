@@ -1,0 +1,76 @@
+# Standalone local deployment. Do not combine with the legacy auto-migrating Compose file.
+name: workbalance-final
+services:
+  backend:
+    image: ${WORKBALANCE_BACKEND_IMAGE:?Pinned staged backend image ID required}
+    pull_policy: never
+    command: ["python", "/run/staging/launch.py"]
+    user: "0:0"
+    read_only: true
+    init: true
+    restart: "no"
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      WORKBALANCE_CODE_REVISION: ${WORKBALANCE_CODE_REVISION:?Build revision required}
+      WORKBALANCE_BACKEND_IMAGE: ${WORKBALANCE_BACKEND_IMAGE}
+      WORKBALANCE_FRONTEND_IMAGE: ${WORKBALANCE_FRONTEND_IMAGE:?Pinned staged frontend image ID required}
+      WORKBALANCE_DATABASE_SECRET: /run/secrets/database_url
+      WORKBALANCE_RELEASE_FILE: /run/approval/release.json
+      EVIDENCE_STORAGE_DIR: /var/lib/workbalance/evidence/objects
+      COOKIE_SECURE: "false"
+      ALLOWED_ORIGINS: http://127.0.0.1:8080,http://localhost:8080
+    secrets: [database_url]
+    volumes:
+      - type: bind
+        source: ${WORKBALANCE_RELEASE_FILE:?Release file path required}
+        target: /run/approval/release.json
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./launch.py
+        target: /run/staging/launch.py
+        read_only: true
+        bind: {create_host_path: false}
+      - type: volume
+        source: evidence
+        target: /var/lib/workbalance/evidence
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=64m,mode=1777"]
+    ports: ["127.0.0.1:8000:8000"]
+    networks: [web, application_database]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+  frontend:
+    image: ${WORKBALANCE_FRONTEND_IMAGE:?Pinned staged frontend image ID required}
+    pull_policy: never
+    restart: "no"
+    volumes:
+      - type: bind
+        source: ${WORKBALANCE_RELEASE_FILE:?Release file path required}
+        target: /run/approval/release.json
+        read_only: true
+        bind: {create_host_path: false}
+    ports: ["127.0.0.1:8080:80"]
+    networks: [web]
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+networks:
+  web: {internal: true}
+  application_database:
+    external: true
+    name: workbalance-ai_default
+volumes:
+  evidence:
+    external: true
+    name: ${WORKBALANCE_EVIDENCE_VOLUME:?Previously inventoried private volume required}
+secrets:
+  database_url:
+    file: ${WORKBALANCE_DATABASE_SECRET_FILE:?Protected DSN file required}
