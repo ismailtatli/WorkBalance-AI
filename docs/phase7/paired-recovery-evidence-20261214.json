@@ -1,0 +1,163 @@
+{
+  "phase": "7.2R",
+  "date_istanbul": "2026-12-14",
+  "status": "PASS",
+  "base_commit": "e50c3c632ed89c15a73e7df0cd51278c3341e72b",
+  "migration": "e64a1b7c903d",
+  "backup_id": "d2cd15ec-59ee-4cf9-92ef-f28301800f3e",
+  "backup_path": "/Users/ismailtatli/WorkBalance-AI-Backups/paired-recovery-20261214-d2cd15ec",
+  "source": {
+    "container_id": "258469ebaa391556fac30929e793ebeb4eed87dceee6a9765ccc28f4c9f9fc9e",
+    "database": "workbalance_pair_source_test",
+    "system_id": "7719084683317727268"
+  },
+  "destination": {
+    "container_id": "aee365756c8af543809d2dc3e2aeb3a27ca7b4a4077179f0530f9495d4aff22f",
+    "database": "workbalance_pair_restore_test",
+    "system_id": "7719084683558486052"
+  },
+  "isolation": {
+    "network": "none",
+    "published_ports": 0,
+    "persistent_volumes": 0,
+    "pgdata": "tmpfs",
+    "source_other_clients_before_and_after_backup": 0
+  },
+  "archive_sha256": {
+    "database.dump": "2714ea210d030f90ceb8c40898844556a4365221eb7db8a59819b0e9fe67dba6",
+    "objects.tar": "4284322e4dcaba974f7b3ebe7f74c53d52a502816e738da4a6facf608826b24e",
+    "manifest.json": "68defd2721f892b887a30e83200833883edcd3fad2fb6f83ba6c5c1664f0e93b",
+    "pair.json": "05150f03ed704fee9037d6acfb172a9fdf336bcc496a30a01b7a59f9afcf0e83"
+  },
+  "comparison": {
+    "tables_equal": 34,
+    "sequence_states_equal": 24,
+    "constraints_equivalent": 141,
+    "trigger_definitions_equal": 14,
+    "frozen_reports_replayed": 3,
+    "attachments_restored": 3,
+    "file_owner_uid_in_runtime": 0,
+    "directory_mode": "0700",
+    "file_mode": "0600"
+  },
+  "counts_at_backup": {
+    "users": 26,
+    "service_requests": 28,
+    "work_orders": 17,
+    "bookings": 17,
+    "service_visits": 17,
+    "visit_attachments": 3,
+    "audit_events": 36,
+    "service_events": 76,
+    "report_snapshots": 3
+  },
+  "files": [
+    {
+      "type": "image/jpeg",
+      "bytes": 633,
+      "sha256": "9b86ed3acb7b400dbd420f473086cd1e7e67443dd6aa9defe74479353b0dfadc"
+    },
+    {
+      "type": "image/png",
+      "bytes": 80,
+      "sha256": "de7c62cb63ea634e445216b830c5567ef69958df3e0672d926300d2979fb436d"
+    },
+    {
+      "type": "application/pdf",
+      "bytes": 431,
+      "sha256": "5165d4ffb5016a3a4628b22aa61abd28facff32aa4b6aaa748d2e039943ee84c"
+    }
+  ],
+  "negative_checks": {
+    "passed": 8,
+    "failed": 0,
+    "cases": [
+      {
+        "case": "missing",
+        "exit": 1,
+        "detected": [
+          "OBJECT_MISSING:2"
+        ]
+      },
+      {
+        "case": "corrupt",
+        "exit": 1,
+        "detected": [
+          "OBJECT_HASH_MISMATCH:2"
+        ]
+      },
+      {
+        "case": "swapped",
+        "exit": 1,
+        "detected": [
+          "OBJECT_SIZE_MISMATCH:2",
+          "OBJECT_HASH_MISMATCH:2"
+        ]
+      },
+      {
+        "case": "orphan",
+        "exit": 1,
+        "detected": [
+          "UNREFERENCED_OBJECTS_RECONCILE_WITHOUT_DELETION"
+        ]
+      },
+      {
+        "case": "symlink",
+        "exit": 1,
+        "detected": [
+          "OBJECT_UNREADABLE:2"
+        ]
+      },
+      {
+        "case": "mismatched-pair",
+        "exit": 1,
+        "detected": [
+          "PAIR_MISMATCH:files"
+        ]
+      },
+      {
+        "case": "wrong-system-id",
+        "exit": 1,
+        "detected": [
+          "PostgreSQL identity mismatch; refusing verification."
+        ]
+      },
+      {
+        "case": "forbidden-endpoint",
+        "exit": 1,
+        "detected": [
+          "Refusing endpoint: use the independently verified networkless drill database."
+        ]
+      }
+    ]
+  },
+  "api_checks": {
+    "audit_rows_appended": 7,
+    "authorization_denials": 15,
+    "authorized_downloads": 6,
+    "frozen_report_read": 1,
+    "immutable_write_guards": 4,
+    "original_business_rows_preserved": 380,
+    "original_business_tables_preserved": 31,
+    "status": "PASS",
+    "unreadable_downloads_503": 8
+  },
+  "foreign_key_checks": {
+    "status": "PASS",
+    "read_only": true,
+    "foreign_keys": 50,
+    "orphans": 0
+  },
+  "unit_tests": {
+    "passed": 14,
+    "failed": 0,
+    "seconds": 0.13
+  },
+  "old_midterm_backup_sha256_unchanged": "492118ec42df74e744bca830e64dcd32d23a29cef744502abd520e864aa3c048",
+  "limitations": [
+    "Synthetic isolated recovery only; no live cutover or application database operations.",
+    "No production RPO/RTO, PITR/WAL, off-host retention or encryption claim.",
+    "Original PostgreSQL ownership/ACL roles not restored; destination operator owns restored schema.",
+    "Checksums detect corruption/mispairing, not malicious replacement of both archive and checksum sidecar."
+  ]
+}
