@@ -1,0 +1,181 @@
+{
+  "status": "ROLLOUT_PASS",
+  "timestamp": "2026-12-14T18:37:09.652110+03:00",
+  "git_head": "f64d4d1ea1842878f1da7d2c75280947e45fda84",
+  "git_clean": true,
+  "running_frontend": {
+    "tag": "workbalance-ai-frontend:stage-f64d4d1",
+    "image": "sha256:554368c38f1fee4ac0da03d84658cf761999d4e2a3c15044e10e749449e8db33",
+    "container": "c609160cd5a6b8b9d0e4d2aec292368dc426aae6c6d9d788389e067274719863",
+    "started_at": "2026-12-14T15:36:47.523321542Z",
+    "health": "healthy"
+  },
+  "rollback_frontend": {
+    "tag": "workbalance-ai-frontend:stage-96e286b",
+    "image": "sha256:86f0e02d7e3220d0ed38eec9b94ad4cb34c68a056c73e984362bcfff5919a4ee",
+    "available": true
+  },
+  "backend_and_postgres_unchanged": {
+    "workbalance-final-backend-1": {
+      "id": "37957c72e20e83be7577413fd55f12c564ea05b439dfc466b561627ff6cfe166",
+      "image": "sha256:0e16ea7514c7a3712efc4e6041673a5979aa30f325be0a4c7c4ba598e901e28e",
+      "started_at": "2026-12-14T14:23:22.36610717Z",
+      "restart_count": 0
+    },
+    "workbalance-ai-db-1": {
+      "id": "d962a859bc16578e98f851111a9a673ad1b2b86ff4f27d7b4a5c2e767e0970b4",
+      "image": "sha256:0cefaabd882e42bcb2a2f3dc56d3ce4770560ba62fd7f197f1a2e008fd5731ab",
+      "started_at": "2026-12-14T09:44:18.075768462Z",
+      "restart_count": 0
+    }
+  },
+  "backend_restarts": 0,
+  "checks": [
+    {
+      "url": "http://127.0.0.1:8080/",
+      "status": 200,
+      "canonical_nosniff": true
+    },
+    {
+      "url": "http://127.0.0.1:8080/api/health",
+      "status": 200,
+      "canonical_nosniff": true
+    },
+    {
+      "url": "http://127.0.0.1:8000/api/health",
+      "status": 200,
+      "canonical_nosniff": true
+    },
+    {
+      "url": "http://127.0.0.1:8080/api/auth/me",
+      "status": 401,
+      "canonical_nosniff": true
+    },
+    {
+      "url": "http://127.0.0.1:8080/api/requests",
+      "status": 401,
+      "canonical_nosniff": true
+    },
+    {
+      "url": "http://127.0.0.1:8080/api/visits/1/attachments/1/download",
+      "status": 401,
+      "canonical_nosniff": true
+    }
+  ],
+  "live_asset_files_verified": 3,
+  "live_ui": {
+    "status": "PASS",
+    "checks": 86,
+    "scenarios": [
+      "desktop:login",
+      "desktop:ADMINISTRATOR:Genel bakış",
+      "desktop:ADMINISTRATOR:Servis talepleri",
+      "desktop:ADMINISTRATOR:Makineler",
+      "desktop:ADMINISTRATOR:İş emirleri",
+      "desktop:ADMINISTRATOR:Akıllı atama",
+      "desktop:ADMINISTRATOR:Rezervasyon sonuçları",
+      "desktop:ADMINISTRATOR:Planlama istisnaları",
+      "desktop:ADMINISTRATOR:Beceriler ve sertifikalar",
+      "desktop:ADMINISTRATOR:Uygunluk",
+      "desktop:ADMINISTRATOR:Ziyaret doğrulama",
+      "desktop:ADMINISTRATOR:visit-evidence",
+      "desktop:ADMINISTRATOR:Teknisyen analizi",
+      "desktop:ADMINISTRATOR:metric-details",
+      "desktop:ADMINISTRATOR:Yönetim",
+      "desktop:ADMINISTRATOR:Kullanıcı yönetimi",
+      "desktop:ADMINISTRATOR:user-form",
+      "desktop:ADMINISTRATOR:Rapor erişimi",
+      "desktop:SERVICE_MANAGER:Genel bakış",
+      "desktop:SERVICE_MANAGER:Servis talepleri",
+      "desktop:SERVICE_MANAGER:Makineler",
+      "desktop:SERVICE_MANAGER:İş emirleri",
+      "desktop:SERVICE_MANAGER:Akıllı atama",
+      "desktop:SERVICE_MANAGER:Rezervasyon sonuçları",
+      "desktop:SERVICE_MANAGER:Planlama istisnaları",
+      "desktop:SERVICE_MANAGER:Beceriler ve sertifikalar",
+      "desktop:SERVICE_MANAGER:Uygunluk",
+      "desktop:SERVICE_MANAGER:Ziyaret doğrulama",
+      "desktop:SERVICE_MANAGER:visit-evidence",
+      "desktop:SERVICE_MANAGER:Teknisyen analizi",
+      "desktop:SERVICE_MANAGER:metric-details",
+      "desktop:CUSTOMER:Genel bakış",
+      "desktop:CUSTOMER:Servis talepleri",
+      "desktop:CUSTOMER:request-form",
+      "desktop:CUSTOMER:request-detail",
+      "desktop:CUSTOMER:Makinelerim",
+      "desktop:CUSTOMER:İş emirleri",
+      "desktop:TECHNICIAN:Takvimim",
+      "desktop:TECHNICIAN:visit-evidence",
+      "desktop:TECHNICIAN:Becerilerim",
+      "desktop:TECHNICIAN:Uygunluğum",
+      "desktop:TECHNICIAN:Analizlerim",
+      "desktop:TECHNICIAN:metric-details",
+      "mobile:login",
+      "mobile:ADMINISTRATOR:Genel bakış",
+      "mobile:ADMINISTRATOR:Servis talepleri",
+      "mobile:ADMINISTRATOR:Makineler",
+      "mobile:ADMINISTRATOR:İş emirleri",
+      "mobile:ADMINISTRATOR:Akıllı atama",
+      "mobile:ADMINISTRATOR:Rezervasyon sonuçları",
+      "mobile:ADMINISTRATOR:Planlama istisnaları",
+      "mobile:ADMINISTRATOR:Beceriler ve sertifikalar",
+      "mobile:ADMINISTRATOR:Uygunluk",
+      "mobile:ADMINISTRATOR:Ziyaret doğrulama",
+      "mobile:ADMINISTRATOR:visit-evidence",
+      "mobile:ADMINISTRATOR:Teknisyen analizi",
+      "mobile:ADMINISTRATOR:metric-details",
+      "mobile:ADMINISTRATOR:Yönetim",
+      "mobile:ADMINISTRATOR:Kullanıcı yönetimi",
+      "mobile:ADMINISTRATOR:user-form",
+      "mobile:ADMINISTRATOR:Rapor erişimi",
+      "mobile:SERVICE_MANAGER:Genel bakış",
+      "mobile:SERVICE_MANAGER:Servis talepleri",
+      "mobile:SERVICE_MANAGER:Makineler",
+      "mobile:SERVICE_MANAGER:İş emirleri",
+      "mobile:SERVICE_MANAGER:Akıllı atama",
+      "mobile:SERVICE_MANAGER:Rezervasyon sonuçları",
+      "mobile:SERVICE_MANAGER:Planlama istisnaları",
+      "mobile:SERVICE_MANAGER:Beceriler ve sertifikalar",
+      "mobile:SERVICE_MANAGER:Uygunluk",
+      "mobile:SERVICE_MANAGER:Ziyaret doğrulama",
+      "mobile:SERVICE_MANAGER:visit-evidence",
+      "mobile:SERVICE_MANAGER:Teknisyen analizi",
+      "mobile:SERVICE_MANAGER:metric-details",
+      "mobile:CUSTOMER:Genel bakış",
+      "mobile:CUSTOMER:Servis talepleri",
+      "mobile:CUSTOMER:request-form",
+      "mobile:CUSTOMER:request-detail",
+      "mobile:CUSTOMER:Makinelerim",
+      "mobile:CUSTOMER:İş emirleri",
+      "mobile:TECHNICIAN:Takvimim",
+      "mobile:TECHNICIAN:visit-evidence",
+      "mobile:TECHNICIAN:Becerilerim",
+      "mobile:TECHNICIAN:Uygunluğum",
+      "mobile:TECHNICIAN:Analizlerim",
+      "mobile:TECHNICIAN:metric-details"
+    ],
+    "database_connections": 0,
+    "write_requests": 0,
+    "retained_successful_visual_checks": 0,
+    "browser": "installed Chromium",
+    "api": "live production assets; all API requests intercepted with synthetic read fixtures; no real sessions/business writes"
+  },
+  "record_preservation": {
+    "tables": 34,
+    "rows": 558,
+    "sequences": 24,
+    "sessions": 21,
+    "audit_events": 106,
+    "private_objects": 0,
+    "all_hashes_and_metadata_identical": true
+  },
+  "database_writes": 0,
+  "migrations_seeders_volume_modifications": false,
+  "actual_login_and_authenticated_downloads_submitted": false,
+  "remaining_critical_blockers": [],
+  "scope_limitations": [
+    "Chromium desktop/mobile; no full regression",
+    "Four-role views use intercepted synthetic GET responses on live assets; no real session/business writes",
+    "Loopback-only HTTP, not externally published"
+  ]
+}

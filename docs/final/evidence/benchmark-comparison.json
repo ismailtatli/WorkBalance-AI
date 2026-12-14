@@ -1,0 +1,102 @@
+{
+  "pass": true,
+  "rows": 36,
+  "hard_constraint_violations": 0,
+  "baseline_sha256": "783fc12531f894b9e1a19249546a41c423cc39be6e2cef404409f8107829de79",
+  "compared_fields": [
+    "hard_constraint_violations",
+    "assigned_count",
+    "priority_weighted_coverage",
+    "window_feasible_count",
+    "window_feasibility_denominator"
+  ],
+  "differences": [],
+  "repeatability": {
+    "scarce_specialist/B1_FIRST_FEASIBLE": true,
+    "scarce_specialist/B2_NEAREST_ELIGIBLE": true,
+    "scarce_specialist/B3_EARLIEST_FEASIBLE": true,
+    "scarce_specialist/B4_CP_SAT": true,
+    "travel_and_window/B1_FIRST_FEASIBLE": true,
+    "travel_and_window/B2_NEAREST_ELIGIBLE": true,
+    "travel_and_window/B3_EARLIEST_FEASIBLE": true,
+    "travel_and_window/B4_CP_SAT": true,
+    "no_valid_certificates/B1_FIRST_FEASIBLE": true,
+    "no_valid_certificates/B2_NEAREST_ELIGIBLE": true,
+    "no_valid_certificates/B3_EARLIEST_FEASIBLE": true,
+    "no_valid_certificates/B4_CP_SAT": true
+  },
+  "coverage": [
+    {
+      "scenario": "scarce_specialist",
+      "method": "B1_FIRST_FEASIBLE",
+      "assigned": 1,
+      "weighted": 7
+    },
+    {
+      "scenario": "scarce_specialist",
+      "method": "B2_NEAREST_ELIGIBLE",
+      "assigned": 2,
+      "weighted": 10
+    },
+    {
+      "scenario": "scarce_specialist",
+      "method": "B3_EARLIEST_FEASIBLE",
+      "assigned": 1,
+      "weighted": 7
+    },
+    {
+      "scenario": "scarce_specialist",
+      "method": "B4_CP_SAT",
+      "assigned": 2,
+      "weighted": 10
+    },
+    {
+      "scenario": "travel_and_window",
+      "method": "B1_FIRST_FEASIBLE",
+      "assigned": 2,
+      "weighted": 22
+    },
+    {
+      "scenario": "travel_and_window",
+      "method": "B2_NEAREST_ELIGIBLE",
+      "assigned": 2,
+      "weighted": 22
+    },
+    {
+      "scenario": "travel_and_window",
+      "method": "B3_EARLIEST_FEASIBLE",
+      "assigned": 2,
+      "weighted": 22
+    },
+    {
+      "scenario": "travel_and_window",
+      "method": "B4_CP_SAT",
+      "assigned": 2,
+      "weighted": 22
+    },
+    {
+      "scenario": "no_valid_certificates",
+      "method": "B1_FIRST_FEASIBLE",
+      "assigned": 0,
+      "weighted": 0
+    },
+    {
+      "scenario": "no_valid_certificates",
+      "method": "B2_NEAREST_ELIGIBLE",
+      "assigned": 0,
+      "weighted": 0
+    },
+    {
+      "scenario": "no_valid_certificates",
+      "method": "B3_EARLIEST_FEASIBLE",
+      "assigned": 0,
+      "weighted": 0
+    },
+    {
+      "scenario": "no_valid_certificates",
+      "method": "B4_CP_SAT",
+      "assigned": 0,
+      "weighted": 0
+    }
+  ]
+}

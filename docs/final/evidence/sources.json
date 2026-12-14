@@ -1,0 +1,135 @@
+{
+  "repository": "/Users/ismailtatli/WorkBalance-AI",
+  "source_head": "f64d4d1ea1842878f1da7d2c75280947e45fda84",
+  "prepared_on": "2026-12-14 Europe/Istanbul",
+  "method": "read existing files only; no tests, DB connections, migrations or deployment",
+  "sources": [
+    {
+      "path": "/tmp/workbalance-phase72.XbI05p/backend.xml",
+      "kind": "raw source; not copied",
+      "bytes": 8462945,
+      "sha256": "2c8e93651dba3c6dfccb82af7e21947c4111c04f8115c7999a3f33f0ece7fc10"
+    },
+    {
+      "path": "/tmp/workbalance-phase72.XbI05p/backend-failed.xml",
+      "kind": "raw source; not copied",
+      "bytes": 370,
+      "sha256": "8407a07bb8a39d3034d972ee1e486a8339a8deecea6e9633c72b3a20fe01dc40"
+    },
+    {
+      "path": "/tmp/workbalance-phase72.XbI05p/e2e.json",
+      "kind": "raw source; not copied",
+      "bytes": 62697,
+      "sha256": "86d7ac0b29bde102585d71ffe6c015cb354cd51138d219320a51844af26533e1"
+    },
+    {
+      "path": "/tmp/workbalance-phase72.XbI05p/e2e-failed.json",
+      "kind": "raw source; not copied",
+      "bytes": 10658,
+      "sha256": "0853f5aad206a00b6b8fa2ad2667460a9db23a5d87f909adb337dada0729a383"
+    },
+    {
+      "path": "/tmp/workbalance-phase72.XbI05p/csp-before.json",
+      "kind": "raw source; not copied",
+      "bytes": 15685,
+      "sha256": "531d6e197ef1480f2bf64bbc2df635fddd361789b1e6149221ac875aac9bf76f"
+    },
+    {
+      "path": "/tmp/workbalance-phase72.XbI05p/benchmark-comparison.json",
+      "kind": "existing comparison",
+      "bytes": 2574,
+      "sha256": "c1442ad290ff21a92781cc1617efffdad13399c7887c31a04fb7c8deaa0b29e1"
+    },
+    {
+      "path": "/Users/ismailtatli/WorkBalance-AI-Deployment-Staging/frontend-f64d4d1-l6ra2uny/ROLLOUT-PASS.json",
+      "kind": "private rollout source; selected non-secret fields only",
+      "bytes": 8327,
+      "sha256": "05813c9574687188d5b44dfe6742f0b3eedae3ef537251f798b9b3947a04b03d"
+    },
+    {
+      "path": "/Users/ismailtatli/Desktop/220303044_IsmailTatli_WorkBalanceAI.pdf",
+      "kind": "academic source; 41 PDF pages; evidence cutoff 2026-11-12",
+      "bytes": 1616657,
+      "sha256": "6db9ddc684721414423ff6d596da37f326583013958242a40f5acb7045132cfb"
+    },
+    {
+      "path": "/Users/ismailtatli/WorkBalance-AI-Backups/pre-migration-20261214-163843-4mi0rz8i/final-migration-verification.json",
+      "kind": "private migration proof; not copied",
+      "bytes": 10511,
+      "sha256": "496f7c5b588bb06b459862c47a68fb6defda5bd617902fd99dbffd8009a35395"
+    },
+    {
+      "path": "/Users/ismailtatli/WorkBalance-AI/docs/phase7/deployment-staging-evidence-20261214.json",
+      "kind": "tracked prior evidence",
+      "bytes": 4860,
+      "sha256": "6c88d94b25678bbbfbbf9d87d0d12426c507507e508f6665d37ee94e4fa6e468"
+    },
+    {
+      "path": "/Users/ismailtatli/WorkBalance-AI/docs/phase7/deployment-staging.md",
+      "kind": "tracked prior evidence",
+      "bytes": 9357,
+      "sha256": "dae8e00015490586263a1c237a2177d3e1191364f59ad6c8075c463aba9fa3ad"
+    },
+    {
+      "path": "/Users/ismailtatli/WorkBalance-AI/docs/phase7/final-system-acceptance.md",
+      "kind": "tracked prior evidence",
+      "bytes": 10027,
+      "sha256": "83a2628cd5e6578ae7f19207fa7a628c79b84dd4aefd5ac925cb535af37c1624"
+    },
+    {
+      "path": "/Users/ismailtatli/WorkBalance-AI/docs/phase7/isolated-migration-rehearsal-evidence-20261214.json",
+      "kind": "tracked prior evidence",
+      "bytes": 9242,
+      "sha256": "5bb1062e0471a911aeb986d6a3d02a3574569c0668f08d494c92c29c7af9c453"
+    },
+    {
+      "path": "/Users/ismailtatli/WorkBalance-AI/docs/phase7/isolated-migration-rehearsal.md",
+      "kind": "tracked prior evidence",
+      "bytes": 11676,
+      "sha256": "15a19d2620febd52d97216e0e25edeb023ffb4379c9905b17bc35b80a6ed7d70"
+    },
+    {
+      "path": "/Users/ismailtatli/WorkBalance-AI/docs/phase7/local-startup-acceptance.md",
+      "kind": "tracked prior evidence",
+      "bytes": 4780,
+      "sha256": "5dcaf7303310dd9d8e549af028ab6bad4bcd0599196c7dbe60ccbd0466df1da1"
+    },
+    {
+      "path": "/Users/ismailtatli/WorkBalance-AI/docs/phase7/paired-recovery-acceptance.md",
+      "kind": "tracked prior evidence",
+      "bytes": 10739,
+      "sha256": "88d3727e8cc0671e7e0dd3fbd1bd8223f33165198efc034023f3ab2b813c9ded"
+    },
+    {
+      "path": "/Users/ismailtatli/WorkBalance-AI/docs/phase7/paired-recovery-evidence-20261214.json",
+      "kind": "tracked prior evidence",
+      "bytes": 4594,
+      "sha256": "02325c0545b4092c617daf1f8f1b14d3b42c7fd5b3b6f019eba81ff4b6567db7"
+    },
+    {
+      "path": "/Users/ismailtatli/WorkBalance-AI/docs/phase7/professional-ui.md",
+      "kind": "tracked prior evidence",
+      "bytes": 5089,
+      "sha256": "765028ace1de1cd72fadd17aac088d766912faa21d4ff84e6c5a8545c6a4898c"
+    },
+    {
+      "path": "/Users/ismailtatli/WorkBalance-AI/docs/phase7/startup-acceptance-completed.md",
+      "kind": "tracked prior evidence",
+      "bytes": 6305,
+      "sha256": "2bee0521244908ff51d7a1a398fe4634045edb886b17bc35455c87264d6b6724"
+    },
+    {
+      "path": "/Users/ismailtatli/WorkBalance-AI/docs/phase7/turkish-localization.md",
+      "kind": "tracked prior evidence",
+      "bytes": 4846,
+      "sha256": "73d6912a46062b1c0bf2a5da387deffe6e0722f4c60bd9b6b0862a459fba4470"
+    },
+    {
+      "path": "/Users/ismailtatli/WorkBalance-AI/docs/benchmarks/benchmark-results.json",
+      "kind": "preserved baseline",
+      "bytes": 44466,
+      "sha256": "783fc12531f894b9e1a19249546a41c423cc39be6e2cef404409f8107829de79"
+    }
+  ],
+  "excluded": "credentials, env/release secret files, raw database records/dumps, captured test stdout and browser traces"
+}
