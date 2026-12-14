@@ -129,6 +129,8 @@ async function service(
   await dialog
     .getByRole("button", { name: "Tesise vardım", exact: true })
     .click();
+  // Wait for the arrival transaction before capturing the evidence version.
+  await expect(dialog.getByText("Tesiste", { exact: true }).first()).toBeVisible();
   await attachEvidence(page, dialog);
   await dialog
     .getByLabel("Servis notları")

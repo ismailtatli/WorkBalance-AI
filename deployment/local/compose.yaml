@@ -49,6 +49,11 @@ services:
     restart: "no"
     volumes:
       - type: bind
+        source: ../../frontend/nginx.conf
+        target: /etc/nginx/conf.d/default.conf
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
         source: ${WORKBALANCE_RELEASE_FILE:?Release file path required}
         target: /run/approval/release.json
         read_only: true
