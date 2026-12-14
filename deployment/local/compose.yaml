@@ -54,7 +54,9 @@ services:
         read_only: true
         bind: {create_host_path: false}
     ports: ["127.0.0.1:8080:80"]
-    networks: [web]
+    # Docker needs a non-internal network for the loopback published HTTP port.
+    # Keep frontend off the application database network.
+    networks: [web, edge]
     depends_on:
       backend: {condition: service_healthy}
     healthcheck:
@@ -64,6 +66,7 @@ services:
       retries: 12
 networks:
   web: {internal: true}
+  edge: {driver: bridge}
   application_database:
     external: true
     name: workbalance-ai_default
