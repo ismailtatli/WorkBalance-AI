@@ -1,0 +1,582 @@
+{
+  "title": "WorkBalance AI — Final rapor ekran görüntüleri",
+  "quality": "PASS",
+  "screenshotCount": 20,
+  "sourceCommit": "45b687531bb0a5535e4b9730560cc4b2844113b0",
+  "captureDateIstanbul": "2026-12-15",
+  "viewportCssPixels": [
+    1600,
+    1000
+  ],
+  "pngPixels": [
+    3200,
+    2000
+  ],
+  "deviceScaleFactor": 2,
+  "zoom": 1,
+  "browser": "Playwright Chromium",
+  "locale": "tr-TR",
+  "timezone": "Europe/Istanbul",
+  "nativeFormControlLanguage": "Chromium LangAttributeAwareFormControlUI; --lang=tr; --accept-lang=tr-TR,tr",
+  "application": "Gerçek React/Vite ve FastAPI; kaynak kodu değişmedi; backend kaynağı salt okunur bağlandı; mevcut stage-9c33bc8 runtime görüntüsü kullanıldı.",
+  "isolation": {
+    "database": "workbalance_report_test",
+    "user": "report_owner",
+    "system_id": "7719463626876772387",
+    "postgres": "PostgreSQL 16.15 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+    "container": "workbalance-report-db-11ba1849",
+    "container_id": "666607aa77e4c84386e4b89e94411f56b82448b22caeff8d246a431f3fab1c46",
+    "storage": "tmpfs; no persistent Docker volume",
+    "ports": "127.0.0.1:15474 postgres; 127.0.0.1:8008 isolated backend",
+    "schemaSource": "Önceden doğrulanmış ISOLATED-TEST-ONLY.dump arşivinden yalnızca şema ve alembic_version verisi yeni hedefe geri yüklendi. İş kayıtları arşivden aktarılmadı. Alembic migration çalıştırılmadı.",
+    "schemaSourceSha256": "80e7d7f3fe31c69c8cac070b48cedd88c1c2d9bb639041a1a06ddd39266e7000",
+    "frontend": "http://127.0.0.1:5178",
+    "api": "http://127.0.0.1:8008",
+    "fixtures": "Yalnızca yeni geçici veritabanında deterministik, Türkçe sentetik kayıtlar. Kurum, tesis, kişiler ve servis kayıtları kurgusaldır. Ekim analiz geçmişi açıkça sentetik test kanıtıdır.",
+    "workflowTiming": "İzole gösterimde ziyaret geçişleri sentetik 16 Aralık randevuları için 15 Aralık tarihinde çalıştırıldı; gerçek saha faaliyeti değildir."
+  },
+  "authenticity": {
+    "mockedRequests": false,
+    "fabricatedSolverResults": false,
+    "imageComposites": false,
+    "domOrCssRewriting": false,
+    "imageResizingOrRetouching": false,
+    "method": "Uygulamanın gerçek ekranları; normal filtreleme ve kaydırma; viewport PNG yakalama. CP-SAT gerçek arayüz işlemiyle çalıştırıldı; saklanan API sonucu ve snapshot SHA-256 yeniden doğrulandı."
+  },
+  "actualApiVerification": {
+    "status": "PASS",
+    "runId": 3,
+    "solverStatus": "OPTIMAL",
+    "stageStatuses": [
+      "OPTIMAL",
+      "OPTIMAL",
+      "OPTIMAL"
+    ],
+    "inputHash": "bccb2d6fb6b77a656cdb97e841df868158be07caf164433b6c9b85e449a4eeb2",
+    "selected": [
+      {
+        "workOrderId": 7,
+        "technicianId": 4,
+        "startsAt": "2026-12-16T07:00:00+00:00",
+        "endsAt": "2026-12-16T08:00:00+00:00",
+        "cost": 85
+      },
+      {
+        "workOrderId": 8,
+        "technicianId": 3,
+        "startsAt": "2026-12-16T07:00:00+00:00",
+        "endsAt": "2026-12-16T08:00:00+00:00",
+        "cost": 65
+      }
+    ],
+    "comparison": {
+      "B1_FIRST_FEASIBLE": {
+        "assigned_count": 1,
+        "priority_weighted_coverage": 7,
+        "estimated_travel_workload_cost": 65
+      },
+      "B2_NEAREST_ELIGIBLE": {
+        "assigned_count": 2,
+        "priority_weighted_coverage": 10,
+        "estimated_travel_workload_cost": 150
+      },
+      "B3_EARLIEST_FEASIBLE": {
+        "assigned_count": 1,
+        "priority_weighted_coverage": 7,
+        "estimated_travel_workload_cost": 65
+      },
+      "B4_CP_SAT": {
+        "assigned_count": 2,
+        "priority_weighted_coverage": 10,
+        "estimated_travel_workload_cost": 150,
+        "solver_status": "OPTIMAL",
+        "stage_statuses": [
+          "OPTIMAL",
+          "OPTIMAL",
+          "OPTIMAL"
+        ],
+        "global_lexicographic_optimum": true,
+        "fallback_used": false
+      }
+    },
+    "verifiedVisit": 8,
+    "verifiedWorkOrderStatus": "CLOSED",
+    "submittedVisit": 9,
+    "download": {
+      "status": 200,
+      "sha256": "5f47ca8388503f1afaaab57ba59821868263d00ee63a57d14467c29f5fe4c026"
+    },
+    "reportMetrics": [
+      {
+        "key": "verified_visits",
+        "value": 6,
+        "numerator": 6,
+        "denominator": 1
+      },
+      {
+        "key": "resolution_rate",
+        "value": 66.67,
+        "numerator": 4,
+        "denominator": 6
+      },
+      {
+        "key": "appointment_adherence",
+        "value": 80,
+        "numerator": 4,
+        "denominator": 5
+      },
+      {
+        "key": "documentation",
+        "value": 100,
+        "numerator": 6,
+        "denominator": 6
+      },
+      {
+        "key": "procedure_compliance",
+        "value": 83.33,
+        "numerator": 10,
+        "denominator": 12
+      },
+      {
+        "key": "customer_feedback",
+        "value": 4.33,
+        "numerator": 13,
+        "denominator": 3
+      }
+    ],
+    "checkedAt": "2026-12-15T10:09:50.929Z"
+  },
+  "safetyVerification": {
+    "isolatedIdentityReverified": true,
+    "schemaRevision": "e64a1b7c903d",
+    "snapshotHashRecomputed": true,
+    "temporaryFrontendStopped": true,
+    "temporaryBackendStopped": true,
+    "temporaryDatabaseStopped": true,
+    "existingServicesUnchanged": [
+      {
+        "name": "/workbalance-final-frontend-1",
+        "id": "c609160cd5a6b8b9d0e4d2aec292368dc426aae6c6d9d788389e067274719863",
+        "unchanged": true
+      },
+      {
+        "name": "/workbalance-final-backend-1",
+        "id": "37957c72e20e83be7577413fd55f12c564ea05b439dfc466b561627ff6cfe166",
+        "unchanged": true
+      },
+      {
+        "name": "/workbalance-ai-db-1",
+        "id": "d962a859bc16578e98f851111a9a673ad1b2b86ff4f27d7b4a5c2e767e0970b4",
+        "unchanged": true
+      },
+      {
+        "name": "/workbalance-ai-test-db-1",
+        "id": "ebc40964d8a6852f5ca6fa01c64c4025d52c713cd35c0d3139e13263c7570d2b",
+        "unchanged": true
+      },
+      {
+        "name": "/workbalance-ai-benchmark-db-1",
+        "id": "dc193e51447973a326d8c88f9ec99f19af92c900321ec1878ff0220aff6a2c39",
+        "unchanged": true
+      },
+      {
+        "name": "/workbalance-phase62-ui-preview-db",
+        "id": "0b916c5f005755491e8fa019905a3ce22c29ca77ab761d3bac7e405499dfd7b1",
+        "unchanged": true
+      }
+    ],
+    "noPersistentDockerVolumesCreatedOrModified": true
+  },
+  "inspection": {
+    "method": "Teslim edilen her PNG doğrudan görüntülenerek metin keskinliği, dolu içerik, hizalama, kontrol ve diyalog sınırları ayrı ayrı incelendi. Yükleme durumları ve eksik kadrajlar reddedildi/yeniden çekildi.",
+    "longScreens": "Uzun sayfa ve diyalog içerikleri, aynı boyutta ayrı anlamlı kaydırma durumlarıdır. Odak bölümü tamdır; sayfanın tüm içeriğinin tek görüntüye sığdığı iddia edilmez. Diyalog arka planındaki bulanıklık uygulamanın kendi tasarımıdır.",
+    "excludedAttempts": [
+      "11-yeni-kullanici.png",
+      "15-teknisyen-servis-raporu.png",
+      "19-dogrulanmis-ziyaret.png"
+    ],
+    "scope": "Ekran görüntüsü kalite kontrolüdür; yeni tam regresyon veya canlı dağıtım kabulü değildir."
+  },
+  "screenshots": [
+    {
+      "file": "01-giris.png",
+      "caption": "Türkçe giriş ekranı",
+      "role": "ANONYMOUS",
+      "section": "Giriş",
+      "capturedAt": "2026-12-15T09:45:10.752Z",
+      "sha256": "82b330298f2d570df0ecc6433bf299e8c677c50a62f71aa7fe1a79da8bce52d3",
+      "pixelDimensions": [
+        3200,
+        2000
+      ],
+      "visuallyInspected": true,
+      "quality": "PASS",
+      "horizontalOverflow": false,
+      "partiallyVisibleActiveControls": 0,
+      "dialogFrameFullyVisible": true,
+      "scrollY": 0,
+      "modalScroll": 0
+    },
+    {
+      "file": "02-musteri-genel-bakis.png",
+      "caption": "Müşteri genel bakışı ve incelemedeki talep",
+      "role": "CUSTOMER",
+      "section": "Genel bakış",
+      "capturedAt": "2026-12-15T09:45:11.882Z",
+      "sha256": "d8410a4b67f4d512a60adca1ebe2cb40f4e4c861963cb7c67f6772292f9e53d4",
+      "pixelDimensions": [
+        3200,
+        2000
+      ],
+      "visuallyInspected": true,
+      "quality": "PASS",
+      "horizontalOverflow": false,
+      "partiallyVisibleActiveControls": 0,
+      "dialogFrameFullyVisible": true,
+      "scrollY": 0,
+      "modalScroll": 0
+    },
+    {
+      "file": "03-musteri-talepler.png",
+      "caption": "Ek bilgi bekleyen müşteri talebi",
+      "role": "CUSTOMER",
+      "section": "Servis talepleri",
+      "capturedAt": "2026-12-15T09:45:12.165Z",
+      "sha256": "fd27bbd6617ffc7e9b6894dc4b4cd452e57365322585146d751e52dbc6f398a6",
+      "pixelDimensions": [
+        3200,
+        2000
+      ],
+      "visuallyInspected": true,
+      "quality": "PASS",
+      "horizontalOverflow": false,
+      "partiallyVisibleActiveControls": 0,
+      "dialogFrameFullyVisible": true,
+      "scrollY": 0,
+      "modalScroll": 0
+    },
+    {
+      "file": "04-musteri-talep-ayrinti.png",
+      "caption": "Müşteri · servis talebi ayrıntıları ve sürümlü değerlendirme",
+      "role": "CUSTOMER",
+      "section": "Talep ayrıntıları",
+      "capturedAt": "2026-12-15T10:01:08.699Z",
+      "sha256": "ca69b61ffbb9639aed49e1ea4bfac935f992bf2fd8aac2d4f36a1cb3b4b63c13",
+      "pixelDimensions": [
+        3200,
+        2000
+      ],
+      "visuallyInspected": true,
+      "quality": "PASS",
+      "horizontalOverflow": false,
+      "partiallyVisibleActiveControls": 0,
+      "dialogFrameFullyVisible": true,
+      "scrollY": 0,
+      "modalScroll": 0
+    },
+    {
+      "file": "05-yonetici-genel-bakis.png",
+      "caption": "Servis yöneticisi operasyon özeti",
+      "role": "SERVICE_MANAGER",
+      "section": "Genel bakış",
+      "capturedAt": "2026-12-15T09:45:44.920Z",
+      "sha256": "cbe69bbb8a3e513acbeba614441a62642c83e28edda004e642923f15440ab357",
+      "pixelDimensions": [
+        3200,
+        2000
+      ],
+      "visuallyInspected": true,
+      "quality": "PASS",
+      "horizontalOverflow": false,
+      "partiallyVisibleActiveControls": 0,
+      "dialogFrameFullyVisible": true,
+      "scrollY": 0,
+      "modalScroll": 0
+    },
+    {
+      "file": "06-rezervasyonlar.png",
+      "caption": "Rezervasyon sonuçları · mevcut servis kayıtları",
+      "role": "SERVICE_MANAGER",
+      "section": "Rezervasyon sonuçları",
+      "capturedAt": "2026-12-15T09:46:52.599Z",
+      "sha256": "1b7bc163b3f2ff2c4a3cf1b364703fd73293ac19cf3bad5c41408872df1f78e9",
+      "pixelDimensions": [
+        3200,
+        2000
+      ],
+      "visuallyInspected": true,
+      "quality": "PASS",
+      "horizontalOverflow": false,
+      "partiallyVisibleActiveControls": 0,
+      "dialogFrameFullyVisible": true,
+      "scrollY": 0,
+      "modalScroll": 0
+    },
+    {
+      "file": "07-planlama-istisnalari.png",
+      "caption": "Uygun uzman bulunamayan iş emri · planlama istisnası",
+      "role": "SERVICE_MANAGER",
+      "section": "Planlama istisnaları",
+      "capturedAt": "2026-12-15T10:01:06.910Z",
+      "sha256": "d34b889f917a0925d77e056ce537fadf2de76f8fc7e4eecef23819f773cfd4b8",
+      "pixelDimensions": [
+        3200,
+        2000
+      ],
+      "visuallyInspected": true,
+      "quality": "PASS",
+      "horizontalOverflow": false,
+      "partiallyVisibleActiveControls": 0,
+      "dialogFrameFullyVisible": true,
+      "scrollY": 0,
+      "modalScroll": 0
+    },
+    {
+      "file": "08-planlama-panosu.png",
+      "caption": "Seçili iş emri planlaması ve gerçek atama geçmişi",
+      "role": "SERVICE_MANAGER",
+      "section": "Planlama · odaklı iş emri ve atama geçmişi",
+      "capturedAt": "2026-12-15T10:05:16.560Z",
+      "sha256": "70913f9b4ebb13a898be0a71cdc1da9998f2bbf912d0dfc1eacadb618fb7bf97",
+      "pixelDimensions": [
+        3200,
+        2000
+      ],
+      "visuallyInspected": true,
+      "quality": "PASS",
+      "horizontalOverflow": false,
+      "partiallyVisibleActiveControls": 0,
+      "dialogFrameFullyVisible": true,
+      "scrollY": 156,
+      "modalScroll": 0
+    },
+    {
+      "file": "09-teknisyen-yeterlilikler.png",
+      "caption": "Teknisyenin doğrulanmış becerileri ve sertifikaları",
+      "role": "TECHNICIAN",
+      "section": "Becerilerim",
+      "capturedAt": "2026-12-15T09:45:46.696Z",
+      "sha256": "69b5d0707f0e52991204170a6f9ca4f504e3aa74cb3f0d1df90e654c509ffd53",
+      "pixelDimensions": [
+        3200,
+        2000
+      ],
+      "visuallyInspected": true,
+      "quality": "PASS",
+      "horizontalOverflow": false,
+      "partiallyVisibleActiveControls": 0,
+      "dialogFrameFullyVisible": true,
+      "scrollY": 0,
+      "modalScroll": 0
+    },
+    {
+      "file": "10-kullanici-yonetimi.png",
+      "caption": "Dört rolün kullanıcı ve hesap yönetimi",
+      "role": "ADMINISTRATOR",
+      "section": "Kullanıcı yönetimi",
+      "capturedAt": "2026-12-15T09:46:54.275Z",
+      "sha256": "efb199ec2cc7a0bb5876c2d5da7504b5aaf1f67d187c2713c35d34e1d3a72fc3",
+      "pixelDimensions": [
+        3200,
+        2000
+      ],
+      "visuallyInspected": true,
+      "quality": "PASS",
+      "horizontalOverflow": false,
+      "partiallyVisibleActiveControls": 0,
+      "dialogFrameFullyVisible": true,
+      "scrollY": 0,
+      "modalScroll": 0
+    },
+    {
+      "file": "12-cp-sat-karsilastirma.png",
+      "caption": "Gerçek CP-SAT optimizasyonu · yöntem karşılaştırması ve beceri elemesi",
+      "role": "SERVICE_MANAGER",
+      "section": "CP-SAT sonuçları · karşılaştırma",
+      "capturedAt": "2026-12-15T09:48:00.959Z",
+      "sha256": "987a40e29d95213b19f5022c1d597b98727043527dab2af98897fc7dd6706f9a",
+      "pixelDimensions": [
+        3200,
+        2000
+      ],
+      "visuallyInspected": true,
+      "quality": "PASS",
+      "horizontalOverflow": false,
+      "partiallyVisibleActiveControls": 0,
+      "dialogFrameFullyVisible": true,
+      "scrollY": 0,
+      "modalScroll": 0
+    },
+    {
+      "file": "13-cp-sat-atamalar.png",
+      "caption": "Gerçek CP-SAT · teknisyen önerileri ve uygunluk gerekçesi",
+      "role": "SERVICE_MANAGER",
+      "section": "CP-SAT sonuçları · adaylar",
+      "capturedAt": "2026-12-15T09:48:01.484Z",
+      "sha256": "cab89ed249ef89db8616dd7549cf7e33a8a25420c669d9c32011739a07dca818",
+      "pixelDimensions": [
+        3200,
+        2000
+      ],
+      "visuallyInspected": true,
+      "quality": "PASS",
+      "horizontalOverflow": false,
+      "partiallyVisibleActiveControls": 0,
+      "dialogFrameFullyVisible": true,
+      "scrollY": 0,
+      "modalScroll": 471
+    },
+    {
+      "file": "14-yonetici-talep-inceleme.png",
+      "caption": "Servis talebi · yönetici inceleme ve karar alanı",
+      "role": "SERVICE_MANAGER",
+      "section": "Talep inceleme · karar",
+      "capturedAt": "2026-12-15T09:48:03.136Z",
+      "sha256": "78e254b1e2369d8329f5fd773a3b82dad941c088e30319f6d519907672cefc10",
+      "pixelDimensions": [
+        3200,
+        2000
+      ],
+      "visuallyInspected": true,
+      "quality": "PASS",
+      "horizontalOverflow": false,
+      "partiallyVisibleActiveControls": 0,
+      "dialogFrameFullyVisible": true,
+      "scrollY": 0,
+      "modalScroll": 0
+    },
+    {
+      "file": "16-teknisyen-ziyaret.png",
+      "caption": "Teknisyen · atanan ziyaretin takibi ve doğrulanmış servis durumu",
+      "role": "TECHNICIAN",
+      "section": "Servis takvimi · ziyaret listesi",
+      "capturedAt": "2026-12-15T10:05:17.657Z",
+      "sha256": "d99432ab9425edce07e6f35f9112ae9e22f086839628702d5e5109a512a78e51",
+      "pixelDimensions": [
+        3200,
+        2000
+      ],
+      "visuallyInspected": true,
+      "quality": "PASS",
+      "horizontalOverflow": false,
+      "partiallyVisibleActiveControls": 0,
+      "dialogFrameFullyVisible": true,
+      "scrollY": 0,
+      "modalScroll": 0
+    },
+    {
+      "file": "17-teknisyen-kanit.png",
+      "caption": "Teknisyen · özel kanıt dosyası ve gönderilen teknik bulgular",
+      "role": "TECHNICIAN",
+      "section": "Kanıt dosyaları ve servis bulguları",
+      "capturedAt": "2026-12-15T10:01:10.215Z",
+      "sha256": "29f9abc283b23010309210e419f383450dc974e22ec83c2fd8fad0730a54b0bc",
+      "pixelDimensions": [
+        3200,
+        2000
+      ],
+      "visuallyInspected": true,
+      "quality": "PASS",
+      "horizontalOverflow": false,
+      "partiallyVisibleActiveControls": 0,
+      "dialogFrameFullyVisible": true,
+      "scrollY": 0,
+      "modalScroll": 324
+    },
+    {
+      "file": "18-yonetici-dogrulama.png",
+      "caption": "Yönetici · servis bulguları ve doğrulama kararı",
+      "role": "SERVICE_MANAGER",
+      "section": "Tam servis raporu ve karar formu",
+      "capturedAt": "2026-12-15T10:02:00.251Z",
+      "sha256": "fe33959627da2f8f973a35b05edd68e7cce6231d16319a1302b58f20e24cf69c",
+      "pixelDimensions": [
+        3200,
+        2000
+      ],
+      "visuallyInspected": true,
+      "quality": "PASS",
+      "horizontalOverflow": false,
+      "partiallyVisibleActiveControls": 0,
+      "dialogFrameFullyVisible": true,
+      "scrollY": 0,
+      "modalScroll": 651
+    },
+    {
+      "file": "20-analiz-genel.png",
+      "caption": "Gerçek servis kayıtlarından hesaplanan teknisyen analizi",
+      "role": "SERVICE_MANAGER",
+      "section": "Teknisyen analizi · üst görünüm",
+      "capturedAt": "2026-12-15T09:56:36.889Z",
+      "sha256": "f4de084377c1fef5e2e410f418a02fbb64eb254b8889a641310f3474e43333ee",
+      "pixelDimensions": [
+        3200,
+        2000
+      ],
+      "visuallyInspected": true,
+      "quality": "PASS",
+      "horizontalOverflow": false,
+      "partiallyVisibleActiveControls": 0,
+      "dialogFrameFullyVisible": true,
+      "scrollY": 515,
+      "modalScroll": 0
+    },
+    {
+      "file": "21-rapor-kanit-gecmisi.png",
+      "caption": "Analiz kanıtları, destek sayıları ve değişmez rapor geçmişi",
+      "role": "SERVICE_MANAGER",
+      "section": "Teknisyen analizi · rapor geçmişi",
+      "capturedAt": "2026-12-15T09:56:37.128Z",
+      "sha256": "b8510b820e538d21293c9babd4779177c304fabed68efdd8b1f766d90b6921c7",
+      "pixelDimensions": [
+        3200,
+        2000
+      ],
+      "visuallyInspected": true,
+      "quality": "PASS",
+      "horizontalOverflow": false,
+      "partiallyVisibleActiveControls": 0,
+      "dialogFrameFullyVisible": true,
+      "scrollY": 815,
+      "modalScroll": 0
+    },
+    {
+      "file": "22-musteri-talep-formu.png",
+      "caption": "Müşteri · doldurulmuş servis talebi formu · üst bölüm",
+      "role": "CUSTOMER",
+      "section": "Servis talebi formu · üst bölüm",
+      "capturedAt": "2026-12-15T09:56:33.313Z",
+      "sha256": "b8c0c4d75747cb94e0838d9ac837055e2963bfc38012c6c6daec90aeb5fb3844",
+      "pixelDimensions": [
+        3200,
+        2000
+      ],
+      "visuallyInspected": true,
+      "quality": "PASS",
+      "horizontalOverflow": false,
+      "partiallyVisibleActiveControls": 0,
+      "dialogFrameFullyVisible": true,
+      "scrollY": 0,
+      "modalScroll": 0
+    },
+    {
+      "file": "23-musteri-talep-degerlendirme.png",
+      "caption": "Müşteri · iletişim, tercih edilen aralık ve makine değerlendirmesi",
+      "role": "CUSTOMER",
+      "section": "Servis talebi formu · alt bölüm",
+      "capturedAt": "2026-12-15T09:56:33.821Z",
+      "sha256": "c84b53e29726b98efbf5d26b2641db3735d0a7ca4e307ce7b3ab7fb36d637b97",
+      "pixelDimensions": [
+        3200,
+        2000
+      ],
+      "visuallyInspected": true,
+      "quality": "PASS",
+      "horizontalOverflow": false,
+      "partiallyVisibleActiveControls": 0,
+      "dialogFrameFullyVisible": true,
+      "scrollY": 0,
+      "modalScroll": 290
+    }
+  ]
+}
