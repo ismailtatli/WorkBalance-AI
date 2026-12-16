@@ -2,6 +2,10 @@
 
 Intelligent Field Service Management and AI-Powered Workforce Analytics. Phase 3 adds private, evidence-based technician reports and reproducible experimental validation to verified technician eligibility, CP-SAT dispatch, safe automatic bookings, and manager-verified service visits to the existing PostgreSQL service workflow. All demo organizations, equipment, accounts, and fault reports are synthetic.
 
+## Proje Raporu
+
+[WorkBalance AI proje raporu (PDF)](docs/220303044-ismailtatli-workbalanceai.pdf)
+
 ## Run with Docker Compose
 
 Requirements: Docker Engine with Compose. From the repository root:
